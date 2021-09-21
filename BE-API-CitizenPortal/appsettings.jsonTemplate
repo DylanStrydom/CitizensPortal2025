@@ -9,7 +9,7 @@
   "AllowedHosts": "*",
   "ApiKey": "#APIKEY#",
   "ConnectionStrings": {
-    "EMSDatabase": "Data Source=#DBSERVER#;Initial Catalog=#DBNAME#;Integrated Security=true;",
-    "CitizenPortalDatabase": "Server=#CPDBSERVER#;Database=#CPDBNAME#;Trusted_Connection=True;MultipleActiveResultSets=true"
+    "EMSDatabase": "Data Source=#DBSERVER#;Initial Catalog=#DBNAME#;User Id=#DBUSER#;Password=#DBPASS#;Integrated Security=true;",
+    "CitizenPortalDatabase": "Server=#CPDBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;Trusted_Connection=True;MultipleActiveResultSets=true"
   }
 }
