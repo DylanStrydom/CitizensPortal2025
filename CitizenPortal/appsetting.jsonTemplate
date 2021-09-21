@@ -1,13 +1,13 @@
 {
   "BE-Api-CitizenPortal": {
-    "Url": "https://#APPSERVER#:#PORT#",
+    "Url": "https://#APPSERVER#:#APIPORT#",
     "ApiKey": "#APIKEY#"
   },
   "Fe-CitizenPortal": {
     "FileLocation": "C:\\Log Request"
   },
   "ConnectionStrings": {
-    "DefaultConnection": "Server=#SERVER#;Database=#DATABASE#;User Id=#DATABASEUSER#;Password=#PASSWORD#;"
+    "DefaultConnection": "Server=#DBSERVER#;Database=#DBNAME#;User Id=#DBUSER#;Password=#DBPASS#;"
   },
   "Logging": {
     "LogLevel": {
