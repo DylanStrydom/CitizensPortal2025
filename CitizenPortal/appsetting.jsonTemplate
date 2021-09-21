@@ -1,0 +1,20 @@
+{
+  "BE-Api-CitizenPortal": {
+    "Url": "https://#APPSERVER#:#PORT#",
+    "ApiKey": "#APIKEY#"
+  },
+  "Fe-CitizenPortal": {
+    "FileLocation": "C:\\Log Request"
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=#SERVER#;Database=#DATABASE#;User Id=#DATABASEUSER#;Password=#PASSWORD#;"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "Microsoft.Hosting.Lifetime": "Information"
+    }
+  },
+  "AllowedHosts": "*"
+}
