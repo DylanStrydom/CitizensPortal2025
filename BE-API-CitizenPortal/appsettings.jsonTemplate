@@ -1,0 +1,15 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "Microsoft.Hosting.Lifetime": "Information"
+    }
+  },
+  "AllowedHosts": "*",
+  "ApiKey": "#APIKEY#",
+  "ConnectionStrings": {
+    "EMSDatabase": "Data Source=#DBSERVER#;Initial Catalog=#DBNAME#;Integrated Security=true;",
+    "CitizenPortalDatabase": "Server=#CPDBSERVER#;Database=#CPDBNAME#;Trusted_Connection=True;MultipleActiveResultSets=true"
+  }
+}
