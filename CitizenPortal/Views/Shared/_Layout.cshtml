@@ -1,0 +1,153 @@
+﻿@using System.Security.Claims;
+@using CitizenPortal.Data;
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var claimsIdentity = (ClaimsIdentity)this.User.Identity;
+    var claim = claimsIdentity.FindFirst(System.Security.Claims.ClaimTypes.Name);
+    var UserName = claim == null ? "" : claim.Value;
+
+    ApplicationUser currentUser = await UserManager.GetUserAsync(User);
+    currentUser = currentUser == null ? new ApplicationUser() : currentUser;
+
+   var roles = await UserManager.GetRolesAsync(currentUser);
+
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CitizenPortal</title>
+    <link rel="icon" href="~/css/LoginPage/IEMS.png">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <!-- Bootstrap 3.3.5 -->
+    <link rel="stylesheet" href="~/css/Layout/Bootstrap/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
+    <!-- Ionicons -->
+    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="~/css/Layout/AdminLTE/AdminLTE.min.css" />
+
+    <link rel="stylesheet" href="~/css/Layout/AdminLTE/skins//_all-skins.css">
+</head>
+<body class="hold-transition skin-blue fixed sidebar-mini">
+    <!-- Site wrapper -->
+    <div class="wrapper" style="height: auto; min-height: 100%;">
+        <header class="main-header">
+            <!-- Logo -->
+            <a onclick="location.href='@Url.Action("Dashboard", "Home")'" class="logo" style="cursor:pointer">
+                <!-- logo for regular state and mobile devices -->
+                <span class="logo-lg"> <i class="fa fa-bar-chart" aria-hidden="true"></i> Citizen Portal</span>
+            </a>
+            <!-- Header Navbar: style can be found in header.less -->
+            <nav class="navbar navbar-static-top" role="navigation" style="background-color: #02528a">
+                <div class="navbar-custom-menu">
+                    <ul class="nav navbar-nav">
+                        <!-- User Account: style can be found in dropdown.less -->
+                        <li class="dropdown user user-menu">
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <img src="~/css/Layout/userIcon.png" class="user-image" alt="User Image">
+                                <span class="hidden-xs">@UserName</span>
+                            </a>
+                            <!--<ul class="dropdown-menu">-->
+                            <!-- User image -->
+                            <!--<li class="user-header" style="background-color:whitesmoke !important;">
+                                <img src="~/Images/userIcon.png" class="img-circle" alt="User Image">
+                                <p style="color:black !important;">
+
+                                </p>
+                            </li>-->
+                            <!-- Menu Footer-->
+                            <!--<li class="user-footer">
+                                    <div class="pull-left">
+                                        <a onclick="location.href='@Url.Action("UserProfile", "Account")'" class="btn btn-default btn-flat">Profile</a>
+                                    </div>
+                                    <div class="pull-right">
+                                        <a onclick="location.href='@Url.Action("SignOut", "Account")'" class="btn btn-default btn-flat">Sign out</a>
+                                    </div>
+                                </li>
+                            </ul>-->
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </header>
+
+        <!-- =============================================== -->
+        <!-- Left side column. contains the sidebar -->
+        <aside class="main-sidebar">
+            <!-- sidebar: style can be found in sidebar.less -->
+            <section class="sidebar">
+                <!-- sidebar menu: : style can be found in sidebar.less -->
+                <ul class="sidebar-menu">
+                    <li class="header">Menu</li>
+                    <li class="treeview">
+                        <a href="#">
+                            <i class="fa fa-book"></i> <span>Accounts</span> <i class="fa fa-angle-left pull-right"></i>
+                        </a>
+                        <ul class="treeview-menu">
+                            <li><a asp-action="AddAccounts" asp-controller="Accounts"><i class="fa fa-circle-o"></i> Add Account</a></li>
+                            <li><a asp-action="AvailableStatements" asp-controller="Accounts"><i class="fa fa-circle-o"></i> Statements</a></li>
+                            <li><a asp-action="CaptureMeterReadings" asp-controller="Accounts"><i class="fa fa-circle-o"></i> Capture Meter Readings</a></li>
+                        </ul>
+                    </li>
+                    <li class="treeview">
+                        <a href="#">
+                            <i class="fa fa-newspaper-o"></i> <span>Queries & Complaints</span> <i class="fa fa-angle-left pull-right"></i>
+                        </a>
+                        <ul class="treeview-menu">
+                            <li><a asp-action="LogRequest" asp-controller="QueriesAndComplaints"><i class="fa fa-circle-o"></i> Submit Query or Complaint</a></li>
+                            <li><a asp-action="TrackQueriesAndComplaints" asp-controller="QueriesAndComplaints"><i class="fa fa-circle-o"></i> Track Query or Complaint</a></li>
+                            @if (roles.Contains("Clark"))
+                            {
+                                <li><a asp-action="Dashboard" asp-controller="QueriesAndComplaints"><i class="fa fa-circle-o"></i> Dashboard</a></li>
+                            }
+                        </ul>
+                    </li>
+                    <li class="treeview">
+                        <a href="#">
+                            <i class="fa fa-users"></i> <span>Profile and Password</span> <i class="fa fa-angle-left pull-right"></i>
+                        </a>
+                        <ul class="treeview-menu">
+                            <li><a asp-action="PersonalInformation" asp-controller="Profile"><i class="fa fa-circle-o"></i> Personal Information</a></li>
+                        </ul>
+                    </li>
+                    <button type="submit" class="btn btn-primary"  style="width:80%;margin:15px;" onclick="location.href='@Url.Action("SignOut", "Profile")'">Log Out</button>
+                </ul>
+            </section>
+        </aside>
+
+        <!-- jQuery 2.1.4 -->
+        <script src="~/js/jQuery/jQuery-2.1.4.min.js"></script>
+        <!-- Bootstrap 3.3.5 -->
+        <script src="~/js/js/bootstrap.min.js"></script>
+        <!-- DataTables -->
+        <script src="~/js/DataTables/jquery.dataTables.min.js"></script>
+        <script src="~/js/DataTables/dataTables.bootstrap.min.js"></script>
+        <!-- SlimScroll -->
+        <script src="~/js/slimScroll/jquery.slimscroll.min.js"></script>
+        <!-- FastClick -->
+        <script src="~/js/fastclick/fastclick.min.js"></script>
+        <!-- AdminLTE App -->
+        <script src="~/js/app.min.js"></script>
+
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper" style="background-color:whitesmoke !important ">
+            <!-- Main content -->
+            <section class="content">
+                @RenderBody()
+            </section>
+        </div>
+        <div class="control-sidebar-bg"></div>
+    </div>
+    @*<script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>*@
+    @*@RenderSection("Scripts", required: false)*@
+</body>
+</html>

@@ -1,0 +1,715 @@
+﻿using CitizenPortal.Data;
+using CitizenPortal.Models.Common;
+using CitizenPortal.Models.QueriesAndComplaints;
+using CitizenPortal.Models.Statement;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using RestSharp;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace CitizenPortal.Controllers
+{
+    public class QueriesAndComplaints : Controller
+    {
+        #region Declarations
+        private readonly ILogger<QueriesAndComplaints> _logger;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private IConfiguration _configuration;
+        #endregion Declarations
+
+        #region Constructor
+        public QueriesAndComplaints(ILogger<QueriesAndComplaints> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig)
+        {
+            _logger = logger;
+            _userManager = userManager;
+            _configuration = iConfig;
+        }
+        #endregion Constructor
+
+        #region QueriesAndComplaints
+
+        #region LogRequest
+        /// <summary>This method is used for the initial load of the LogRequest page.</summary>
+        /// <returns>A fully loaded view with all required elements</returns>
+        [HttpGet]
+        public async Task<IActionResult> LogRequest()
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
+
+                var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
+                ViewBag.AvailableAccountsddl = AvailableAccountsddl;
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = ex;
+            }
+
+            ViewBag.Flow = "LogRequest";
+
+            return View();
+        }
+
+        /// <summary>This method is used to save the query or complaint made by the user
+        /// This page contains Viewbags that control the certain work flow:
+        /// -- Viewbag.Flow(Result) -- indicates that we will show the outcome of the requested log made.
+        /// -- Viewbag.Flow(LogRequest) -- indicates that we will show the log request page.
+        /// </summary>
+        /// <param name="Model">LogRequestViewModel is used to facilitate the log request work flow and data .</param>
+        /// <param name="file">IFormFile instance used to collect the files uploaded by the user .</param>
+        /// <returns>A success or Error message</returns>
+        [HttpPost]
+        public async Task<IActionResult> LogRequest(LogRequestViewModel Model, List<IFormFile> file)
+        {
+            var Validate = await ValidateLogRequest(Model);
+
+            if (String.IsNullOrEmpty(Validate.ErrorDescription))
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                int requestID = 0;
+                try
+                {
+                    if (Model.CustomerType == "Account Holder")
+                    {
+
+                        Model.Email = user.Email;
+                        Model.ID_PassportNumber = user.ID_PassportNumber;
+                        Model.Name_Surname = user.Name + " " + user.Surname;
+                        Model.MobileNumber = user.MobileNumber;
+
+                        requestID = await CreateLogRequestAccountHolder(Model);
+
+                        if (requestID == 0)
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
+
+                        ViewBag.Flow = "Result";
+
+                    }
+                    else if (Model.CustomerType == "Non-Account Holder")
+                    {
+                        requestID = await CreateLogRequestNonAccountHolder(Model, user.Email);
+
+                        if (requestID == 0)
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
+
+                        ViewBag.Flow = "Result";
+                    }
+
+                    if (requestID > 0)
+                    {
+                        var Files = await SaveFiles(file, requestID);
+                    }
+
+                }
+                catch (Exception ex)
+                {
+                    ViewBag.Error = ex;
+                    ViewBag.Flow = "Result";
+                }
+            }
+            else
+            {
+                ViewBag.Error = Validate.ErrorDescription;
+                ViewBag.Flow = "Result";
+            }
+
+            return View();
+        }
+
+        /// <summary>This method is used to validate the data bing inputted by the user.</summary>
+        /// <param name="Model">This parameter is the view model used to collected data from the user inputted.</param>
+        /// <returns>An Error objected:
+        /// --If object is empty,it means all validation rules have passed.
+        /// --If object is not empty,it means a validation rule has failed.
+        /// </returns>
+        public async Task<Error> ValidateLogRequest(LogRequestViewModel Model)
+        {
+            Error ErrorObj = new Error();
+
+            try
+            {
+                if (Model.CustomerType == "Account Holder")
+                {
+                    if (String.IsNullOrEmpty(Model.AccountNumber))
+                    {
+                        ErrorObj.ErrorDescription = "Please select an account before clicking on the Submit button.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                    if (Model.CommunicationPreference == "Email" && String.IsNullOrEmpty(Model.SelectedCommunicationPreference))
+                    {
+                        ErrorObj.ErrorDescription = "The Email field is required, please enter an email address.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                    if (Model.CommunicationPreference == "Mobile Number" && String.IsNullOrEmpty(Model.SelectedCommunicationPreference))
+                    {
+                        ErrorObj.ErrorDescription = "The Mobile Number field is required, please enter a mobile number.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                    if (Model.CommunicationPreference == "Mobile Number" && !CommonMethods.CheckIfNumeric(Model.SelectedCommunicationPreference))
+                    {
+                        ErrorObj.ErrorDescription = "The Mobile Number field requires a numeric value.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                }
+                else if (Model.CustomerType == "Non-Account Holder")
+                {
+                    if (String.IsNullOrEmpty(Model.Name_Surname))
+                    {
+                        ErrorObj.ErrorDescription = "The Name and Surname field is required, please enter your name and surname.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                    if (String.IsNullOrEmpty(Model.ID_PassportNumber))
+                    {
+                        ErrorObj.ErrorDescription = "The ID/Passport field is required, please enter your ID/Passport number.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                    if (!CommonMethods.CheckIfNumeric(Model.ID_PassportNumber))
+                    {
+                        ErrorObj.ErrorDescription = "The ID/Passport field requires a numeric value.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                    if (String.IsNullOrEmpty(Model.MobileNumber))
+                    {
+                        ErrorObj.ErrorDescription = "The Mobile Number field is required, please enter your mobile number.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                    if (!CommonMethods.CheckIfNumeric(Model.MobileNumber))
+                    {
+                        ErrorObj.ErrorDescription = "The Mobile Number field requires a numeric value.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+
+                    if (String.IsNullOrEmpty(Model.Email))
+                    {
+                        ErrorObj.ErrorDescription = "The Email Address field is required, please enter your email address.";
+
+                        return await Task.FromResult(ErrorObj);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [ValidateLogRequest] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(ErrorObj);
+        }
+
+        /// <summary>This method is used to save the files uploaded by the user.</summary>
+        /// <param name="File">IFormFile instance used to collect the files uploaded by the user .</param>
+        ///<param name="requestID">The ID of the entry of the complaint/Query inserted into the DB</param>
+        /// <returns>An Error objected:
+        /// --If object is empty,it means the files have been uploaded successfully.
+        /// --If object is not empty,it means the files have been uploaded unsuccessfully.
+        /// </returns>
+        public async Task<Error> SaveFiles(List<IFormFile> File, int requestID)
+        {
+            Error ErrorObj = new Error();
+
+            try
+            {
+                foreach (var formFile in File)
+                {
+                    if (formFile.Length > 0)
+                    {
+                        string FileName = formFile.FileName;
+                        string FileLocation = _configuration.GetSection("Fe-CitizenPortal").GetSection("FileLocation").Value;
+
+                        var FilePath = Path.Combine(FileLocation, FileName);
+
+                        using (var stream = System.IO.File.Create(FilePath))
+                        {
+                            await formFile.CopyToAsync(stream);
+                        }
+
+                        var CreateDbEntry = SaveLogRequestFiles(requestID.ToString(), FileName, formFile.ContentType, FilePath);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
+                ErrorObj.ErrorDescription = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
+
+                _logger.LogError($"Method [SaveFiles] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(ErrorObj);
+        }
+
+        #region API Calls
+        /// <summary>This method is used to make a call CreateAccountLink API method .</summary>
+        /// <param name="UserID">This Parameter is the ID of the user to be used in the CreateAccountLink Api Method.</param>
+        /// <returns> A list of linked accounts based on the parameters provided</returns>
+        public async Task<List<LinkedAccounts>> GetAvailableAccounts(string UserID)
+        {
+            List<LinkedAccounts> LinkedAccounts = new List<LinkedAccounts>();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/Statement/GetAvailableLinkedAccounts");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("UserID", UserID);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    LinkedAccounts = JsonConvert.DeserializeObject<List<LinkedAccounts>>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetAvailableAccounts] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(LinkedAccounts);
+        }
+
+        /// <summary>This method is used to make a call to the back end API to create a log request for an account holder.</summary>
+        /// <param name="Model">The LogRequestViewModel containing the relevant data to be created</param>
+        /// <returns>The RequestID of the newly inserted record.</returns>
+        public async Task<int> CreateLogRequestAccountHolder(LogRequestViewModel Model)
+        {
+            int RequestID = 0;
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                using (var client = new HttpClient())
+                {
+                    var options = new JsonSerializerOptions { WriteIndented = true };
+                    string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                    client.BaseAddress = new Uri($"{ApiUrl}/");
+                    client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+
+                    var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                    var result = await client.PostAsync("QueriesAndComplaints/CreateLogRequestAccountHolder", content);
+
+                    if (result.IsSuccessStatusCode)
+                    {
+                        RequestID = int.Parse(await result.Content.ReadAsStringAsync());
+                    }
+                    else
+                    {
+                        ViewBag.Error = "An error occurred, please contact the system administrator.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [CreateLogRequestAccountHolder] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(RequestID);
+        }
+
+        /// <summary>This method is used to make a call to the back end API to create a log request for a non account holder.</summary>
+        /// <param name="Model">The LogRequestViewModel containing the relevant data to be created</param>
+        /// <param name="UserID">This parameter is the userID of the logged in user.</param>
+        /// <returns>The RequestID of the newly inserted record.</returns>
+        public async Task<int> CreateLogRequestNonAccountHolder(LogRequestViewModel Model, string UserID)
+        {
+            int RequestID = 0;
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                using (var client = new HttpClient())
+                {
+                    var options = new JsonSerializerOptions { WriteIndented = true };
+                    string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                    client.BaseAddress = new Uri($"{ApiUrl}/");
+                    client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+                    client.DefaultRequestHeaders.Add("UserID", UserID);
+
+                    var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                    var result = await client.PostAsync("QueriesAndComplaints/CreateLogRequestNonAccountHolder", content);
+
+                    if (result.IsSuccessStatusCode)
+                    {
+                        RequestID = int.Parse(await result.Content.ReadAsStringAsync());
+                    }
+                    else
+                    {
+                        ViewBag.Error = "An error occurred, please contact the system administrator.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [CreateLogRequestNonAccountHolder] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(RequestID);
+        }
+        #endregion API Calls
+
+        #endregion LogRequest
+
+        #region TrackQueriesAndComplaints
+        /// <summary>This method is used for users to track their queries and complaints</summary>
+        /// <returns>  A List of queries logged by the user</returns>
+        [HttpGet]
+        public async Task<IActionResult> TrackQueriesAndComplaints()
+        {
+            TrackQueriesAndComplaintsViewModel Model = new TrackQueriesAndComplaintsViewModel();
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                Model.lstQueries = await GetQueriesAndComplaints(user.UserName);
+
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = ex;
+            }
+
+            return View(Model);
+        }
+
+        #region API Calls
+        /// <summary>This method is used to make a call GetQueriesAndComplaints API method .</summary>
+        /// <param name="UserID">This Parameter is the ID of the user to be used in the GetQueriesAndComplaints Api Method.</param>
+        /// <returns> A list of queries made by the user provided</returns>
+        public async Task<List<UserQueriesAndComplaints>> GetQueriesAndComplaints(string UserID)
+        {
+            List<UserQueriesAndComplaints> LstqueriesAndComplaints = new List<UserQueriesAndComplaints>();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetQueriesAndComplaints");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("UserID", UserID);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    LstqueriesAndComplaints = JsonConvert.DeserializeObject<List<UserQueriesAndComplaints>>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetQueriesAndComplaints] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(LstqueriesAndComplaints);
+        }
+
+        /// <summary>This method is used to make an api call to the CreateLogRequestFiles api method,to create an entry into the db.</summary>
+        ///<param name="RequestID">The ID of the entry of the complaint/Query inserted into the DB</param>
+        ///<param name="FileName"></param>
+        ///<param name="FileType"></param>
+        ///<param name="FilePath"></param>
+        /// <returns>A boolean value:
+        /// True -- Process has succeeded
+        /// false-- Process has failed
+        /// </returns>
+        public async Task<bool> SaveLogRequestFiles(string RequestID, string FileName, string FileType, string FilePath)
+        {
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/CreateLogRequestFiles");
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("RequestID", RequestID);
+                request.AddHeader("FileName", FileName);
+                request.AddHeader("FileType", FileType);
+                request.AddHeader("FilePath", FilePath);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (!response.IsSuccessful)
+                {
+                    ViewBag.Error = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
+
+                _logger.LogError($"Method [SaveLogRequestFiles] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return await Task.FromResult(true);
+            }
+
+            return await Task.FromResult(true);
+        }
+        #endregion API Calls
+
+        #endregion TrackQueriesAndComplaints
+
+        #region Dashboard
+        /// <summary></summary>
+        /// <returns></returns>
+        [Authorize(Roles="Clark")]
+        [HttpGet]
+        public async Task<IActionResult> Dashboard()
+        {
+            QueriesDashboardViewModel Model = new QueriesDashboardViewModel();
+
+            Model.lstQueries = await GetAllQueriesAndComplaints();
+
+            return View(Model);
+        }
+
+        /// <summary></summary>
+        /// <returns></returns> 
+        [HttpPost]
+        public async Task<IActionResult> Dashboard(IFormCollection colForm)
+        {
+            QueriesDashboardViewModel Model = new QueriesDashboardViewModel();
+
+            if (!String.IsNullOrEmpty(colForm["BtnInProgress"]))
+            {
+                string RequestID = colForm["BtnInProgress"];
+
+                var Update = await UpdateStatusToInProgress(RequestID);
+                if (Update)
+                {
+                    ViewBag.Success = $"The Query/Complaint with Reference number : {RequestID} has been successfully updated";
+                }
+
+            }
+            else if (!String.IsNullOrEmpty(colForm["BtnResolve"]))
+            {
+                string RequestID = colForm["BtnResolve"];
+
+                var Update = await UpdateStatusToResolved(RequestID);
+                if (Update)
+                {
+                    ViewBag.Success = $"The Query/Complaint with Reference number : {RequestID} has been successfully updated";
+                }
+            }
+
+            Model.lstQueries = await GetAllQueriesAndComplaints();
+
+            return View(Model);
+        }
+
+        #region API Calls
+        /// <summary>This method is used to make a call GetAllQueriesAndComplaints API method .</summary>
+        /// <returns> A list of queries made by the all users.</returns>
+        public async Task<List<UserQueriesAndComplaints>> GetAllQueriesAndComplaints()
+        {
+            List<UserQueriesAndComplaints> LstqueriesAndComplaints = new List<UserQueriesAndComplaints>();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetAllQueriesAndComplaints");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    LstqueriesAndComplaints = JsonConvert.DeserializeObject<List<UserQueriesAndComplaints>>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetAllQueriesAndComplaints] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(LstqueriesAndComplaints);
+        }
+
+        /// <summary>This method is used to make a call to the back end API to update the query status to IN PROGRESS.</summary>
+        /// <param name="RequestID">The RequestID of the entry in the CP_QueriesAndRequests_Requests table.</param>
+        /// <returns>A boolean value:
+        /// True -- Process has succeeded
+        /// false-- Process has failed
+        /// </returns>
+        public async Task<bool> UpdateStatusToInProgress(string RequestID)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/UpdateQueryAndComplaintStatusToInProgress");
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("RequestID", RequestID);
+                request.AddHeader("UserID", user.UserName);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (!response.IsSuccessful)
+                {
+                    ViewBag.ErrorUpdate = "Your request has not been processed, please contact the system administrator.";
+                    return await Task.FromResult(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.ErrorUpdate = "Your request has not been processed, please contact the system administrator.";
+
+                _logger.LogError($"Method [UpdateStatusToInProgress] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return await Task.FromResult(false);
+            }
+
+            return await Task.FromResult(true);
+        }
+
+        /// <summary>This method is used to make a call to the back end API to update the query status to RESOLVED.</summary>
+        /// <param name="RequestID">The RequestID of the entry in the CP_QueriesAndRequests_Requests table.</param>
+        /// <returns>A boolean value:
+        /// True -- Process has succeeded
+        /// false-- Process has failed
+        /// </returns>
+        public async Task<bool> UpdateStatusToResolved(string RequestID)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/UpdateQueryAndComplaintStatusToResolved");
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("RequestID", RequestID);
+                request.AddHeader("UserID", user.UserName);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (!response.IsSuccessful)
+                {
+                    ViewBag.ErrorUpdate = "Your request has not been processed, please contact the system administrator.";
+                    return await Task.FromResult(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.ErrorUpdate = "Your request has not been processed, please contact the system administrator.";
+
+                _logger.LogError($"Method [UpdateStatusToResolved] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return await Task.FromResult(false);
+            }
+
+            return await Task.FromResult(true);
+        }
+        #endregion API Calls
+
+        #endregion Dashboard
+
+        #endregion QueriesAndComplaints
+    }
+}

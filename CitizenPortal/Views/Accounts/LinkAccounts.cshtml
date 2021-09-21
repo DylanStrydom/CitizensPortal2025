@@ -1,0 +1,75 @@
+﻿<!-- ***************************************************************************************************************   -->
+<!-- Module Name : ../Views/Accounts/LinkAccounts.cshtml                                                               -->
+<!-- Created By : Jaryd Naicker                                                                                        -->
+<!-- Date :       2021/08/24                                                                                           -->
+<!-- Comment :    This View is used to display the progress of the linking accounts process                            -->
+<!-- Information.                                                                                                      -->
+<!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
+<!--                  1.000                  20210824     Jaryd Naicker        Initial Version                         -->
+<!-- ****************************************************************************************************************  -->
+
+@{
+    ViewBag.Title = "Link Account";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Link Account</title>
+</head>
+<body>
+    <!-- Main content- Filter Section -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-10">
+                <div class="box box-primary" style="border-top-color: #457EA5 !important;">
+                    <div class="box-header">
+                        @if (String.IsNullOrEmpty(ViewBag.Error))
+                        {
+                            <h3 class="box-title">Account Linking - Success</h3>
+                            <br />
+                        }
+                        else
+                        {
+                            <h3 class="box-title">Account Linking - Error</h3>
+                            <br />
+                        }
+                    </div>
+
+                    <div class="box-body">
+                        @if (String.IsNullOrEmpty(ViewBag.Error))
+                        {
+                            <div class="alert alert-success alert-dismissable">
+                                <h4>	<i class="icon fa fa-check"></i> Success</h4>
+                                @ViewBag.Message
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning alert-dismissable">
+                                <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                @ViewBag.Message
+                            </div>
+                        }
+                    </div>
+
+                    <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
+                        <table width="100%">
+                            <tbody>
+                                <tr>
+                                    <td></td>
+                                    <td style="width:122px !important;" valign="middle" align="right">
+                                        <button type="button" class="btn" style="width: 120px; background-color: #484848; color:#FFFFFF" onclick="location.href='@Url.Action("Index", "Home")'">
+                                            Exit
+                                        </button>
+                                    </td>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

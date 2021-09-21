@@ -1,0 +1,315 @@
+﻿<!-- ***************************************************************************************************************   -->
+<!-- Module Name : ../Views/Accounts/AddAccounts.cshtml                                                                -->
+<!-- Created By : Jaryd Naicker                                                                                        -->
+<!-- Date :       2021/08/19                                                                                           -->
+<!-- Comment :    This View is used to allow the user to add accounts on the portal(Linking)                           -->
+<!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
+<!--                  1.000                  20210819     Jaryd Naicker        Initial Version                         -->
+<!-- ****************************************************************************************************************  -->
+
+@using CitizenPortal.Models.Statement;
+@model AddAccountViewModel;
+@{
+    ViewBag.Title = "Add Accounts";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Add Accounts</title>
+    <script src="~/js/Common/CommonValidation.js"></script>
+    <script>
+        function SetErrormessage(ErrorMessage) {
+            $("#ErrorMessageBoxValidation").html("<div class='box-primary' style='border-top: 1px solid #e0e0e0 !important;'><div class='callout callout-warning'><p>" + ErrorMessage + " </p></div></div> ");
+        }
+
+        function Validate() {
+            var txtAccountNumberIndiv = $("#txtAccountNumberIndividual").val();
+            var txtIDPassNumber = $("#txtIDPassportNumberIndividual").val();
+            var txtAccountNumberCompany = $("#txtAccountNumberCompany").val();
+            var txtCompregNumber = $("#txtCompanyRegistrationNumber").val();
+
+            var AccountNumberIndiv = $("#txtAccountNumberIndividual");
+            var IDPassNumber = $("#txtIDPassportNumberIndividual");
+            var AccountNumberCompany = $("#txtAccountNumberCompany");
+            var CompregNumber = $("#txtCompanyRegistrationNumber");
+
+            $("#ErrorMessageBoxValidation").html(" ");
+
+            if (txtAccountNumberIndiv == "") {
+                var ErrorMessage = "The input provided for the Account Number field is required.";
+                SetErrormessage(ErrorMessage);
+                AccountNumberIndiv.focus();
+
+                return false;
+            }
+
+            if (CheckIfNumber(txtAccountNumberIndiv) == false) {
+                var ErrorMessage = "The input provided for the Account Number field is invalid,please provide a numeric value.";
+                SetErrormessage(ErrorMessage);
+                AccountNumberIndiv.focus();
+
+                return false;
+            }
+            //else
+            //{
+            //    var ErrorMessage = "The input provided for the Account Number field is invalid,please provide a numeric value.";
+            //    SetErrormessage(ErrorMessage);
+            //    AccountNumberIndiv.focus();
+
+            //    return false;
+            //}
+
+            return true;
+        }
+    </script>
+    <style>
+        .table > tbody > tr > td, .table > tbody > tr > th, .table > tfoot > tr > td, .table > tfoot > tr > th, .table > thead > tr > td, .table > thead > tr > th {
+            vertical-align: inherit !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main content- Filter Section -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-10">
+                <div class="box box-primary" style="border-top-color: #457EA5 !important;">
+                    <div class="box-header">
+                        @if (ViewBag.Flow == "Add Accounts")
+                        {
+                            <h3 class="box-title">Accounts - Add</h3>
+                            <br />
+                        }
+
+                        @if (ViewBag.Flow == "AvailableAccounts")
+                        {
+                            <h3 class="box-title">Accounts - Available Accounts</h3>
+                            <br />
+                        }
+                    </div>
+
+                    @if (ViewBag.Flow == "Add Accounts")
+                    {
+                        <form role="form" asp-action="AddAccounts" method="post">
+                            @Html.HiddenFor(x => x.IDPassportNumberIndividual)
+                            @Html.HiddenFor(x => x.CompanyRegistrationNumber)
+
+                            @Html.AntiForgeryToken()
+
+                            <div class="box-body">
+                                <div id="ErrorMessageBoxValidation">
+                                </div>
+                                <table width="100%">
+                                    <thead>
+                                        <tr>
+                                            <td width="400px"></td>
+                                            <td width="80px"></td>
+                                            <td width="500px"></td>
+                                            <td></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="4" height="25px" align="left">If Individual Account, capture your Account Number or ID/Passport Number and click <b>Next</b></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:130px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Account Number:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="AccountNumberIndividual" id="txtAccountNumberIndividual" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td align="center"> OR </td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:200px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">ID/Passport Number:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="IDPassportNumberIndividual" id="txtIDPassportNumberIndividual" disabled="disabled" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:35px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:130px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Account Number:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="AccountNumberCompany" id="txtAccountNumberCompany" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td align="center"> AND </td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:200px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Company Registration Number:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="CompanyRegistrationNumber" id="txtCompanyRegistrationNumber" disabled="disabled" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:25px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <button type="submit" class="btn btn-primary" onclick="return Validate();">Next</button>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                        <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
+                            <table width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td></td>
+                                        <td style="width:122px !important;" valign="middle" align="right">
+                                            <button type="button" class="btn" style="width: 120px; background-color: #484848; color:#FFFFFF" onclick="location.href='@Url.Action("Index", "Home")'">
+                                                Exit
+                                            </button>
+                                        </td>
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                    @if (ViewBag.Flow == "AvailableAccounts")
+                    {
+                        int PropertiesCount = Model.lstAvailableStatements != null ? Model.lstAvailableStatements.Count() : 0;
+                        string PropertyText = "";
+
+                        <div class="box-body">
+                            @if (String.IsNullOrEmpty(ViewBag.Error))
+                            {
+                                <table width="100%" class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <td align="left" width="200px"></td>
+                                            <td align="left" width="400px"></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" height="25px" align="center" style="background: #457EA5;color:white;">Available Accounts</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" height="25px" align="center">
+                                                @if (PropertiesCount == 1)
+                                                {
+                                                    PropertyText = "property";
+                                                }
+                                                else
+                                                {
+                                                    PropertyText = "properties";
+                                                }
+
+                                                <b> @PropertiesCount </b> &nbsp; @PropertyText is linked to the details captured.
+                                            </td>
+                                        </tr>
+                                        <tr style="background: #457EA5;color:white;">
+                                            <td align="left" width="200px">Account Number</td>
+                                            <td align="left" width="400px">Address</td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.lstAvailableStatements.Count() > 0)
+                                        {
+                                            @for (int i = 0; i <= Model.lstAvailableStatements.Count() - 1; i++)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @Model.lstAvailableStatements[i].AccountNumber
+                                                    </td>
+                                                    <td>
+                                                        @Model.lstAvailableStatements[i].Address
+                                                    </td>
+                                                    <td>
+
+                                                        @if (!Model.lstAvailableStatements[i].IsLinked)
+                                                        {
+                                                            <form role="form" asp-action="LinkAccounts" method="post">
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].AccountID)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].AccountNumber)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].AccountStatus)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].AccountType)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].AddName)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].Address)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].LocationAddress)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].OldAccountCode)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].PropertyID)
+                                                                @Html.HiddenFor(x => x.lstAvailableStatements[i].Name)
+
+                                                                <button type="submit" class="btn btn-default" style="width:120px;">
+                                                                    <i class="fa fa-check" aria-hidden="true"></i> Confirm
+                                                                </button>
+                                                            </form>
+                                                        }
+                                                    </td>
+                                                    <td> </td>
+                                                </tr>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="4">
+                                                    <div class="alert alert-info alert-dismissable">
+                                                        <h4><i class="icon fa fa-info"></i></h4>
+                                                        No Account(s) have been found with the details captured, Please try again with different details.
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning alert-dismissable">
+                                    <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                    @ViewBag.Error
+                                </div>
+                            }
+
+                        </div>
+                        <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
+                            <table width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td></td>
+                                        <td style="width:122px !important;" valign="middle" align="right">
+                                            <button type="button" class="btn" style="width: 120px; background-color: #484848; color:#FFFFFF" onclick="location.href='@Url.Action("AddAccounts", "Accounts")'">
+                                                Back
+                                            </button>
+                                        </td>
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

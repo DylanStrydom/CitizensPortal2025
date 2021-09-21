@@ -1,0 +1,280 @@
+﻿<!-- ***************************************************************************************************************   -->
+<!-- Module Name : ../Views/Accounts/AddAccounts.cshtml                                                                -->
+<!-- Created By : Jaryd Naicker                                                                                        -->
+<!-- Date :       2021/08/19                                                                                           -->
+<!-- Comment :    This View is used to allow the user to add accounts on the portal(Linking)                           -->
+<!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
+<!--                  1.000                  20210819     Jaryd Naicker        Initial Version                         -->
+<!-- ****************************************************************************************************************  -->
+
+@using CitizenPortal.Models.Statement;
+@model AvailableStatementsViewModel;
+@{
+    ViewBag.Title = "Available Statements";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Available Statements</title>
+    @*<link rel="stylesheet" href="~/css/MaterialUI/material-dashboard.min.css" />*@
+    <script src="~/js/Common/CommonValidation.js"></script>
+    <script src="~/js/Plugin/highcharts.js" type="text/javascript"></script>
+    <script src="~/js/Plugin/exporting.js" type="text/javascript"></script>
+    <script src="~/js/Plugin/jQuery.print.js" type="text/javascript"></script>
+    <script>
+        function SetErrormessage(ErrorMessage) {
+            $("#ErrorMessageBoxValidation").html("<div class='box-primary' style='border-top: 1px solid #e0e0e0 !important;'><div class='callout callout-warning'><p>" + ErrorMessage + " </p></div></div> ");
+        }
+
+        function Validate() {
+            var txtAccountNumberIndiv = $("#txtAccountNumberIndividual").val();
+
+            var AccountNumberIndiv = $("#txtAccountNumberIndividual");
+
+            $("#ErrorMessageBoxValidation").html(" ");
+
+            if (txtAccountNumberIndiv == "") {
+                var ErrorMessage = "The input provided for the Account Number field is required.";
+                SetErrormessage(ErrorMessage);
+                AccountNumberIndiv.focus();
+
+                return false;
+            }
+
+
+            return true;
+        }
+    </script>
+    <style>
+        .table > tbody > tr > td, .table > tbody > tr > th, .table > tfoot > tr > td, .table > tfoot > tr > th, .table > thead > tr > td, .table > thead > tr > th {
+            vertical-align: inherit !important;
+        }
+
+        .card .card-header-warning .card-icon, .card .card-header-warning:not(.card-header-icon):not(.card-header-text), .card .card-header-warning .card-text {
+            box-shadow: 0 4px 20px 0px rgb(0 0 0 / 14%), 0 7px 10px -5px rgb(132 219 230 / 40%) !important;
+        }
+
+        card .card-header-warning .card-icon, .card .card-header-warning .card-text, .card .card-header-warning:not(.card-header-icon):not(.card-header-text), .card.bg-warning, .card.card-rotate.bg-warning .front, .card.card-rotate.bg-warning .back {
+            background: linear-gradient( 60deg, #02528a, #39c0c0) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main content- Filter Section -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-10">
+                <div class="box box-primary" style="border-top-color: #457EA5 !important;">
+                    <div class="box-header">
+                        <h3 class="box-title">Accounts - Available statements</h3>
+                        <br />
+                    </div>
+                    <form role="form" asp-action="AvailableStatements" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="box-body">
+                            <table width="100%">
+                                <thead>
+                                    <tr>
+                                        <td width="460px"></td>
+                                        <td width="300px"></td>
+                                        <td></td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <div class="input-group" style="width:454px !important ">
+                                                    <span style="width:130px;display:table-cell;vertical-align:middle;">
+                                                        <label style="display: inherit!important">Account Number:</label>
+                                                    </span>
+                                                    @Html.DropDownListFor(x => x.AccountNumber, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "ddlAvailableAccounts", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td align="right">
+                                            <button type="submit" class="btn btn-primary">Submit</button>
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                    <tr style="height:35px !important;"></tr>
+                                </tbody>
+                            </table>
+                            <div id="ErrorMessageBoxValidation">
+                                @if (!String.IsNullOrEmpty(ViewBag.Error))
+                                {
+                                    <div class="alert alert-warning alert-dismissable">
+                                        <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                        @ViewBag.Error
+                                    </div>
+                                }
+                            </div>
+                            @if (!String.IsNullOrEmpty(ViewBag.Response))
+                            {
+                                <div class="box-body">
+                                    @if (String.IsNullOrEmpty(ViewBag.Error))
+                                    {
+                                        @if (Model.lstStatements.Count() > 0)
+                                        {
+                                            <table width="100%" class="table table-striped">
+                                                <thead>
+                                                    <tr style="background: #457EA5;color:white;">
+                                                        <td width="110px">Statement Date</td>
+                                                        <td width="110px">Due Date</td>
+                                                        <td width="260px"></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @for (int i = 0; i <= Model.lstStatements.Count() - 1; i++)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                @Model.lstStatements[i].StatementDate
+                                                            </td>
+                                                            <td>
+                                                                @Model.lstStatements[i].DueDate
+                                                            </td>
+                                                            <td>
+                                                                <a class="btn btn-default" target="_blank" style="width:120px;" href="@Url.Action("ViewStatementFile", "Accounts")">
+                                                                    <i class="fa fa-eye" aria-hidden="true"></i> View
+                                                                </a>
+                                                                <button type="button" class="btn btn-default" style="width:120px;" onclick="location.href='@Url.Action("DownloadStatement", "Accounts")'">
+                                                                    <i class="fa fa-download" aria-hidden="true"></i> Download
+                                                                </button>
+                                                            </td>
+                                                            <td></td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td colspan="3">
+                                                            <button type="button" class="btn btn-info" style="width:160px;">
+                                                                <i class="fa fa-credit-card" aria-hidden="true"></i> Pay Now
+                                                            </button>
+                                                        </td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                            <div class="row">
+                                                <div class="col-lg-6 col-md-12">
+                                                    <div class="card">
+                                                        <div class="card-header card-header-warning">
+                                                            <h4 class="card-title">Billing Amount Vs Paid Amount</h4>
+                                                        </div>
+                                                        <div class="card-body table-responsive">
+                                                            <div id="divAccountInquiryChart"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="alert alert-info alert-dismissable">
+                                                <h4><i class="icon fa fa-info"></i></h4>
+                                                No statements have been found
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-warning alert-dismissable">
+                                            <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                            @ViewBag.Error
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </form>
+                    <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
+                        <table width="100%">
+                            <tbody>
+                                <tr>
+                                    <td></td>
+                                    <td style="width:122px !important;" valign="middle" align="right">
+                                        <button type="button" class="btn" style="width: 120px; background-color: #484848; color:#FFFFFF" onclick="location.href='@Url.Action("Index", "Home")'">
+                                            Exit
+                                        </button>
+                                    </td>
+                                <tr />
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (!String.IsNullOrEmpty(ViewBag.Response))
+    {
+        <script>
+        $(function () {
+            /*Chart Start*/
+            var Month = @Html.Raw(Model.LabelsBilling) ;
+              var Consumption = @Html.Raw( @Model.TotalBillAmount);
+              var PaidAmount = @Html.Raw( @Model.PaidAmount);
+              //var strMax = Consumption.length - 1;
+              chart = new Highcharts.Chart({
+                  chart: {
+                      renderTo: 'divAccountInquiryChart',
+                      type: 'column'
+                      //width: objGlobalWidth
+
+                  },
+                  title: {
+                      text: 'Account History'
+                  },
+                  xAxis: {
+                      categories: Month,
+                      labels: { rotation: -45, align: 'right' },
+
+                      title: { text: "Month" },
+                      min: 0
+                      //max: strMax
+                  },
+                  yAxis: { min: 0, title: { text: 'Billing Amount', align: 'middle' }, labels: { overflow: 'justify' } },
+
+                  plotOptions: {
+                      bar: { dataLabels: { enabled: true } },
+                      series: {
+                          cursor: 'pointer',
+                          point:
+                          {
+                              events:
+                              {
+                                  click: function () {
+
+                                  }
+                              }
+                          }
+                      }
+                  },
+                  legend: {
+
+                      borderWidth: 1,
+                      backgroundColor: '#FFFFFF', shadow: true
+                  },
+                  credits: { enabled: false },
+
+                  scrollbar: {
+                      enabled: true
+                  },
+                  series:
+                      [
+                          { name: "Billing Amount", data: Consumption },
+                          { name: "Paid Amount", data: PaidAmount }
+                      ]
+              });
+            /*Chart End*/
+                    });
+        </script>
+    }
+
+</body>
+</html>

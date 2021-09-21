@@ -1,0 +1,406 @@
+﻿<!-- ***************************************************************************************************************   -->
+<!-- Module Name : ../Views/Profile/PersonalInformation.cshtml                                                         -->
+<!-- Created By : Jaryd Naicker                                                                                        -->
+<!-- Date :       2021/08/17                                                                                           -->
+<!-- Comment :    This View is used for the display all the users personal information allowing them to update their   -->
+<!-- Information.                                                                                                      -->
+<!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
+<!--                  1.000                  20210817     Jaryd Naicker        Initial Version                         -->
+<!-- ****************************************************************************************************************  -->
+
+@using CitizenPortal.Data;
+@model ApplicationUser;
+@{
+    ViewBag.Title = "Personal Information";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Personal Information</title>
+</head>
+<body>
+    <!-- Main content- Filter Section -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-10">
+                <div class="box box-primary" style="border-top-color: #457EA5 !important;">
+                    <div class="box-header">
+                        @if (ViewBag.Flow == "Update")
+                        {
+                            <h3 class="box-title">Personal Information - Update</h3>
+                            <br />
+                            <small>Fill in the fields wanting to be updated and Click on the <b>Update</b> button or Click on the <b>Exit</b> button to go back to the home page.</small>
+                        }
+
+                        @if (ViewBag.Flow == "Result")
+                        {
+                            @if (String.IsNullOrEmpty(ViewBag.Error))
+                            {
+                                <h3 class="box-title">Personal Information - Success</h3>
+                                <br />
+                            }
+                            else
+                            {
+                                <h3 class="box-title">Personal Information - Error</h3>
+                                <br />
+                            }
+                        }
+                    </div>
+
+                    @if (ViewBag.Flow == "Update")
+                    {
+                        <form role="form" asp-action="PersonalInformation" method="post">
+                            @Html.AntiForgeryToken()
+                            <input hidden="hidden" asp-for="Id" />
+                            <div class="box-body">
+                                <table width="100%">
+                                    <thead>
+                                        <tr>
+                                            <td width="400px"></td>
+                                            <td width="80px"></td>
+                                            <td width="400px"></td>
+                                            <td></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="4" height="25px" align="center" style="background: #457EA5;color:white;">Personal Information</td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:90px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Title:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="Title" class="form-control" disabled="disabled" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Home Number:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="HomeNumber" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:90px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Initials:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="Initials" class="form-control" disabled="disabled" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Work Number:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="WorkNumber" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:90px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Name:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="Name" class="form-control" disabled="disabled" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Mobile Number:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="MobileNumber" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:90px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Surname:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="Surname" class="form-control" disabled="disabled" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:140px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Email:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="Email" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:140px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Identification Type:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="IdentificationType" class="form-control" disabled="disabled" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:140px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">ID/passport Number</label>
+                                                        </span>
+                                                        <input type="text" asp-for="ID_PassportNumber" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td style="background: #457EA5;color:white;" align="center">Residential Address</td>
+                                            <td style="background: #457EA5;color:white;"></td>
+                                            <td style="background: #457EA5;color:white;" align="center">Postal Address</td>
+                                            <td style="background: #457EA5;color:white;"></td>
+                                        </tr>
+                                        <tr style="height:25px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:110px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Address Line 1:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="NonStandAddLine1" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Address Line 1:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="PO_ADDNonStandAddLine1" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:25px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:110px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Address Line 2:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="NonStandAddLine2" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Address Line 2:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="PO_ADDNonStandAddLine2" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:25px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:110px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Address Line 3:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="NonStandAddLine3" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Address Line 3:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="PO_ADDNonStandAddLine3" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:25px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:110px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Suburb:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="DeliverySuburb" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Suburb:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="PO_ADDDeliverySuburb" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:25px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:110px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">City:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="DeliveryTown" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Suburb:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="PO_ADDDeliveryTown" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:25px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:110px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Postal Code:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="DeliveryPostalCode" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:394px !important ">
+                                                        <span style="width:120px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Postal Code:</label>
+                                                        </span>
+                                                        <input type="text" asp-for="PO_ADDDeliveryPostalCode" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:25px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <button type="submit" class="btn btn-primary">Update</button>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                    }
+
+                    @if(ViewBag.Flow == "Result")
+                    {
+                        <div class="box-body">
+                            @if (String.IsNullOrEmpty(ViewBag.Error))
+                            {
+                                <div class="alert alert-success alert-dismissable">
+                                    <h4>	<i class="icon fa fa-check"></i> Success</h4>
+                                    Your Details have been successfully updated
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning alert-dismissable">
+                                    <h4><i class="icon fa fa-warning"></i> Alert!</h4>
+                                     Your Details have been unsuccessfully updated, Please try again
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
+                        <table width="100%">
+                            <tbody>
+                                <tr>
+                                    <td></td>
+                                    <td style="width:122px !important;" valign="middle" align="right">
+                                        <button type="button" class="btn" style="width: 120px; background-color: #484848; color:#FFFFFF" onclick="location.href='@Url.Action("Index", "Home")'">
+                                            Exit
+                                        </button>
+                                    </td>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

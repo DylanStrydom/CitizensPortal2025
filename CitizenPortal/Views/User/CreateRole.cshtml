@@ -1,0 +1,55 @@
+﻿
+@model Microsoft.AspNetCore.Identity.IdentityRole
+@{
+
+    Layout = null;
+}
+
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Roles - Create</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <!--===============================================================================================-->
+    <link rel="stylesheet" type="text/css" href="~/css/LoginPage/BootStrap/bootstrap.min.css">
+    <!--===============================================================================================-->
+    <link rel="stylesheet" type="text/css" href="~/css/LoginPage/css/util.css">
+    <link rel="stylesheet" type="text/css" href="~/css/LoginPage/css/main.css">
+    <!--===============================================================================================-->
+</head>
+<body>
+    <div class="limiter">
+        <div class="container-login100">
+            <div class="wrap-login100">
+                <span class="login100-form-title">
+                    <img src="~/css/LoginPage/IEMS.png" style="width:50px;height:50px;" />
+                    Citizen Portal
+                </span>
+                <div class="row" style="width:100% !important;">
+                    <div class="col-md-10">
+                        <form method="post">
+                            <span class="login100-form-title" style="text-align:start !important;">
+                                Create Role
+                            </span>
+                            <div class="form-group">
+                                <label asp-for="Name" class="control-label"></label>
+                                <input asp-for="Name" class="form-control" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Register</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

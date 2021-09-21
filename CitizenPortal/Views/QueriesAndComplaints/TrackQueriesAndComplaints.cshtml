@@ -1,0 +1,238 @@
+﻿<!-- ***************************************************************************************************************   -->
+<!-- Module Name : ../Views/QueriesAndComplaints/TrackQueriesAndComplaints.cshtml                                      -->
+<!-- Created By : Jaryd Naicker                                                                                        -->
+<!-- Date :       2021/09/06                                                                                           -->
+<!-- Comment :   This page is used to show the user their logged requests.                                             -->
+<!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
+<!--                  1.000                  20210906     Jaryd Naicker        Initial Version                         -->
+<!-- ****************************************************************************************************************  -->
+
+@using CitizenPortal.Models.QueriesAndComplaints;
+@model TrackQueriesAndComplaintsViewModel;
+@{
+    ViewBag.Title = "Track Queries And Complaints";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Track Queries And Complaints</title>
+    <script src="~/js/Common/CommonValidation.js"></script>
+    <link rel="stylesheet" href="~/js/DataTables/dataTables.bootstrap.css">
+    <script>
+
+    </script>
+</head>
+<body>
+    <!-- Main content- Filter Section -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-10">
+                <div class="box box-primary" style="border-top-color: #457EA5 !important;">
+                    <div class="box-header">
+                        <h3 class="box-title">Complaints and Queries - Track Queries And Complaints</h3>
+                        <br />
+                    </div>
+                    <div class="box-body">
+                        <div style="height: 40px; color: white; Background: #457EA5; font-size: inherit; border-radius: 10px; padding: 10px; text-align: initial; margin-top: 20px; margin-bottom: 20px; ">
+                            <label style="padding-left:25px;">All Queries and Complaints </label>
+                        </div>
+                        @if (String.IsNullOrEmpty(ViewBag.Error))
+                        {
+                            @if (Model.lstQueries.Count() > 0)
+                            {
+                                <table width="100%" class="table table-striped" id="tblDetailsQueries">
+                                    <thead>
+                                        <tr style="background: #457EA5;color:white;">
+                                            <td width="130px">Account Number</td>
+                                            <td width="140px">Account Type</td>
+                                            <td width="150px">Reference Number</td>
+                                            <td width="150px">Type of Request</td>
+                                            <td width="110px">Date Submitted</td>
+                                            <td width="120px">Progress Status</td>
+                                            <td></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.lstQueries)
+                                        {
+                                            var ModalID = $"#modal-Details{item.RequestID}";
+                                            <tr>
+                                                <td>
+                                                    @item.AccountNumber
+                                                </td>
+                                                <td>
+                                                    @item.CustomerType
+                                                </td>
+                                                <td>
+                                                    @item.RequestID
+                                                </td>
+                                                <td>
+                                                    @item.TypeOfRequest
+                                                </td>
+                                                <td>
+                                                    @item.RequestedDate
+                                                </td>
+                                                <td>
+                                                    @if (item.ProgressStatus.ToUpper() == "PENDING")
+                                                    {
+                                                        <span class="label label-warning" style="font-size:small;">Pending</span>
+                                                    }
+                                                    else if (item.ProgressStatus.ToUpper() == "IN PROGRESS")
+                                                    {
+                                                        <span class="label label-info" style="font-size:small;">In Progress</span>
+                                                    }
+                                                    else if (item.ProgressStatus.ToUpper() == "RESOLVED")
+                                                    {
+                                                        <span class="label label-success" style="font-size:small;">Resolved</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btn btn-default" data-toggle="modal" data-target=@ModalID>
+                                                        View More
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                @foreach (var item in Model.lstQueries)
+                                {
+                                    var ModalID = $"modal-Details{item.RequestID}";
+
+                                    <!-- Modal Pages details button-->
+                                    <div class="modal fade" id=@ModalID>
+                                        <div class="modal-dialog">
+                                            <div class="modal-content" style="width:850px !important">
+                                                <div class="modal-header">
+                                                    <h4 class="modal-title">Details of logged request</h4>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <table width="100%">
+                                                        <thead>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <b>Account Number :</b>
+                                                                </td>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    @item.AccountNumber
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <b>Name & Surname :</b>
+                                                                </td>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    @item.Name_Surname
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <b>Type of Request :</b>
+                                                                </td>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    @item.TypeOfRequest
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <b>Date Submitted :</b>
+                                                                </td>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    @item.RequestedDate
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <b>Description :</b>
+                                                                </td>
+                                                                <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    @item.Description
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="height: 40px ! important;">
+                                                                </td>
+                                                                <td style="height: 40px ! important;" align="right">
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="height: 40px ! important;">
+                                                                    @if (item.FollowUpRequest == false)
+                                                                    {
+                                                                        <button type="button" class="btn btn-primary">Request Follow Up</button>
+
+                                                                    }
+                                                                    else if (item.ProgressStatus.ToUpper() == "RESOLVED")
+                                                                    {
+                                                                        <button type="button" class="btn btn-primary" disabled="disabled">Request Follow Up</button>
+                                                                    }
+                                                                    else 
+                                                                    {
+                                                                        <button type="button" class="btn btn-primary" disabled="disabled">Request Follow Up</button>
+                                                                    }
+                                                                </td>
+                                                                <td style="height: 40px ! important;" align="right">
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-info alert-dismissable">
+                                    <h4><i class="icon fa fa-info"></i> No Records Found</h4>
+                                    No queries or complaints have been found for you.
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning alert-dismissable">
+                                <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                @ViewBag.Error
+                            </div>
+                        }
+                    </div>
+                    <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
+                        <table width="100%">
+                            <tbody>
+                                <tr>
+                                    <td></td>
+                                    <td style="width:122px !important;" valign="middle" align="right">
+                                        <button type="button" class="btn" style="width: 120px; background-color: #484848; color:#FFFFFF" onclick="location.href='@Url.Action("Index", "Home")'">
+                                            Exit
+                                        </button>
+                                    </td>
+                            </tbody>
+                        </table>
+                    </div>
+                    <script>
+                        $(function () {
+                            $('#tblDetailsQueries').DataTable({
+                                "paging": true,
+                                "lengthChange": true,
+                                "searching": true,
+                                "ordering": false,
+                                "info": true,
+                                "autoWidth": false
+                            });
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

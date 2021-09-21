@@ -1,0 +1,215 @@
+﻿<!-- ***************************************************************************************************************   -->
+<!-- Module Name : ../Views/Accounts/CaptureMeterReadings.cshtml                                                       -->
+<!-- Created By : Jaryd Naicker                                                                                        -->
+<!-- Date :       2021/09/20                                                                                           -->
+<!-- Comment :   This page is used to allow a user to capture their meter readings.                                    -->
+<!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
+<!--                  1.000                  20210920     Jaryd Naicker        Initial Version                         -->
+<!-- ****************************************************************************************************************  -->
+
+@using CitizenPortal.Models.Statement;
+@model CaptureMeterReadingsViewModel;
+@{
+    ViewBag.Title = "Capture Meter Readings";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Log Request</title>
+    <script src="~/js/Common/CommonValidation.js"></script>
+    <script>
+        function SetErrormessage(ErrorMessage) {
+            $("#ErrorMessageBoxValidation").html("<div class='box-primary' style='border-top: 1px solid #e0e0e0 !important;'><div class='callout callout-warning'><p>" + ErrorMessage + " </p></div></div> ");
+        }
+
+        function Validate() {
+
+            var ddlAvailableAccounts = document.getElementById("ddlAvailableAccounts").value;
+
+            var txt_WaterReading = $("#txt_WaterReading").val();
+            var txt_ElectricityReading = $("#txt_ElectricityReading").val();
+
+            var AvailableAccounts = $("#ddlAvailableAccounts");
+            var WaterReading = $("#txt_WaterReading");
+            var ElectricityReading = $("#txt_ElectricityReading");
+
+            $("#ErrorMessageBoxValidation").html(" ");
+
+
+            if (ddlAvailableAccounts == "") {
+                var ErrorMessage = "Please select an account before clicking on the Submit button.";
+                SetErrormessage(ErrorMessage);
+                AvailableAccounts.focus();
+
+                return false;
+            }
+
+            if (txt_WaterReading == "") {
+                var ErrorMessage = "Please enter a value for the water reading field before clicking on the Submit button.";
+                SetErrormessage(ErrorMessage);
+                WaterReading.focus();
+
+                return false;
+            }
+            else if (txt_WaterReading != "" && !CheckIfNumber(txt_WaterReading)) {
+                var ErrorMessage = "Please enter a numeric value for the water reading field before clicking on the Submit button.";
+                SetErrormessage(ErrorMessage);
+                WaterReading.focus();
+
+                return false;
+            }
+
+            if (txt_ElectricityReading == "") {
+                var ErrorMessage = "Please enter a value for the electricity reading field before clicking on the Submit button.";
+                SetErrormessage(ErrorMessage);
+                ElectricityReading.focus();
+
+                return false;
+            }
+            else if (txt_ElectricityReading != "" && !CheckIfNumber(txt_ElectricityReading)) {
+                var ErrorMessage = "Please enter a numeric value for the electricity reading field before clicking on the Submit button.";
+                SetErrormessage(ErrorMessage);
+                ElectricityReading.focus();
+
+                return false;
+            }
+
+
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <!-- Main content- Filter Section -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-10">
+                <div class="box box-primary" style="border-top-color: #457EA5 !important;">
+                    <div class="box-header">
+                        <h3 class="box-title">Accounts - Capture Meter Readings</h3>
+                        <br />
+                    </div>
+                    @if (ViewBag.Flow == "CaptureMeterReadings")
+                    {
+                        <form role="form" asp-action="CaptureMeterReadings" method="post" enctype="multipart/form-data">
+                            @Html.AntiForgeryToken()
+                            <div class="box-body">
+                                <div id="ErrorMessageBoxValidation">
+                                    @if (!String.IsNullOrEmpty(ViewBag.Error))
+                                    {
+                                        <div class="alert alert-warning alert-dismissable">
+                                            <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                            @ViewBag.Error
+                                        </div>
+                                    }
+                                </div>
+                                <table width="100%">
+                                    <thead>
+                                        <tr>
+                                            <td width="400px"></td>
+                                            <td width="10px"></td>
+                                            <td></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:454px !important ">
+                                                        <span style="width:115px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Account Number :</label>
+                                                        </span>
+                                                        @Html.DropDownListFor(x => x.AccountNumber, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "ddlAvailableAccounts", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Water Reading :</label>
+                                                        </span>
+                                                        <input type="text" asp-for="WaterReading" id="txt_WaterReading" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Electricity Reading :</label>
+                                                        </span>
+                                                        <input type="text" asp-for="ElectricityReading" id="txt_ElectricityReading" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td align="left">
+                                                <button type="submit" class="btn btn-primary" onclick="return Validate();">Submit</button>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                    }
+                    else if (ViewBag.Flow == "Result")
+                    {
+                        <div class="box-body">
+                            @if (String.IsNullOrEmpty(ViewBag.Error))
+                            {
+                                <div class="alert alert-success alert-dismissable">
+                                    <h4>	<i class="icon fa fa-check"></i> Success</h4>
+                                    Your readings has been successfully submitted
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning alert-dismissable">
+                                    <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                    Your readings has been unsuccessfully submitted, Please contact the system administrator.
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
+                        <table width="100%">
+                            <tbody>
+                                <tr>
+                                    <td></td>
+                                    <td style="width:122px !important;" valign="middle" align="right">
+                                        <button type="button" class="btn" style="width: 120px; background-color: #484848; color:#FFFFFF" onclick="location.href='@Url.Action("Dashboard", "Home")'">
+                                            Exit
+                                        </button>
+                                    </td>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
