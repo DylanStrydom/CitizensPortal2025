@@ -1,0 +1,504 @@
+﻿using BE_API_CitizenPortal.Models.Statement;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Data;
+using System.Data.SqlClient;
+using System.Threading.Tasks;
+
+namespace BE_API_CitizenPortal.Controllers
+{
+    [Route("[controller]")]
+    [ApiController]
+    [Produces("application/json")]
+    public class StatementController : ControllerBase
+    {
+        #region Declarations
+        private readonly ILogger<StatementController> _logger;
+        private IConfiguration _configuration;
+
+        #endregion Declarations
+
+        #region Constructor
+        public StatementController(ILogger<StatementController> logger, IConfiguration iConfig)
+        {
+            _logger = logger;
+            _configuration = iConfig;
+        }
+        #endregion Constructor
+
+        #region Api Methods
+
+        #region GetStatementDetails
+        /// <summary>This method is used to execute the Billing_EnquirySearchDataList_sp stored procedure and return the users available accounts.</summary>
+        /// <param name="AccountNumber">The Account Number of the user used as a parameter to execute the stored procedure.</param>
+        /// <param name="IDPassportNumber">The ID Passport number of the user used as a parameter to execute the stored procedure.</param>
+        /// <returns>A completed result set of the AvailableStatements model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetStatementDetails")]
+        public async Task<List<AvailableStatements>> GetStatementDetails([FromHeader, Required] string AccountNumber, [FromHeader, Required] string IDPassportNumber)
+        {
+            AccountNumber = AccountNumber ?? throw new NullReferenceException("The Account field is required");
+            IDPassportNumber = IDPassportNumber ?? throw new NullReferenceException("The ID/Passport Number field is required");
+
+            List<AvailableStatements> lstStatements = new List<AvailableStatements>();
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Billing_EnquirySearchDataList_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("AccountID", AccountNumber);
+                    cmd.Parameters.AddWithValue("OldAccount", "");
+                    cmd.Parameters.AddWithValue("DeliveryAddress", "");
+                    cmd.Parameters.AddWithValue("LocationAddress", "");
+                    cmd.Parameters.AddWithValue("AllotmentArea", "");
+                    cmd.Parameters.AddWithValue("EftNumber", "");
+                    cmd.Parameters.AddWithValue("CompanyName", "");
+                    cmd.Parameters.AddWithValue("IDRegistrationNumber", IDPassportNumber);
+                    cmd.Parameters.AddWithValue("PassportNumber", "");
+                    cmd.Parameters.AddWithValue("Trading", "");
+                    cmd.Parameters.AddWithValue("AccountGroup", "");
+                    cmd.Parameters.AddWithValue("SubAccountGroup", "");
+                    cmd.Parameters.AddWithValue("EmailAddress", "");
+                    cmd.Parameters.AddWithValue("MobileNumber", "");
+                    cmd.Parameters.AddWithValue("HomeNumber", "");
+                    cmd.Parameters.AddWithValue("WorkNumber", "");
+                    cmd.Parameters.AddWithValue("FaxNumber", "");
+                    cmd.Parameters.AddWithValue("PhysicalMeterNumber", "");
+                    cmd.Parameters.AddWithValue("MeterLocatationAddress", "");
+                    cmd.Parameters.AddWithValue("Rout", "");
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            AvailableStatements Statement = new AvailableStatements();
+                            Statement.AccountID = Reader["AccountID"].ToString();
+                            Statement.AccountNumber = Reader["AccountNumber"].ToString();
+                            Statement.PropertyID = Reader["PropertyID"].ToString();
+                            Statement.Name = Reader["NAME"].ToString();
+                            Statement.Address = Reader["ADDRESS"].ToString();
+                            Statement.LocationAddress = Reader["LocationAddress"].ToString();
+                            Statement.SGNumber = Reader["SGNumber"].ToString();
+                            Statement.AccountStatus = Reader["AccountStatus"].ToString();
+                            Statement.OutstandingAmount = double.Parse(Reader["OutStandingAmount"].ToString());
+                            Statement.OldAccountCode = Reader["OldAccountCode"].ToString();
+                            Statement.AddName = Reader["addNAME"].ToString();
+                            Statement.ContactDetails = Reader["ContactDetails"].ToString();
+                            Statement.AccountType = Reader["AccountType"].ToString();
+
+                            lstStatements.Add(Statement);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetStatementDetails] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(lstStatements);
+        }
+        #endregion GetAvailableAccounts
+
+        #region GetLinkedAccounts
+        /// <summary>This method is used to retrieve the Accounts linked to a user.</summary>
+        /// <param name="UserID">The userID of the logged in user of the Citizen Portal.</param>
+        /// <param name="AccountNumber">The Account Number of the user used as a parameter to execute the stored procedure.</param>
+        /// <returns>A completed result set of the LinkedAccounts model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetLinkedAccounts")]
+        public async Task<List<LinkedAccounts>> GetLinkedAccounts([FromHeader, Required] string UserID, [FromHeader, Required] string AccountNumber)
+        {
+            UserID = UserID ?? throw new NullReferenceException("The UserID parameter is required");
+            AccountNumber = AccountNumber ?? throw new NullReferenceException("The AccountNumber parameter is required");
+
+            List<LinkedAccounts> lstLinkedAccounts = new List<LinkedAccounts>();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Accounts_GetLinkedAccounts_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("AccountNumber", AccountNumber);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            LinkedAccounts accounts = new LinkedAccounts();
+                            accounts.ID = Reader["ID"].ToString();
+                            accounts.UserID = Reader["UserID"].ToString();
+                            accounts.Username = Reader["Username"].ToString();
+                            accounts.AccountID = Reader["AccountID"].ToString();
+                            accounts.AccountNumber = Reader["AccountNumber"].ToString();
+                            accounts.PropertyID = Reader["PropertyID"].ToString();
+                            accounts.Name = Reader["Name"].ToString();
+                            accounts.OldAccountCode = Reader["OldAccountCode"].ToString();
+
+                            lstLinkedAccounts.Add(accounts);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetLinkedAccounts] -- Controller [Statement] --- Error : {ex.Message}");
+
+                throw new Exception("Error occurred, please contact the system administrator.");
+            }
+
+            return await Task.FromResult(lstLinkedAccounts);
+        }
+        #endregion GetLinkedAccounts
+
+        #region GetAvailableLinkedAccounts
+        /// <summary>This method is used to retrieve the Available Accounts linked to a user.</summary>
+        /// <param name="UserID">The userID of the logged in user of the Citizen Portal.</param>
+        /// <returns>A completed result set of the LinkedAccounts model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetAvailableLinkedAccounts")]
+        public async Task<List<LinkedAccounts>> GetAvailableLinkedAccounts([FromHeader, Required] string UserID)
+        {
+            UserID = UserID ?? throw new NullReferenceException("The UserID parameter is required");
+
+            List<LinkedAccounts> lstLinkedAccounts = new List<LinkedAccounts>();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Accounts_GetAvailableLinkedAccounts_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            LinkedAccounts accounts = new LinkedAccounts();
+                            accounts.ID = Reader["ID"].ToString();
+                            accounts.UserID = Reader["UserID"].ToString();
+                            accounts.Username = Reader["Username"].ToString();
+                            accounts.AccountID = Reader["AccountID"].ToString();
+                            accounts.AccountNumber = Reader["AccountNumber"].ToString();
+                            accounts.PropertyID = Reader["PropertyID"].ToString();
+                            accounts.Name = Reader["Name"].ToString();
+                            accounts.OldAccountCode = Reader["OldAccountCode"].ToString();
+
+                            lstLinkedAccounts.Add(accounts);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAvailableLinkedAccounts] -- Controller [Statement] --- Error : {ex.Message}");
+
+                throw ex;
+            }
+
+            return await Task.FromResult(lstLinkedAccounts);
+        }
+        #endregion GetAvailableLinkedAccounts
+
+        #region GetAvailableStatements
+        /// <summary>.</summary>
+        /// <param name="AccountID"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetAvailableStatements")]
+        public async Task<List<AvailableAccountStatements>> GetAvailableStatements([FromHeader, Required] string AccountID)
+        {
+            AccountID = AccountID ?? throw new NullReferenceException("The AccountID parameter is required");
+
+            List<AvailableAccountStatements> lstAvailableStatements = new List<AvailableAccountStatements>();
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" DECLARE @Root VARCHAR(50),@PrintPath VARCHAR(50),@EmailPath VARCHAR(50)" +
+                                     @" SET @Root=(SELECT TOP 1 KeyValue FROM AAAA_ConfigSettings WHERE KeyName ='DocRootFolderPath')" +
+                                     @" SET @PrintPath=(SELECT TOP 1 KeyValue FROM AAAA_ConfigSettings WHERE KeyName ='GeneratAccountStatementPrint')" +
+                                     @" SET @EmailPath=(SELECT TOP 1 KeyValue FROM AAAA_ConfigSettings WHERE KeyName ='GeneratAccountStatementEmail')" +
+                                     @" " +
+                                     @" SELECT  DISTINCT TOP 1    BAS.Accountstatement_id," +
+                                     @"                           BAS.BillperiodID," +
+                                     @"                           BAS.FinancialYear," +
+                                     @" 						  CONVERT(VARCHAR,CP.ConsolidatedStatementDate,101) AS StatementDate," +
+                                     @" 						  CONVERT(VARCHAR,CP.DueDate,101) AS DueDate," +
+                                     @"                           CASE WHEN RequestType='P' THEN  @Root+'\'+Replace(BAS.Financialyear,'/',' ')+@PrintPath+convert(VARCHAR(4),BAS.BillPeriodID)+'\'+FileLocatation+'.pdf'" +
+                                     @"                           WHEN RequestType='E' THEN @Root+'\'+Replace(BAS.Financialyear,'/',' ')+@EmailPath+convert(VARCHAR(4),BAS.BillPeriodID)+'\'+FileLocatation+'.pdf'" +
+                                     @"                           ELSE '' END  AS 'FilePath'," +
+                                     @" 				          CP.ProcessingMonth 'Month'" +
+                                     @" FROM Billing_AccountStatement BAS" +
+                                     @" INNER JOIN Billing_CyclePeriod CP ON CP.BillPeriodID=BAS.BillPeriodID" +
+                                     @" WHERE BAS.AccountID= " + AccountID +
+                                     @" ORDER BY billperiodID DESC";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            AvailableAccountStatements Statements = new AvailableAccountStatements();
+                            Statements.AccountStatementID = int.Parse(Reader["Accountstatement_id"].ToString());
+                            Statements.BillingPeriodID = int.Parse(Reader["BillperiodID"].ToString());
+                            Statements.FinancialYear = Reader["FinancialYear"].ToString();
+                            Statements.StatementDate = Reader["StatementDate"].ToString();
+                            Statements.DueDate = Reader["DueDate"].ToString();
+                            Statements.FilePath = Reader["FilePath"].ToString();
+                            Statements.Month = Reader["Month"].ToString();
+
+                            lstAvailableStatements.Add(Statements);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAvailableStatements] -- Controller [Statement] --- Error : {ex.Message}");
+
+                throw ex;
+            }
+
+            return await Task.FromResult(lstAvailableStatements);
+        }
+        #endregion GetAvailableLinkedAccounts
+
+        #region CreateAccountLink
+        /// <summary>This method is used to create accounts links to a user.</summary>
+        /// <param name="UserID">The userID of the logged in user of the Citizen Portal.</param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("CreateAccountLink")]
+        public async Task<IActionResult> CreateAccountLink([FromHeader, Required] string UserID, [FromHeader, Required] string Username, [FromHeader, Required] string AccountID, [FromHeader, Required] string AccountNumber, [FromHeader, Required] string PropertyID, [FromHeader, Required] string Name, [FromHeader, Required] string OldAccountCode)
+        {
+            UserID = UserID ?? throw new NullReferenceException("The UserID parameter is required");
+            AccountNumber = AccountNumber ?? throw new NullReferenceException("The AccountNumber parameter is required");
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Accounts_CreateAccountLink_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("Username", Username);
+                    cmd.Parameters.AddWithValue("AccountID", AccountID);
+                    cmd.Parameters.AddWithValue("AccountNumber", AccountNumber);
+                    cmd.Parameters.AddWithValue("PropertyID", PropertyID);
+                    cmd.Parameters.AddWithValue("Name", Name);
+                    cmd.Parameters.AddWithValue("OldAccountCode", OldAccountCode);
+
+                    connection.Open();
+
+                    int SqlStatement = await cmd.ExecuteNonQueryAsync();
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [CreateAccountLink] -- Controller [Statement] --- Error : {ex.Message}");
+
+                throw ex;
+            }
+
+            return StatusCode(200);
+        }
+        #endregion CreateAccountLink
+
+        #region GetAccountInquiryInformation
+        /// <summary>This method is used to execute the Billing_GetAccountInquiryData stored procedure and return the users account data.</summary>
+        /// <param name="AccountNumber">The Account Number of the user used as a parameter to execute the stored procedure.</param>
+        /// <param name="FinYear">The Active Financial Year of the client.</param>
+        /// <returns>A completed result set of the AvailableStatements model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetAccountInquiryInformation")]
+        public async Task<IActionResult> GetAccountInquiryInformation([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinYear)
+        {
+
+            List<AccountInquiryData> LstAccountInquiryData = new List<AccountInquiryData>();
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Billing_GetAccountInquiryData", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("AccountId", AccountNumber);
+                    cmd.Parameters.AddWithValue("FinYear", FinYear);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            AccountInquiryData AccountInquiryDataObj = new AccountInquiryData();
+                            AccountInquiryDataObj.AccountID = int.Parse(Reader["AccountID"].ToString());
+                            AccountInquiryDataObj.PeriodID = int.Parse(Reader["PeriodID"].ToString());
+                            AccountInquiryDataObj.ProcessingMonth = Reader["ProcessingMonth"].ToString();
+                            AccountInquiryDataObj.FinancialYear = Reader["FinancialYear"].ToString();
+                            AccountInquiryDataObj.CreditAmount = double.Parse(Reader["CreditAmount"].ToString());
+                            AccountInquiryDataObj.Amount = double.Parse(Reader["Amount"].ToString());
+                            AccountInquiryDataObj.VatAmount = double.Parse(Reader["VATAmount"].ToString());
+                            AccountInquiryDataObj.InterestAmount = double.Parse(Reader["InterestAmount"].ToString());
+                            AccountInquiryDataObj.TotalBillAmount = double.Parse(Reader["TotalBillAmount"].ToString());
+                            AccountInquiryDataObj.TotalBillAmount = double.Parse(Reader["TotalBillAmount"].ToString());
+                            AccountInquiryDataObj.PreviousUnBilledAmount = double.Parse(Reader["PreviousUnBilledAmount"].ToString());
+                            AccountInquiryDataObj.PaidAmount = double.Parse(Reader["PaidAmount"].ToString());
+
+                            LstAccountInquiryData.Add(AccountInquiryDataObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAccountInquiryInformation] -- Controller [Statement] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(LstAccountInquiryData);
+        }
+        #endregion GetAccountInquiryInformation
+
+        #region LogMeterReadingByUser
+        /// <summary>This API Method is used to insert a request made by an Account Holder.</summary>
+        /// <param name="Model">The LogRequestViewModel class containing all data needed to be inserted.</param>
+        /// <param name="UserID">The UserID of the logged in user.</param>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("LogMeterReadingByUser")]
+        public async Task<IActionResult> LogMeterReadingByUser([FromBody, Required] CaptureMeterReadingsViewModel Model, [FromHeader, Required] string UserID)
+        {
+            Model = Model ?? throw new NullReferenceException("The CaptureMeterReadingsViewModel is empty.");
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            bool status = false;
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @"     INSERT INTO  CP_Accounts_MeterReadings" +
+                                     @"                   (" +
+                                     @"                      [AccountNumber]," +
+                                     @"                      [WaterReading]," +
+                                     @"                      [ElectricityReading]," +
+                                     @"                      [CapturedBy]," +
+                                     @"                      [CapturedDate]" +
+                                     @"                    )" +
+                                     @"      SELECT           @AccountNumber," +
+                                     @"                       @WaterReading," +
+                                     @"                       @ElectricityReading," +
+                                     @"                       @CapturedBy," +
+                                     @"                       GETDATE()";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    cmd.Parameters.AddWithValue("AccountNumber", Model.AccountNumber);
+                    cmd.Parameters.AddWithValue("WaterReading", Model.WaterReading);
+                    cmd.Parameters.AddWithValue("ElectricityReading", Model.ElectricityReading);
+                    cmd.Parameters.AddWithValue("CapturedBy", UserID);
+
+
+                    connection.Open();
+
+                    int process = await cmd.ExecuteNonQueryAsync();
+
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [LogMeterReadingByUser] -- Controller [Statement] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(status);
+        }
+        #endregion LogMeterReadingByUser
+
+        #endregion Api Methods
+
+    }
+}
