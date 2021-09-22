@@ -416,6 +416,7 @@ namespace BE_API_CitizenPortal.Controllers
             catch (Exception ex)
             {
                 _logger.LogError($"Method [GetAllQueriesAndComplaints] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+                WriteLog($"Method [GetAllQueriesAndComplaints] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
 
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
