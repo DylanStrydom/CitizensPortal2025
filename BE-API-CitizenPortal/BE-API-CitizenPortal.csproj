@@ -8,7 +8,8 @@
   <ItemGroup>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.1.5" />
     <PackageReference Include="System.Data.SqlClient" Version="4.8.2" />
+    <None Update="appsettings.jsontemplate">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
-
-
 </Project>

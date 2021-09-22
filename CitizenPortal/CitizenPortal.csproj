@@ -20,6 +20,11 @@
 
   <ItemGroup>
     <Folder Include="wwwroot\StatementFile\" />
+    <None Update="appsettings.jsontemplate">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
+
+  
 
 </Project>
