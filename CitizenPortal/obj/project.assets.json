@@ -8873,11 +8873,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CitizenPortal\\CitizenPortal\\CitizenPortal.csproj",
+      "projectUniqueName": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\CitizenPortal\\CitizenPortal.csproj",
       "projectName": "CitizenPortal",
-      "projectPath": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CitizenPortal\\CitizenPortal\\CitizenPortal.csproj",
+      "projectPath": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\CitizenPortal\\CitizenPortal.csproj",
       "packagesPath": "C:\\Users\\Jaryd.Naicker\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CitizenPortal\\CitizenPortal\\obj\\",
+      "outputPath": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\CitizenPortal\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Jaryd.Naicker\\AppData\\Roaming\\NuGet\\NuGet.Config",
