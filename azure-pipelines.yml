@@ -52,20 +52,12 @@ jobs:
     inputs:
       command: publish
       projects: BE-API-CitizenPortal/BE-API-CitizenPortal.csproj
-      workingDirectory: $(build.artifactstagingdirectory)
-  - task: VSBuild@1
-    displayName: Build solution
-    enabled: False
-    inputs:
-      solution: BE-API-CitizenPortal.sln
-      msbuildArgs: /p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)\\"  /m
-      platform: $(BuildPlatform)
-      configuration: $(BuildConfiguration)
+      workingDirectory: $(System.DefaultWorkingDirectory)
   - task: PublishBuildArtifacts@1
     displayName: Publish Artifact
     condition: succeededOrFailed()
     inputs:
-      PathtoPublish: $(build.artifactstagingdirectory)
+      PathtoPublish: $(System.DefaultWorkingDirectory)
       ArtifactName: API
       TargetPath: '\\my\share\$(Build.DefinitionName)\$(Build.BuildNumber)'
 ...
