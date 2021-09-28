@@ -1,0 +1,71 @@
+# 'Allow scripts to access the OAuth token' was selected in pipeline.  Add the following YAML to any steps requiring access:
+#       env:
+#           MY_ACCESS_TOKEN: $(System.AccessToken)
+# Variable 'Build' was defined in the Variables tab
+# Variable 'Major' was defined in the Variables tab
+# Variable 'Minor' was defined in the Variables tab
+# Variable 'Revision' was defined in the Variables tab
+trigger:
+  branches:
+    include:
+    - refs/heads/master
+  paths:
+    include:
+    - /
+name: $(Major).$(Minor).$(Build).$(Revision).$(BuildID)
+jobs:
+- job: Job_1
+  displayName: Citizen Portal API
+  pool:
+    vmImage: windows-2019
+  steps:
+  - checkout: self
+    persistCredentials: True
+  - task: azure-Semantic-version@1
+    displayName: Azure Semantic Version
+    inputs:
+      executeTaskType: Build
+      UpdateMinorVersion: true
+      MaxValueMinorVersion: 99
+      UpdateBuildVersion: true
+      MaxValueBuildVersion: 999
+      UpdateRevisionVersion: true
+      MaxValueRevisionVersion: 9999
+  - task: NuGetToolInstaller@1
+    displayName: 'Use NuGet '
+  - task: UseDotNet@2
+    displayName: Use .NET Core sdk 3.x
+    inputs:
+      version: 3.x
+  - task: DotNetCoreCLI@2
+    displayName: dotnet restore
+    inputs:
+      command: restore
+      projects: BE-API-CitizenPortal/BE-API-CitizenPortal.csproj
+      feedRestore: b5806b75-c4b1-4e43-b4ba-000f0866127b
+  - task: DotNetCoreCLI@2
+    displayName: dotnet build
+    inputs:
+      projects: BE-API-CitizenPortal/BE-API-CitizenPortal.csproj
+  - task: DotNetCoreCLI@2
+    displayName: dotnet build copy
+    inputs:
+      command: publish
+      projects: BE-API-CitizenPortal/BE-API-CitizenPortal.csproj
+      workingDirectory: $(build.artifactstagingdirectory)
+  - task: VSBuild@1
+    displayName: Build solution
+    enabled: False
+    inputs:
+      solution: BE-API-CitizenPortal.sln
+      msbuildArgs: /p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)\\"  /m
+      platform: $(BuildPlatform)
+      configuration: $(BuildConfiguration)
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Artifact
+    condition: succeededOrFailed()
+    inputs:
+      PathtoPublish: $(build.artifactstagingdirectory)
+      ArtifactName: API
+      TargetPath: '\\my\share\$(Build.DefinitionName)\$(Build.BuildNumber)'
+...
