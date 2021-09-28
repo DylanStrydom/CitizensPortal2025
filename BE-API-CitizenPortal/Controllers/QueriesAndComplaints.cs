@@ -89,7 +89,7 @@ namespace BE_API_CitizenPortal.Controllers
                                      @"                       GETDATE()," +
                                      @"                       NULL," +
                                      @"                       NULL ";
-                                            
+
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
                     cmd.Parameters.AddWithValue("CustomerType", Model.CustomerType);
@@ -138,7 +138,7 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>An OkResult instance(Status 200) if successful.</returns>
         [HttpPost]
         [Route("CreateLogRequestNonAccountHolder")]
-        public async Task<IActionResult> CreateLogRequestNonAccountHolder([FromBody, Required] LogRequestViewModel Model,[FromHeader,Required] string UserID)
+        public async Task<IActionResult> CreateLogRequestNonAccountHolder([FromBody, Required] LogRequestViewModel Model, [FromHeader, Required] string UserID)
         {
             Model = Model ?? throw new NullReferenceException("The LogRequestViewModel is empty.");
             UserID = UserID ?? throw new NullReferenceException("The UserID is a required field.");
@@ -308,7 +308,7 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("CreateLogRequestFiles")]
-        public async Task<IActionResult> CreateLogRequestFiles([FromHeader, Required] string RequestID,[FromHeader, Required] string FileName, [FromHeader, Required] string FileType, [FromHeader, Required] string FilePath)
+        public async Task<IActionResult> CreateLogRequestFiles([FromHeader, Required] string RequestID, [FromHeader, Required] string FileName, [FromHeader, Required] string FileType, [FromHeader, Required] string FilePath)
         {
             FileName = FileName ?? throw new NullReferenceException("The File Name is empty.");
             FileType = FileType ?? throw new NullReferenceException("The File Type is empty.");
@@ -416,8 +416,6 @@ namespace BE_API_CitizenPortal.Controllers
             catch (Exception ex)
             {
                 _logger.LogError($"Method [GetAllQueriesAndComplaints] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
-                WriteLog($"Method [GetAllQueriesAndComplaints] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
-
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
@@ -520,35 +518,6 @@ namespace BE_API_CitizenPortal.Controllers
             return Ok();
         }
         #endregion UpdateQueryAndComplaintStatusToResolved
-
-        public void WriteLog(string strLog)
-        {
-            StreamWriter log;
-            FileStream fileStream = null;
-            DirectoryInfo logDirInfo = null;
-            FileInfo logFileInfo;
-
-           
-
-            string logFilePath = $"C\\LogsPortalApi\\";
-
-            logFilePath = logFilePath + "Log-" + System.DateTime.Today.ToString("MM-dd-yyyy") + "." + "txt";
-            logFileInfo = new FileInfo(logFilePath);
-            logDirInfo = new DirectoryInfo(logFileInfo.DirectoryName);
-            if (!logDirInfo.Exists) logDirInfo.Create();
-            if (!logFileInfo.Exists)
-            {
-                fileStream = logFileInfo.Create();
-            }
-            else
-            {
-                fileStream = new FileStream(logFilePath, FileMode.Append);
-            }
-            log = new StreamWriter(fileStream);
-            log.WriteLine(strLog);
-            log.Close();
-        }
-
         #endregion API Calls
     }
 }

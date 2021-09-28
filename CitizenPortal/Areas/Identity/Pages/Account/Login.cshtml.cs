@@ -2,12 +2,10 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
@@ -67,15 +65,12 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
             {
                 ModelState.AddModelError(string.Empty, ErrorMessage);
             }
-
-            returnUrl = returnUrl ?? Url.Content("~/");
+            returnUrl ??= Url.Content("~/");
 
             var SiteDetailsobj = await GetSiteDetails();
             string MuniName = SiteDetailsobj.Where(x => x.KeyName == "MuniName").Select(x => x.KeyValue).FirstOrDefault();
             string ActiveFinYear = SiteDetailsobj.Where(x => x.KeyName == "ActiveFinYear").Select(x => x.KeyValue).FirstOrDefault();
             ActiveFinYear = String.IsNullOrEmpty(ActiveFinYear) ? " " : ActiveFinYear;
-
-
             ViewData["SiteName"] = MuniName;
             //HttpContext.Session.SetString("ActiveFinYear", "2020/2021");
             HttpContext.Session.SetString("ActiveFinYear", ActiveFinYear);
@@ -90,7 +85,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
-            returnUrl = returnUrl ?? Url.Content("~/");
+            returnUrl ??= Url.Content("~/");
 
             if (ModelState.IsValid)
             {
@@ -140,7 +135,6 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
-
                 var client = new RestClient($"{ApiUrl}/Common/GetSiteDetails");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
@@ -154,11 +148,14 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
                 {
                     siteDetailsObj = JsonConvert.DeserializeObject<List<SiteDetails>>(result);
                 }
+                else
+                {
+                    _logger.LogError($"Method [GetSiteName] -- Area [Login] --- Error : {response.ErrorException}");
+                }
 
             }
             catch (Exception ex)
             {
-              
                 _logger.LogError($"Method [GetSiteName] -- Area [Login] --- Error : {ex.Message}");
             }
 

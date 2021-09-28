@@ -642,19 +642,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Jaryd.Naicker\\.nuget\\packages\\": {}
+    "C:\\Users\\Trevor Fourie\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Jaryd.Naicker\\Source\\Repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
+      "projectUniqueName": "C:\\Users\\Trevor Fourie\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
       "projectName": "BE-API-CitizenPortal",
-      "projectPath": "C:\\Users\\Jaryd.Naicker\\Source\\Repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
-      "packagesPath": "C:\\Users\\Jaryd.Naicker\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Jaryd.Naicker\\Source\\Repos\\CustomerPotal\\BE-API-CitizenPortal\\obj\\",
+      "projectPath": "C:\\Users\\Trevor Fourie\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
+      "packagesPath": "C:\\Users\\Trevor Fourie\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Trevor Fourie\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Jaryd.Naicker\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Trevor Fourie\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -662,7 +662,8 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-        "https://api.nuget.org/v3/index.json": {}
+        "https://api.nuget.org/v3/index.json": {},
+        "https://packagesource": {}
       },
       "frameworks": {
         "netcoreapp3.1": {
@@ -707,7 +708,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\5.0.401\\RuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\5.0.302\\RuntimeIdentifierGraph.json"
       }
     }
   }

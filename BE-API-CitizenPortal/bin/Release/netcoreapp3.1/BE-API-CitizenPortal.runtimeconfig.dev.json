@@ -1,0 +1,8 @@
+{
+  "runtimeOptions": {
+    "additionalProbingPaths": [
+      "C:\\Users\\Trevor Fourie\\.dotnet\\store\\|arch|\\|tfm|",
+      "C:\\Users\\Trevor Fourie\\.nuget\\packages"
+    ]
+  }
+}

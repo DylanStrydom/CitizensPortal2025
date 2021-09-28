@@ -137,7 +137,7 @@ namespace CitizenPortal.Controllers
         }
 
         /// <summary>This method is used to validate the data bing inputted by the user.</summary>
-        /// <param name="Model">This parameter is the view model used to collected data from the user inputted.</param>
+        /// <param #name="Model">This parameter is the view model used to collected data from the user inputted.</param>
         /// <returns>An Error objected:
         /// --If object is empty,it means all validation rules have passed.
         /// --If object is not empty,it means a validation rule has failed.

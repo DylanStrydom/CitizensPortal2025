@@ -6,6 +6,7 @@
       "applicationUrl": "http://localhost:47076",
       "sslPort": 44370
     }
+
   },
   "profiles": {
     "IIS Express": {
