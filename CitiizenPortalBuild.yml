@@ -41,14 +41,14 @@ jobs:
     inputs:
       command: restore
       projects: BE-API-CitizenPortal.sln
-      feedRestore: b5806b75-c4b1-4e43-b4ba-000f0866127b
+      feedRestore: EMSPackagesFeed
   - task: DotNetCoreCLI@2
     displayName: dotnet build $(buildConfiguration)
     inputs:
       command: build
       projects: BE-API-CitizenPortal.sln
-      arguments: '/p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)"  /m'
-      
+      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)"  /m'
+      workingDirectory: '$(build.artifactstagingdirectory)'
   - task: PublishBuildArtifacts@1
     displayName: Publish BE-API-CitizenPortal
     condition: succeededOrFailed()
