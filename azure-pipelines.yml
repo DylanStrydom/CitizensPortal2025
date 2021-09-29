@@ -21,12 +21,11 @@ jobs:
     vmImage: windows-2019
   variables:
     buildConfiguration: 'Release'
-    system_accesstoken: $(System.AccessToken)
   steps:
   - checkout: self
     persistCredentials: True
-    env: 
-      MY_ACCESS_TOKEN: $(System.AccessToken)
+    env:
+      system_accesstoken: $(System.AccessToken)
   - task: azure-Semantic-version@1
     displayName: Azure Semantic Version
     inputs:
