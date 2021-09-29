@@ -61,7 +61,7 @@ jobs:
     inputs:
       command: build
       projects: BE-API-CitizenPortal.sln
-      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)\"  /m'
+      arguments: '/p:DeployOnBuild=false /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)"'
       
   - task: PublishBuildArtifacts@1
     displayName: Publish BE-API-CitizenPortal
