@@ -13,6 +13,7 @@ trigger:
     include:
     - /
 name: $(Major).$(Minor).$(Build).$(Revision).$(BuildID)
+
 jobs:
 - job: Job_1
   displayName: Citizen Portal API
@@ -24,10 +25,10 @@ jobs:
   steps:
   - checkout: self
     persistCredentials: True
+    env: 
+      MY_ACCESS_TOKEN: $(System.AccessToken)
   - task: azure-Semantic-version@1
     displayName: Azure Semantic Version
-    env:
-      MY_ACCESS_TOKEN: $(System.AccessToken)
     inputs:
       executeTaskType: Build
       UpdateMinorVersion: true
