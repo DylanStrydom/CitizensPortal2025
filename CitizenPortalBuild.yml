@@ -88,7 +88,7 @@ jobs:
     inputs:
       command: restore
       projects: CitizenPortal.sln
-      feedRestore: b5806b75-c4b1-4e43-b4ba-000f0866127b
+      feedRestore: EMSPackagesFeed
   - task: DotNetCoreCLI@2
     displayName: Build Citizen Portal Web Dotnet Core Artifacts
     inputs:
