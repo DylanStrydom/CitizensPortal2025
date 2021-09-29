@@ -36,20 +36,6 @@ jobs:
       MaxValueRevisionVersion: 9999
     env:
         SYSTEM_ACCESSTOKEN: $(System.AccessToken)
-  - task: NuGetToolInstaller@0
-    displayName: 'Use NuGet 5.8.x'
-    inputs:
-      versionSpec: 5.8.x
-  - task: NuGetCommand@2
-    displayName: 'NuGet Restore Sebata EMS Web'
-    inputs:
-     restoreSolution: BE-API-CitizenPortal.sln
-     vstsFeed: 'b5806b75-c4b1-4e43-b4ba-000f0866127b'
-     restoreDirectory: packages
-  - task: UseDotNet@2
-    displayName: Use .NET Core sdk 3.x
-    inputs:
-      version: 3.x
   - task: DotNetCoreCLI@2
     displayName: dotnet restore
     inputs:
@@ -61,7 +47,7 @@ jobs:
     inputs:
       command: build
       projects: BE-API-CitizenPortal.sln
-      arguments: '/p:DeployOnBuild=false /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)"'
+      arguments: '/p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)"  /m'
       
   - task: PublishBuildArtifacts@1
     displayName: Publish BE-API-CitizenPortal
