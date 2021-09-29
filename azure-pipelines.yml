@@ -44,13 +44,13 @@ jobs:
     displayName: dotnet restore
     inputs:
       command: restore
-      projects: BE-API-CitizenPortal/BE-API-CitizenPortal.csproj
+      projects: BE-API-CitizenPortal.sln
       feedRestore: b5806b75-c4b1-4e43-b4ba-000f0866127b
   - task: DotNetCoreCLI@2
     displayName: dotnet build $(buildConfiguration)
     inputs:
       command: build
-      projects: BE-API-CitizenPortal/BE-API-CitizenPortal.csproj
+      projects: BE-API-CitizenPortal.sln
       arguments: '--configuration $(BuildConfiguration)'
       
   - task: DotNetCoreCLI@2
