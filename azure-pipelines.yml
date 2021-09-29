@@ -62,7 +62,7 @@ jobs:
       zipAfterPublish: True
 
   - task: PublishBuildArtifacts@1
-    displayName: Publish Artifact
+    displayName: Publish BE-API-CitizenPortal
     condition: succeededOrFailed()
     inputs:
       ArtifactName: API
@@ -82,13 +82,13 @@ jobs:
     displayName: dotnet restore
     inputs:
       command: restore
-      projects: CitizenPortal/CitizenPortal.csproj
+      projects: CitizenPortal.sln
       feedRestore: b5806b75-c4b1-4e43-b4ba-000f0866127b
   - task: DotNetCoreCLI@2
     displayName: dotnet build $(buildConfiguration)
     inputs:
       command: build
-      projects: CitizenPortal/CitizenPortal.csproj
+      projects: CitizenPortal.sln
       arguments: '--configuration $(BuildConfiguration)'
       
   - task: DotNetCoreCLI@2
@@ -100,7 +100,7 @@ jobs:
       zipAfterPublish: True
 
   - task: PublishBuildArtifacts@1
-    displayName: Publish Artifact
+    displayName: Publish CitizenPortal
     condition: succeededOrFailed()
     inputs:
       ArtifactName: WEB
