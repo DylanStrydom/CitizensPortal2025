@@ -51,9 +51,10 @@ jobs:
     inputs:
       command: build
       projects: BE-API-CitizenPortal/BE-API-CitizenPortal.csproj
-      arguments: '--configuration $(buildConfiguration)'
+      arguments: '--configuration $(BuildConfiguration)'
       
   - task: DotNetCoreCLI@2
+    displayName: dotnet publish $(buildConfiguration)
     inputs:
       command: publish
       publishWebProjects: True
@@ -66,4 +67,66 @@ jobs:
     inputs:
       ArtifactName: API
       targetPath: '$(Build.ArtifactStagingDirectory)' 
+# BUILD Citizen POrtal Web Site
+- job: Job_2
+  displayName: Citizen Portal Web
+  pool:
+    vmImage: windows-2019
+  variables:
+    buildConfiguration: 'Release'
+  steps:
+  - checkout: self
+    persistCredentials: True
+
+  - task: DotNetCoreCLI@2
+    displayName: dotnet restore
+    inputs:
+      command: restore
+      projects: CitizenPortal/CitizenPortal.csproj
+      feedRestore: b5806b75-c4b1-4e43-b4ba-000f0866127b
+  - task: DotNetCoreCLI@2
+    displayName: dotnet build $(buildConfiguration)
+    inputs:
+      command: build
+      projects: CitizenPortal/CitizenPortal.csproj
+      arguments: '--configuration $(BuildConfiguration)'
+      
+  - task: DotNetCoreCLI@2
+    displayName: dotnet publish $(buildConfiguration)
+    inputs:
+      command: publish
+      publishWebProjects: True
+      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+      zipAfterPublish: True
+
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Artifact
+    condition: succeededOrFailed()
+    inputs:
+      ArtifactName: WEB
+      targetPath: '$(Build.ArtifactStagingDirectory)' 
+
+# COPY Citizen POrtal Database
+- job: Job_3
+  displayName: Citizen Portal Database
+  pool:
+    vmImage: windows-2019
+  variables:
+    buildConfiguration: 'Release'
+  steps:
+  - checkout: self
+    persistCredentials: True
+
+  - task: CopyFiles@2
+    displayName: 'Copy Database Backup'
+    inputs:
+     SourceFolder: Database
+     TargetFolder: '$(build.artifactstagingdirectory)'
+
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish Artifact'
+    inputs:
+     PathtoPublish: '$(build.artifactstagingdirectory)'
+     ArtifactName: Database
+    condition: succeededOrFailed()
 ...
