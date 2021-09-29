@@ -1,10 +1,24 @@
-# 'Allow scripts to access the OAuth token' was selected in pipeline.  Add the following YAML to any steps requiring access:
-#       env:
-#           MY_ACCESS_TOKEN: $(System.AccessToken)
-# Variable 'Build' was defined in the Variables tab
-# Variable 'Major' was defined in the Variables tab
-# Variable 'Minor' was defined in the Variables tab
-# Variable 'Revision' was defined in the Variables tab
+# ###########################################################################
+# Author : Trevor Fourie
+# Date : 29 September 2021
+# Build : CustomerPortal
+#
+# Description
+# -----------
+#     Builds the Citizen Portal API, Citizen Portal Web Front end and copies 
+#     the Base Citizen Portal Database
+#
+# Requirements
+# ------------
+# Add Major, Minor, Build and Revision Variables to Pipelines with the
+# values you wish to start with. These variables must be set to this
+# 'Let users override this value when running this pipeline'
+# 
+# Changes
+# -------
+#  - 29 Sep 2021 : Create Build
+#
+# ###########################################################################
 trigger:
   branches:
     include:
@@ -12,9 +26,11 @@ trigger:
   paths:
     include:
     - /
+
 name: $(Major).$(Minor).$(Build).$(Revision).$(BuildID)
 
 jobs:
+# Build Citizen Portal API
 - job: Job_1
   displayName: Citizen Portal API
   pool:
@@ -25,7 +41,7 @@ jobs:
   - checkout: self
     persistCredentials: True
   - task: azure-Semantic-version@1
-    displayName: Azure Semantic Version
+    displayName: Citizen Portal Build Version
     inputs:
       executeTaskType: Build
       UpdateMinorVersion: true
@@ -37,25 +53,26 @@ jobs:
     env:
         SYSTEM_ACCESSTOKEN: $(System.AccessToken)
   - task: DotNetCoreCLI@2
-    displayName: dotnet restore
+    displayName: Restore Citizen Portal API Dotnet Core Artifacts
     inputs:
       command: restore
       projects: BE-API-CitizenPortal.sln
       feedRestore: EMSPackagesFeed
   - task: DotNetCoreCLI@2
-    displayName: dotnet build $(buildConfiguration)
+    displayName: Build Citizen Portal API Dotnet Core Artifacts
     inputs:
       command: build
       projects: BE-API-CitizenPortal.sln
       arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)"  /m'
       workingDirectory: '$(build.artifactstagingdirectory)'
   - task: PublishBuildArtifacts@1
-    displayName: Publish BE-API-CitizenPortal
+    displayName: Publish Citizen Portal API
     condition: succeededOrFailed()
     inputs:
       ArtifactName: API
       targetPath: '$(Build.ArtifactStagingDirectory)' 
 
+# Build Citizen Portal Web
 - job: Job_2
   displayName: Citizen Portal Web
   pool:
@@ -67,13 +84,13 @@ jobs:
     persistCredentials: True
 
   - task: DotNetCoreCLI@2
-    displayName: dotnet restore
+    displayName: Restore Citizen Portal Web Dotnet Core Artifacts
     inputs:
       command: restore
       projects: CitizenPortal.sln
       feedRestore: b5806b75-c4b1-4e43-b4ba-000f0866127b
   - task: DotNetCoreCLI@2
-    displayName: dotnet build $(buildConfiguration)
+    displayName: Build Citizen Portal Web Dotnet Core Artifacts
     inputs:
       command: build
       projects: CitizenPortal.sln
@@ -81,13 +98,13 @@ jobs:
       workingDirectory: '$(build.artifactstagingdirectory)'
       
   - task: PublishBuildArtifacts@1
-    displayName: Publish CitizenPortal
+    displayName: Publish Citizen Portal Web
     condition: succeededOrFailed()
     inputs:
       ArtifactName: WEB
       targetPath: '$(Build.ArtifactStagingDirectory)' 
 
-# COPY Citizen POrtal Database
+# Copy Citizen Portal Database Backup
 - job: Job_3
   displayName: Citizen Portal Database
   pool:
@@ -99,13 +116,13 @@ jobs:
     persistCredentials: True
 
   - task: CopyFiles@2
-    displayName: 'Copy Database Backup'
+    displayName: Copy Citizen Portal Database Backup
     inputs:
      SourceFolder: Database
      TargetFolder: '$(build.artifactstagingdirectory)'
 
   - task: PublishBuildArtifacts@1
-    displayName: 'Publish Artifact'
+    displayName: Publish Citizen Portal Database Backup
     inputs:
      PathtoPublish: '$(build.artifactstagingdirectory)'
      ArtifactName: Database
