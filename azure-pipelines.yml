@@ -51,16 +51,8 @@ jobs:
     inputs:
       command: build
       projects: BE-API-CitizenPortal.sln
-      arguments: '--configuration $(BuildConfiguration)'
+      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)\\"  /m'
       
-  - task: DotNetCoreCLI@2
-    displayName: dotnet publish $(buildConfiguration)
-    inputs:
-      command: publish
-      publishWebProjects: True
-      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory)'
-      zipAfterPublish: True
-
   - task: PublishBuildArtifacts@1
     displayName: Publish BE-API-CitizenPortal
     condition: succeededOrFailed()
