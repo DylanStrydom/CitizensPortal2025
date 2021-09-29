@@ -24,8 +24,6 @@ jobs:
   steps:
   - checkout: self
     persistCredentials: True
-    env:
-      system_accesstoken: $(System.AccessToken)
   - task: azure-Semantic-version@1
     displayName: Azure Semantic Version
     inputs:
@@ -36,6 +34,8 @@ jobs:
       MaxValueBuildVersion: 999
       UpdateRevisionVersion: true
       MaxValueRevisionVersion: 9999
+    env:
+     MY_ACCESS_TOKEN: $(System.AccessToken)
   - task: UseDotNet@2
     displayName: Use .NET Core sdk 3.x
     inputs:
