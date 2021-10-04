@@ -7,9 +7,10 @@
     <Authors>Inzalo EMS</Authors>
     <Description>Citizen Portal SAAS</Description>
     <Copyright>Inzalo EMS © 2016 - 2021</Copyright>
-    <Product>SAAS</Product>
-    <AssemblyTitle>Citizen Portal API</AssemblyTitle>
-    <Version>1.0.0.15</Version>
+    <Product>BE-API-CitizenPortal</Product>
+    <AssemblyTitle>Inzalo EMS Citizen Portal API for .Net Core 3.1</AssemblyTitle>
+    <Version>1.0.0.16</Version>
+    <FileVersion>1.0.0.16</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>
