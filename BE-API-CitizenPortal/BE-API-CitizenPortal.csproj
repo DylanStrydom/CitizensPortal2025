@@ -3,6 +3,13 @@
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
     <RootNamespace>BE_API_CitizenPortal</RootNamespace>
+    <Company>Inzalo EMS</Company>
+    <Authors>Inzalo EMS</Authors>
+    <Description>Citizen Portal SAAS</Description>
+    <Copyright>Inzalo EMS © 2016 - 2021</Copyright>
+    <Product>SAAS</Product>
+    <AssemblyTitle>Citizen Portal API</AssemblyTitle>
+    <Version>1.0.0.15</Version>
   </PropertyGroup>
 
   <ItemGroup>
