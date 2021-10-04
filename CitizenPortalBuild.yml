@@ -63,7 +63,7 @@ jobs:
     inputs:
       command: build
       projects: BE-API-CitizenPortal.sln
-      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)" /p:Version="$(Major).$(Minor).$(Build).$(Revision)" /p:FileVersion="$(Major).$(Minor).$(Build).$(Revision)"  /m'
+      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)" /p:Version="$(Major).$(Minor).$(Build).$(Revision)" /p:Fileversion="$(Major).$(Minor).$(Build).$(Revision)"  /m'
       workingDirectory: '$(build.artifactstagingdirectory)'
   - task: PublishBuildArtifacts@1
     displayName: Publish Citizen Portal API
@@ -94,7 +94,7 @@ jobs:
     inputs:
       command: build
       projects: CitizenPortal.sln
-      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)" /p:Version="$(Major).$(Minor).$(Build).$(Revision)" /p:FileVersion="$(Major).$(Minor).$(Build).$(Revision)"  /m'
+      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactstagingdirectory)" /p:Version="$(Major).$(Minor).$(Build).$(Revision)" /p:Fileversion="$(Major).$(Minor).$(Build).$(Revision)"  /m'
       workingDirectory: '$(build.artifactstagingdirectory)'
       
   - task: PublishBuildArtifacts@1
