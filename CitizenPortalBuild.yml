@@ -53,10 +53,10 @@ jobs:
             $Revision   = $(Build.BuildId);
             [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
             [string]$FileDescription = "Inzalo EMS Citizen Portal for .Net Core 3.1";
-            [string]$CopyRight       = "Copyright Inzalo EMS $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)"
-            Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)"
-            Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)"
-            Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)"
+            [string]$CopyRight       = "Copyright Inzalo EMS $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
+            Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
+            Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
+            Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)";
   
   - task: DotNetCoreCLI@2
     displayName: Restore Citizen Portal API Dotnet Core Artifacts
