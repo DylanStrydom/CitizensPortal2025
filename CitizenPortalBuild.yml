@@ -63,13 +63,22 @@ jobs:
     name: InzaloCertificate
     inputs:
      secureFile: InzaloCertificate.pfx
+  
+  - task: PowerShell@2
+    displayName: Test Inzalo Path
+    inputs:
+      targetType: inline
+      script: >
+        Write-Host "Installing $(InzaloCertificate.secureFilePath) to the trusted CA directory..."
+
   - task: Powershell@2
     displayName: Import Inzalo Certificate
     inputs:
-     targetType: inline
-     script: Write-Host "Creating Certificate";
+      targetType: inline
+      script: >
+             Write-Host "Creating Certificate";
              [string]$CertificateName = "Inzalo Verified";
-             [string]$Path            = $(InzaloCertificate.secureFilePath);
+             [string]$Path            = "$(InzaloCertificate.secureFilePath)";
              [string]$Description     = "Inzalo Verified Code Certificate";
              [string]$EMail           = "deploy@inzaloems.co.za";
              $SecurePassword          = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
@@ -82,7 +91,7 @@ jobs:
                   $Thumbprint     = $Cert.Thumbprint;
                   Export-PfxCertificate -cert cert:\localMachine\my\$thumbprint -FilePath $Path -Password $SecurePassword;
                   Move-Item -Path $Cert.PSPath -Destination "Cert:\LocalMachine\Root";
-            } 
+             }
   - task: DotNetCoreCLI@2
     displayName: Build Citizen Portal API Dotnet Core Artifacts
     inputs:
