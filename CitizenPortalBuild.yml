@@ -67,7 +67,7 @@ jobs:
     displayName: Import Inzalo Certificate
     inputs:
      targetType: inline
-     script: $SecurePassword = ConvertTo-SecureString -String ${env:SECUREPASSWORD} -AsPlainText -Force
+     script: $SecurePassword = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force
              Import-PfxCertificate -FilePath $(InzaloCertificate.secureFilePath) -CertStoreLocation "Cert:\LocalMachine\Root" -Password $SecurePassword
   - task: DotNetCoreCLI@2
     displayName: Build Citizen Portal API Dotnet Core Artifacts
