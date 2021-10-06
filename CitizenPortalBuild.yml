@@ -17,7 +17,7 @@
 # Changes
 # -------
 #  - 29 Sep 2021 : Create Build
-#  - 05 Oct 2021 : Added Assembly Versioning and Code Signing
+#  - 06 Oct 2021 : Added Assembly Versioning and Code Signing
 #
 # ###########################################################################
 trigger:
@@ -42,7 +42,7 @@ jobs:
   - checkout: self
   - task: PowerShell@2
     name: Version
-    displayName: API Build Variables
+    displayName: Citizen Portal API Assembly Variables
     inputs:
         targetType: inline
         script: >
@@ -52,7 +52,7 @@ jobs:
             $Build      = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
             $Revision   = $(Build.BuildId);
             [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
-            [string]$FileDescription = "Inzalo EMS Citizen Portal for .Net Core 3.1";
+            [string]$FileDescription = "Inzalo EMS Citizen Portal API for .Net Core 3.1";
             [string]$CopyRight       = "Copyright Inzalo EMS $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
             Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
@@ -119,7 +119,7 @@ jobs:
         }
 
   - task: ArchiveFiles@2
-    displayName: Zip Citizen Portal API Web for Publish
+    displayName: Zip Citizen Portal API for Publish
     inputs:
         rootFolderOrFile: $(Build.ArtifactStagingDirectory)
         includeRootFolder: false
@@ -139,3 +139,136 @@ jobs:
       ArtifactName: API
       targetPath: $(Build.ArtifactStagingDirectory) 
     condition: succeededOrFailed()
+
+# Build Citizen Portal Web
+- job: Job_2
+  displayName: Citizen Portal Web
+  pool:
+    vmImage: windows-2019
+  variables:
+    buildConfiguration: 'Release'
+  steps:
+  - checkout: self
+
+  - task: PowerShell@2
+    name: Version
+    displayName: Citizen Portal Web Assembly Variables
+    inputs:
+        targetType: inline
+        script: >
+            Write-Host "Generating Assembly Information";
+            $Major      = 1;
+            $Minor      = 0;
+            $Build      = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
+            $Revision   = $(Build.BuildId);
+            [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
+            [string]$FileDescription = "Inzalo EMS Citizen Portal Web for .Net Core 3.1";
+            [string]$CopyRight       = "Copyright Inzalo EMS $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
+            Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
+            Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
+            Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)";
+
+  - task: DotNetCoreCLI@2
+    displayName: Restore Citizen Portal Web Dotnet Core Artifacts
+    inputs:
+      command: restore
+      projects: 'CitizenPortal/CitizenPortal.csproj'
+      feedRestore: EMSPackagesFeed
+      
+  - task: DotNetCoreCLI@2
+    displayName: Build Citizen Portal Web Dotnet Core Artifacts
+    inputs:
+      command: build
+      projects: 'CitizenPortal/CitizenPortal.csproj'
+      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal Web"'   
+      
+  - task: DownloadSecureFile@1
+    displayName: Download Inzalo Code Signing Certificate
+    name: InzaloCertificate
+    inputs:
+     secureFile: InzaloCertificate.pfx
+  
+  - task: PowerShell@2
+    displayName: Import Inzalo Certificate
+    inputs:
+      targetType: inline
+      script: >
+        [string]$CertificateName = "Inzalo Verified";
+        [string]$Path            = "$(InzaloCertificate.secureFilePath)";
+        [string]$Description     = "Inzalo Verified Code Certificate";
+        [string]$EMail           = "deploy@inzaloems.co.za";
+        $SecurePassword          = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
+        [int]$ExpireYears        = 25;
+        $TestCertificate = (Get-ChildItem -Path "Cert:\LocalMachine\Root" | Select * | Where-Object { $_.Subject -eq "CN=$($CertificateName)" });
+        if([string]::IsNullOrEmpty($TestCertificate))
+        {
+            Write-Host "Create New Certificate";
+            $Cert = New-SelfSignedCertificate -Type Custom -Subject "CN=$($CertificateName)" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.1,1.3.6.1.5.5.7.3.2,1.3.6.1.5.5.7.3.3,1.3.6.1.5.5.7.3.4,1.3.6.1.5.5.7.3.8","2.5.29.17={text}email=$($EMail)") -KeyUsage DigitalSignature -KeyAlgorithm RSA -KeyLength 2048 -SmimeCapabilities -CertStoreLocation "Cert:\localMachine\My" -FriendlyName "$($Description)"  -NotAfter (Get-Date).AddYears($ExpireYears);
+            $Thumbprint     = $Cert.Thumbprint;
+            Export-PfxCertificate -cert cert:\localMachine\my\$thumbprint -FilePath $Path -Password $SecurePassword;
+            Move-Item -Path $Cert.PSPath -Destination "Cert:\LocalMachine\Root";
+        }
+
+  - task: Powershell@2
+    displayName: Digitally Sign Inzalo Assembly and Execution Files
+    inputs:
+      targetType: inline
+      script: >
+        [string]$Path        = "$(InzaloCertificate.secureFilePath)";
+        [string]$FilePath   = "$(Build.ArtifactStagingDirectory)";
+        $SecurePassword = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
+        [regex] $a_regex = '^Microsoft.*|^Shuttle.*|^*EntityFramework*|^AutoMapper*|^System.*|^*LazyCache*|^*log4net*|^*Ninject*|^*RabbitMQ*|^*Newtonsoft*|^*dotnet*|^*Nuget*|^Rest*|^*AspNetCore*';
+        Write-Host "`nSigning Files in $($FilePath)  ...";
+        $Files = Get-ChildItem -Path $FilePath -Exclude runtimes | Get-ChildItem  -File -Recurse | Where-Object { $_.Extension -in @(".dll", ".exe") -and $_.Name -notmatch "$($a_regex)" };
+        $PfxData        = Get-PfxData -FilePath $Path -Password $SecurePassword;
+        $certificate    = $PfxData.EndEntityCertificates[0];
+        foreach($File in $Files)
+        {
+            Set-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)" -Certificate $certificate -HashAlgorithm SHA256 -TimestampServer http://timestamp.digicert.com | Out-Null;
+            Write-Host "$((Get-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)").StatusMessage.Replace(".",'')) for $($File.Name).";
+        }
+
+  - task: ArchiveFiles@2
+    displayName: Zip Citizen Portal Web for Publish
+    inputs:
+        rootFolderOrFile: $(Build.ArtifactStagingDirectory)
+        includeRootFolder: false
+        archiveFile: '$(Build.ArtifactStagingDirectory)/CitizenPortal.zip'
+  - task: DeleteFiles@1
+    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal Web'
+    inputs:
+        SourceFolder: $(Build.ArtifactStagingDirectory)
+        Contents: |
+            **/*
+            !CitizenPortal.zip
+  
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Citizen Portal Web
+    inputs:
+      ArtifactName: WEB
+      targetPath: '$(Build.ArtifactStagingDirectory)' 
+    condition: succeededOrFailed()
+# Copy Citizen Portal Database Backup
+- job: Job_3
+  displayName: Citizen Portal Database
+  pool:
+    vmImage: windows-2019
+  variables:
+    buildConfiguration: 'Release'
+  steps:
+  - checkout: self
+    persistCredentials: True
+
+  - task: CopyFiles@2
+    displayName: Copy Citizen Portal Database Backup
+    inputs:
+     SourceFolder: Database
+     TargetFolder: '$(build.artifactstagingdirectory)'
+
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Citizen Portal Database Backup
+    inputs:
+     PathtoPublish: '$(build.artifactstagingdirectory)'
+     ArtifactName: Database
+    condition: succeededOrFailed()
+...
