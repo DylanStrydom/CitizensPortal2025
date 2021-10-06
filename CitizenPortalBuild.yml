@@ -56,7 +56,7 @@ jobs:
             $Revision   = $(Build.BuildId);
             [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
             [string]$FileDescription = "$(Company) Citizen Portal API for .Net Core 3.1";
-            [string]$CopyRight       = "Copyright $(Company) $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
+            [string]$CopyRight       = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
             Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
             Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)";
@@ -166,7 +166,7 @@ jobs:
             $Revision   = $(Build.BuildId);
             [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
             [string]$FileDescription = "$(Company) Citizen Portal Web for .Net Core 3.1";
-            [string]$CopyRight       = "Copyright $(Company) $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
+            [string]$CopyRight       = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
             Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
             Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)";
