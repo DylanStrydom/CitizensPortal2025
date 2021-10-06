@@ -28,6 +28,9 @@ trigger:
     include:
     - /
 
+variables:
+- group: '(Builds) Global Variables'
+
 name: 1.0.0.$(BuildID)
 
 jobs:
@@ -52,8 +55,8 @@ jobs:
             $Build      = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
             $Revision   = $(Build.BuildId);
             [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
-            [string]$FileDescription = "Inzalo EMS Citizen Portal API for .Net Core 3.1";
-            [string]$CopyRight       = "Copyright Inzalo EMS $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
+            [string]$FileDescription = "$(Company) Citizen Portal API for .Net Core 3.1";
+            [string]$CopyRight       = "Copyright $(Company) $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
             Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
             Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)";
@@ -73,20 +76,20 @@ jobs:
 
      
   - task: DownloadSecureFile@1
-    displayName: Download Inzalo Code Signing Certificate
-    name: InzaloCertificate
+    displayName: Download $(Company) Code Signing Certificate
+    name: Certificate
     inputs:
      secureFile: InzaloCertificate.pfx
   
   - task: PowerShell@2
-    displayName: Import Inzalo Certificate
+    displayName: Import $(Company) Certificate
     inputs:
       targetType: inline
       script: >
-        [string]$CertificateName = "Inzalo Verified";
-        [string]$Path            = "$(InzaloCertificate.secureFilePath)";
-        [string]$Description     = "Inzalo Verified Code Certificate";
-        [string]$EMail           = "deploy@inzaloems.co.za";
+        [string]$CertificateName = "$(Company) Verified";
+        [string]$Path            = "$(Certificate.secureFilePath)";
+        [string]$Description     = "$(Company) Verified Code Certificate";
+        [string]$EMail           = "$(EMail)";
         $SecurePassword          = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
         [int]$ExpireYears        = 25;
         $TestCertificate = (Get-ChildItem -Path "Cert:\LocalMachine\Root" | Select * | Where-Object { $_.Subject -eq "CN=$($CertificateName)" });
@@ -100,11 +103,11 @@ jobs:
         }
 
   - task: Powershell@2
-    displayName: Digitally Sign Inzalo Assembly and Execution Files
+    displayName: Digitally Sign $(Company) Assembly and Execution Files
     inputs:
       targetType: inline
       script: >
-        [string]$Path        = "$(InzaloCertificate.secureFilePath)";
+        [string]$Path        = "$(Certificate.secureFilePath)";
         [string]$FilePath   = "$(Build.ArtifactStagingDirectory)";
         $SecurePassword = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
         [regex] $a_regex = '^Microsoft.*|^Shuttle.*|^*EntityFramework*|^AutoMapper*|^System.*|^*LazyCache*|^*log4net*|^*Ninject*|^*RabbitMQ*|^*Newtonsoft*|^*dotnet*|^*Nuget*|^Rest*|^*AspNetCore*';
@@ -162,8 +165,8 @@ jobs:
             $Build      = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
             $Revision   = $(Build.BuildId);
             [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
-            [string]$FileDescription = "Inzalo EMS Citizen Portal Web for .Net Core 3.1";
-            [string]$CopyRight       = "Copyright Inzalo EMS $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
+            [string]$FileDescription = "$(Company) Citizen Portal Web for .Net Core 3.1";
+            [string]$CopyRight       = "Copyright $(Company) $([char]0x00A9) 2016 - $(Get-Date -Format yyyy)";
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
             Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
             Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)";
@@ -183,20 +186,20 @@ jobs:
       arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal Web"'   
       
   - task: DownloadSecureFile@1
-    displayName: Download Inzalo Code Signing Certificate
-    name: InzaloCertificate
+    displayName: Download $(Company) Code Signing Certificate
+    name: Certificate
     inputs:
      secureFile: InzaloCertificate.pfx
   
   - task: PowerShell@2
-    displayName: Import Inzalo Certificate
+    displayName: Import $(Company) Certificate
     inputs:
       targetType: inline
       script: >
-        [string]$CertificateName = "Inzalo Verified";
-        [string]$Path            = "$(InzaloCertificate.secureFilePath)";
-        [string]$Description     = "Inzalo Verified Code Certificate";
-        [string]$EMail           = "deploy@inzaloems.co.za";
+        [string]$CertificateName = "$(Company) Verified";
+        [string]$Path            = "$(Certificate.secureFilePath)";
+        [string]$Description     = "$(Company) Verified Code Certificate";
+        [string]$EMail           = "$(EMail)";
         $SecurePassword          = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
         [int]$ExpireYears        = 25;
         $TestCertificate = (Get-ChildItem -Path "Cert:\LocalMachine\Root" | Select * | Where-Object { $_.Subject -eq "CN=$($CertificateName)" });
@@ -210,11 +213,11 @@ jobs:
         }
 
   - task: Powershell@2
-    displayName: Digitally Sign Inzalo Assembly and Execution Files
+    displayName: Digitally Sign $(Company) Assembly and Execution Files
     inputs:
       targetType: inline
       script: >
-        [string]$Path        = "$(InzaloCertificate.secureFilePath)";
+        [string]$Path        = "$(Certificate.secureFilePath)";
         [string]$FilePath   = "$(Build.ArtifactStagingDirectory)";
         $SecurePassword = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
         [regex] $a_regex = '^Microsoft.*|^Shuttle.*|^*EntityFramework*|^AutoMapper*|^System.*|^*LazyCache*|^*log4net*|^*Ninject*|^*RabbitMQ*|^*Newtonsoft*|^*dotnet*|^*Nuget*|^Rest*|^*AspNetCore*';
