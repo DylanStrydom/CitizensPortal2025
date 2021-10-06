@@ -31,7 +31,7 @@ trigger:
 variables:
 - group: '(Builds) Global Variables'
 
-name: 1.0.0.$(BuildID)
+name: 1.0.$(Build.BuildId)
 
 jobs:
 # Build Citizen Portal API
