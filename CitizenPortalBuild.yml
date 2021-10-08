@@ -120,7 +120,12 @@ jobs:
             Set-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)" -Certificate $certificate -HashAlgorithm SHA256 -TimestampServer http://timestamp.digicert.com | Out-Null;
             Write-Host "$((Get-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)").StatusMessage.Replace(".",'')) for $($File.Name).";
         }
-
+  - task: DeleteFiles@1
+    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
+    inputs:
+        SourceFolder: $(Build.ArtifactStagingDirectory)
+        Contents: |
+            **/*.pdb
   - task: ArchiveFiles@2
     displayName: Zip Citizen Portal API for Publish
     inputs:
@@ -230,7 +235,12 @@ jobs:
             Set-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)" -Certificate $certificate -HashAlgorithm SHA256 -TimestampServer http://timestamp.digicert.com | Out-Null;
             Write-Host "$((Get-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)").StatusMessage.Replace(".",'')) for $($File.Name).";
         }
-
+  - task: DeleteFiles@1
+    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
+    inputs:
+        SourceFolder: $(Build.ArtifactStagingDirectory)
+        Contents: |
+            **/*.pdb
   - task: ArchiveFiles@2
     displayName: Zip Citizen Portal Web for Publish
     inputs:
