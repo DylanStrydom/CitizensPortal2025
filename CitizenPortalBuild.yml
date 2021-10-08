@@ -72,7 +72,7 @@ jobs:
     displayName: Build Citizen Portal API Dotnet Core Artifacts
     inputs:
         projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
-        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal API"'    
+        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="Inzalo EMS"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal API"'    
 
      
   - task: DownloadSecureFile@1
@@ -188,7 +188,7 @@ jobs:
     inputs:
       command: build
       projects: 'CitizenPortal/CitizenPortal.csproj'
-      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal Web"'   
+      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="Inzalo EMS"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal Web"'   
       
   - task: DownloadSecureFile@1
     displayName: Download $(Company) Code Signing Certificate
