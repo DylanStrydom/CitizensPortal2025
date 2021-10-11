@@ -72,54 +72,8 @@ jobs:
     displayName: Build Citizen Portal API Dotnet Core Artifacts
     inputs:
         projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
-        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="Inzalo EMS"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal API"'    
+        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal API"'    
 
-     
-  - task: DownloadSecureFile@1
-    displayName: Download $(Company) Code Signing Certificate
-    name: Certificate
-    inputs:
-     secureFile: InzaloCertificate.pfx
-  
-  - task: PowerShell@2
-    displayName: Import $(Company) Certificate
-    inputs:
-      targetType: inline
-      script: >
-        [string]$CertificateName = "$(Company) Verified";
-        [string]$Path            = "$(Certificate.secureFilePath)";
-        [string]$Description     = "$(Company) Verified Code Certificate";
-        [string]$EMail           = "$(EMail)";
-        $SecurePassword          = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
-        [int]$ExpireYears        = 25;
-        $TestCertificate = (Get-ChildItem -Path "Cert:\LocalMachine\Root" | Select * | Where-Object { $_.Subject -eq "CN=$($CertificateName)" });
-        if([string]::IsNullOrEmpty($TestCertificate))
-        {
-            Write-Host "Create New Certificate";
-            $Cert = New-SelfSignedCertificate -Type Custom -Subject "CN=$($CertificateName)" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.1,1.3.6.1.5.5.7.3.2,1.3.6.1.5.5.7.3.3,1.3.6.1.5.5.7.3.4,1.3.6.1.5.5.7.3.8","2.5.29.17={text}email=$($EMail)") -KeyUsage DigitalSignature -KeyAlgorithm RSA -KeyLength 2048 -SmimeCapabilities -CertStoreLocation "Cert:\localMachine\My" -FriendlyName "$($Description)"  -NotAfter (Get-Date).AddYears($ExpireYears);
-            $Thumbprint     = $Cert.Thumbprint;
-            Export-PfxCertificate -cert cert:\localMachine\my\$thumbprint -FilePath $Path -Password $SecurePassword;
-            Move-Item -Path $Cert.PSPath -Destination "Cert:\LocalMachine\Root";
-        }
-
-  - task: Powershell@2
-    displayName: Digitally Sign $(Company) Assembly and Execution Files
-    inputs:
-      targetType: inline
-      script: >
-        [string]$Path        = "$(Certificate.secureFilePath)";
-        [string]$FilePath   = "$(Build.ArtifactStagingDirectory)";
-        $SecurePassword = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
-        [regex] $a_regex = '^Microsoft.*|^Shuttle.*|^*EntityFramework*|^AutoMapper*|^System.*|^*LazyCache*|^*log4net*|^*Ninject*|^*RabbitMQ*|^*Newtonsoft*|^*dotnet*|^*Nuget*|^Rest*|^*AspNetCore*';
-        Write-Host "`nSigning Files in $($FilePath)  ...";
-        $Files = Get-ChildItem -Path $FilePath -Exclude runtimes | Get-ChildItem  -File -Recurse | Where-Object { $_.Extension -in @(".dll", ".exe") -and $_.Name -notmatch "$($a_regex)" };
-        $PfxData        = Get-PfxData -FilePath $Path -Password $SecurePassword;
-        $certificate    = $PfxData.EndEntityCertificates[0];
-        foreach($File in $Files)
-        {
-            Set-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)" -Certificate $certificate -HashAlgorithm SHA256 -TimestampServer http://timestamp.digicert.com | Out-Null;
-            Write-Host "$((Get-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)").StatusMessage.Replace(".",'')) for $($File.Name).";
-        }
   - task: DeleteFiles@1
     displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
     inputs:
@@ -188,53 +142,8 @@ jobs:
     inputs:
       command: build
       projects: 'CitizenPortal/CitizenPortal.csproj'
-      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="Inzalo EMS"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal Web"'   
-      
-  - task: DownloadSecureFile@1
-    displayName: Download $(Company) Code Signing Certificate
-    name: Certificate
-    inputs:
-     secureFile: InzaloCertificate.pfx
-  
-  - task: PowerShell@2
-    displayName: Import $(Company) Certificate
-    inputs:
-      targetType: inline
-      script: >
-        [string]$CertificateName = "$(Company) Verified";
-        [string]$Path            = "$(Certificate.secureFilePath)";
-        [string]$Description     = "$(Company) Verified Code Certificate";
-        [string]$EMail           = "$(EMail)";
-        $SecurePassword          = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
-        [int]$ExpireYears        = 25;
-        $TestCertificate = (Get-ChildItem -Path "Cert:\LocalMachine\Root" | Select * | Where-Object { $_.Subject -eq "CN=$($CertificateName)" });
-        if([string]::IsNullOrEmpty($TestCertificate))
-        {
-            Write-Host "Create New Certificate";
-            $Cert = New-SelfSignedCertificate -Type Custom -Subject "CN=$($CertificateName)" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.1,1.3.6.1.5.5.7.3.2,1.3.6.1.5.5.7.3.3,1.3.6.1.5.5.7.3.4,1.3.6.1.5.5.7.3.8","2.5.29.17={text}email=$($EMail)") -KeyUsage DigitalSignature -KeyAlgorithm RSA -KeyLength 2048 -SmimeCapabilities -CertStoreLocation "Cert:\localMachine\My" -FriendlyName "$($Description)"  -NotAfter (Get-Date).AddYears($ExpireYears);
-            $Thumbprint     = $Cert.Thumbprint;
-            Export-PfxCertificate -cert cert:\localMachine\my\$thumbprint -FilePath $Path -Password $SecurePassword;
-            Move-Item -Path $Cert.PSPath -Destination "Cert:\LocalMachine\Root";
-        }
+      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="Citizen Portal Web"'   
 
-  - task: Powershell@2
-    displayName: Digitally Sign $(Company) Assembly and Execution Files
-    inputs:
-      targetType: inline
-      script: >
-        [string]$Path        = "$(Certificate.secureFilePath)";
-        [string]$FilePath   = "$(Build.ArtifactStagingDirectory)";
-        $SecurePassword = ConvertTo-SecureString -String $(SecurePassword) -AsPlainText -Force;
-        [regex] $a_regex = '^Microsoft.*|^Shuttle.*|^*EntityFramework*|^AutoMapper*|^System.*|^*LazyCache*|^*log4net*|^*Ninject*|^*RabbitMQ*|^*Newtonsoft*|^*dotnet*|^*Nuget*|^Rest*|^*AspNetCore*';
-        Write-Host "`nSigning Files in $($FilePath)  ...";
-        $Files = Get-ChildItem -Path $FilePath -Exclude runtimes | Get-ChildItem  -File -Recurse | Where-Object { $_.Extension -in @(".dll", ".exe") -and $_.Name -notmatch "$($a_regex)" };
-        $PfxData        = Get-PfxData -FilePath $Path -Password $SecurePassword;
-        $certificate    = $PfxData.EndEntityCertificates[0];
-        foreach($File in $Files)
-        {
-            Set-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)" -Certificate $certificate -HashAlgorithm SHA256 -TimestampServer http://timestamp.digicert.com | Out-Null;
-            Write-Host "$((Get-AuthenticodeSignature -FilePath "$($File.VersionInfo.FileName)").StatusMessage.Replace(".",'')) for $($File.Name).";
-        }
   - task: DeleteFiles@1
     displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
     inputs:
