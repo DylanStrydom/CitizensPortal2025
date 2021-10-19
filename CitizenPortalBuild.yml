@@ -70,6 +70,8 @@ jobs:
       azVariableType: 'Build'
       azVariableName: 'BuildNumber'
       azVariableValue: '$(Version.GetBuildNumber)'
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 
   - task: DotNetCoreCLI@2
     displayName: Restore Citizen Portal API Dotnet Core Artifacts
