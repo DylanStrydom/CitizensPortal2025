@@ -45,22 +45,32 @@ jobs:
   - checkout: self
   - task: PowerShell@2
     name: Version
-    displayName: Citizen Portal API Assembly Variables
+    displayName: Generate Assembly and Pipeline Variables
     inputs:
         targetType: inline
         script: >
             Write-Host "Generating Assembly Information";
-            $Major      = 1;
-            $Minor      = 0;
-            $Build      = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
-            $Revision   = $(Build.BuildId);
-            [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
-            [string]$FileDescription = "$(Company) Citizen Portal API for .Net Core 3.1";
-            [string]$CopyRight       = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
+            $Build              = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
+            $Revision           = $(Build.BuildId);
+            [int]$NewBuild      = $(BuildNumber);
+            $NewBuild           = $NewBuild +1;
+            [string]$GetVersion = "1.$(BuildNumber).$($Build).$($Revision)";
+            [string]$CopyRight  = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
             Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
-            Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)";
+            Write-Output "##vso[task.setvariable variable=GetBuildNumber;isSecret=false;isOutput=true;]$($NewBuild)";
+            Write-Host "Version           : $($GetVersion)":
+            Write-Host "Copyright       : $($CopyRight)";
+            Write-Host "Build Number : $($NewBuild)";
   
+  - task: Inzalo Pipeline Variable@0
+    inputs:
+      azOrganisation: 'Sebata-Dev'
+      azProject: 'Sebata.EMS'
+      azVariableType: 'Build'
+      azVariableName: 'BuildNumber'
+      azVariableValue: '$(Version.GetBuildNumber)'
+
   - task: DotNetCoreCLI@2
     displayName: Restore Citizen Portal API Dotnet Core Artifacts
     inputs:
@@ -119,16 +129,18 @@ jobs:
         targetType: inline
         script: >
             Write-Host "Generating Assembly Information";
-            $Major      = 1;
-            $Minor      = 0;
-            $Build      = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
-            $Revision   = $(Build.BuildId);
-            [string]$GetVersion      = "$($Major).$($Minor).$($Build).$($Revision)";
-            [string]$FileDescription = "$(Company) Citizen Portal Web for .Net Core 3.1";
-            [string]$CopyRight       = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
+            $Build              = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
+            $Revision           = $(Build.BuildId);
+            [int]$NewBuild      = $(BuildNumber);
+            $NewBuild           = $NewBuild + 1;
+            [string]$GetVersion = "1.$(BuildNumber).$($Build).$($Revision)";
+            [string]$CopyRight  = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
             Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
-            Write-Output "##vso[task.setvariable variable=GetFileDescription;isSecret=false;isOutput=true;]$($FileDescription)";
+            Write-Output "##vso[task.setvariable variable=GetBuildNumber;isSecret=false;isOutput=true;]$($NewBuild)";
+            Write-Host "Version       : $($GetVersion)":
+            Write-Host "Copyright     : $($CopyRight)";
+            Write-Host "Build Number  : $($NewBuild)";
 
   - task: DotNetCoreCLI@2
     displayName: Restore Citizen Portal Web Dotnet Core Artifacts
