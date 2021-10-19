@@ -1,4 +1,4 @@
-# ###########################################################################
+ # ###########################################################################
 # Author    : Trevor Fourie
 # Date      : 29 September 2021
 # Build     : CustomerPortal
@@ -31,7 +31,7 @@ trigger:
 variables:
 - group: '(Builds) Global Variables'
 
-name: 1.0.$(Build.BuildId)
+name: 1.0.$(BuildNumber).$(Build.BuildId)
 
 jobs:
 # Build Citizen Portal API
