@@ -1,0 +1,210 @@
+ # ###########################################################################
+# Author    : Trevor Fourie
+# Date      : 29 September 2021
+# Build     : CustomerPortal
+#
+# Description
+# -----------
+#     Builds the Citizen Portal API, Citizen Portal Web Front end and copies 
+#     the Base Citizen Portal Database
+#
+# Requirements
+# ------------
+# Add Major, Minor, Build and Revision Variables to Pipelines with the
+# values you wish to start with. These variables must be set to this
+# 'Let users override this value when running this pipeline'
+# 
+# Changes
+# -------
+#  - 29 Sep 2021 : Create Build
+#  - 06 Oct 2021 : Added Assembly Versioning and Code Signing
+#
+# ###########################################################################
+trigger:
+  branches:
+    include:
+    - refs/heads/master
+  paths:
+    include:
+    - /
+
+variables:
+- group: '(Builds) Global Variables'
+
+name: 1.0.$(BuildNumber).$(Build.BuildId)
+
+jobs:
+# Build Citizen Portal API
+- job: Job_1
+  displayName: Citizen Portal API
+  pool:
+    vmImage: windows-2019
+  variables:
+    buildConfiguration: 'Release'
+  steps:
+  - checkout: self
+  - task: PowerShell@2
+    name: Version
+    displayName: Generate Assembly and Pipeline Variables
+    inputs:
+        targetType: inline
+        script: >
+            Write-Host "Generating Assembly Information";
+            $Build              = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
+            $Revision           = $(Build.BuildId);
+            [int]$NewBuild      = $(BuildNumber);
+            $NewBuild           = $NewBuild +1;
+            [string]$GetVersion = "1.$(BuildNumber).$($Build).$($Revision)";
+            [string]$CopyRight  = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
+            Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
+            Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
+            Write-Output "##vso[task.setvariable variable=GetBuildNumber;isSecret=false;isOutput=true;]$($NewBuild)";
+            Write-Host "Version           : $($GetVersion)":
+            Write-Host "Copyright       : $($CopyRight)";
+            Write-Host "Build Number : $($NewBuild)";
+  
+  - task: Inzalo Pipeline Variable@0
+    inputs:
+      azOrganisation: 'Sebata-Dev'
+      azProject: 'Sebata.EMS'
+      azVariableType: 'Build'
+      azVariableName: 'BuildNumber'
+      azVariableValue: '$(Version.GetBuildNumber)'
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+  - task: DotNetCoreCLI@2
+    displayName: Restore Citizen Portal API Dotnet Core Artifacts
+    inputs:
+      command: restore
+      projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
+      feedRestore: EMSPackagesFeed
+
+  - task: DotNetCoreCLI@2
+    displayName: Build Citizen Portal API Dotnet Core Artifacts
+    inputs:
+        projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
+        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="$(Company) Software"'    
+
+  - task: DeleteFiles@1
+    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
+    inputs:
+        SourceFolder: $(Build.ArtifactStagingDirectory)
+        Contents: |
+            **/*.pdb
+  - task: ArchiveFiles@2
+    displayName: Zip Citizen Portal API for Publish
+    inputs:
+        rootFolderOrFile: $(Build.ArtifactStagingDirectory)
+        includeRootFolder: false
+        archiveFile: '$(Build.ArtifactStagingDirectory)/BE-API-CitizenPortal.zip'
+
+  - task: DeleteFiles@1
+    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
+    inputs:
+        SourceFolder: $(Build.ArtifactStagingDirectory)
+        Contents: |
+            **/*
+            !BE-API-CitizenPortal.zip
+  
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Citizen Portal API Artifacts
+    inputs:
+      ArtifactName: API
+      targetPath: $(Build.ArtifactStagingDirectory) 
+    condition: succeededOrFailed()
+
+# Build Citizen Portal Web
+- job: Job_2
+  displayName: Citizen Portal Web
+  pool:
+    vmImage: windows-2019
+  variables:
+    buildConfiguration: 'Release'
+  steps:
+  - checkout: self
+
+  - task: PowerShell@2
+    name: Version
+    displayName: Citizen Portal Web Assembly Variables
+    inputs:
+        targetType: inline
+        script: >
+            Write-Host "Generating Assembly Information";
+            $Build              = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
+            $Revision           = $(Build.BuildId);
+            [int]$NewBuild      = $(BuildNumber);
+            $NewBuild           = $NewBuild + 1;
+            [string]$GetVersion = "1.$(BuildNumber).$($Build).$($Revision)";
+            [string]$CopyRight  = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
+            Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
+            Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
+            Write-Output "##vso[task.setvariable variable=GetBuildNumber;isSecret=false;isOutput=true;]$($NewBuild)";
+            Write-Host "Version       : $($GetVersion)":
+            Write-Host "Copyright     : $($CopyRight)";
+            Write-Host "Build Number  : $($NewBuild)";
+
+  - task: DotNetCoreCLI@2
+    displayName: Restore Citizen Portal Web Dotnet Core Artifacts
+    inputs:
+      command: restore
+      projects: 'CitizenPortal/CitizenPortal.csproj'
+      feedRestore: EMSPackagesFeed
+      
+  - task: DotNetCoreCLI@2
+    displayName: Build Citizen Portal Web Dotnet Core Artifacts
+    inputs:
+      command: build
+      projects: 'CitizenPortal/CitizenPortal.csproj'
+      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="$(Company) Software"'   
+
+  - task: DeleteFiles@1
+    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
+    inputs:
+        SourceFolder: $(Build.ArtifactStagingDirectory)
+        Contents: |
+            **/*.pdb
+  - task: ArchiveFiles@2
+    displayName: Zip Citizen Portal Web for Publish
+    inputs:
+        rootFolderOrFile: $(Build.ArtifactStagingDirectory)
+        includeRootFolder: false
+        archiveFile: '$(Build.ArtifactStagingDirectory)/CitizenPortal.zip'
+  - task: DeleteFiles@1
+    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal Web'
+    inputs:
+        SourceFolder: $(Build.ArtifactStagingDirectory)
+        Contents: |
+            **/*
+            !CitizenPortal.zip
+  
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Citizen Portal Web
+    inputs:
+      ArtifactName: WEB
+      targetPath: '$(Build.ArtifactStagingDirectory)' 
+    condition: succeededOrFailed()
+# Copy Citizen Portal Database Backup
+- job: Job_3
+  displayName: Citizen Portal Database
+  pool:
+    vmImage: windows-2019
+  variables:
+    buildConfiguration: 'Release'
+  steps:
+  - checkout: self
+    persistCredentials: True
+
+  - task: CopyFiles@2
+    displayName: Copy Citizen Portal Database Backup
+    inputs:
+     SourceFolder: Database
+     TargetFolder: '$(build.artifactstagingdirectory)'
+
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Citizen Portal Database Backup
+    inputs:
+     PathtoPublish: '$(build.artifactstagingdirectory)'
+     ArtifactName: Database
+    condition: succeededOrFailed()
+...
