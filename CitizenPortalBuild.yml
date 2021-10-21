@@ -84,7 +84,7 @@ jobs:
     displayName: Build Citizen Portal API Dotnet Core Artifacts
     inputs:
         projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
-        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="$(Company) Software"'    
+        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Company) Citizen Portal" /property:Product="$(Company) Software"'    
 
   - task: DeleteFiles@1
     displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
@@ -156,7 +156,7 @@ jobs:
     inputs:
       command: build
       projects: 'CitizenPortal/CitizenPortal.csproj'
-      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Version.GetFileDescription)" /property:Product="$(Company) Software"'   
+      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Company) Citizen Portal API" /property:Product="$(Company) Software"'   
 
   - task: DeleteFiles@1
     displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
