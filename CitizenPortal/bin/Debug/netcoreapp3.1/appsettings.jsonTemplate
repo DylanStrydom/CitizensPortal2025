@@ -1,6 +1,6 @@
 {
   "BE-Api-CitizenPortal": {
-    "Url": "https://#APPSERVER#:#APIPORT#",
+    "Url": "https://#APPSERVER#/#PARENTSITE#",
     "ApiKey": "#APIKEY#"
   },
   "Fe-CitizenPortal": {

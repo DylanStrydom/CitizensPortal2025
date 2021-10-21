@@ -248,9 +248,9 @@ namespace BE_API_CitizenPortal.Controllers
         #endregion GetAvailableLinkedAccounts
 
         #region GetAvailableStatements
-        /// <summary>.</summary>
-        /// <param name="AccountID"></param>
-        /// <returns></returns>
+        /// <summary>This method is used to retrieve the Available Accounts information linked to an account.</summary>
+        /// <param name="AccountID">This parameter is the Account Number needed to be queried</param>
+        /// <returns>A completed result set of the AvailableAccountStatements model based on the parameter provided.</returns>
         [HttpGet]
         [Route("GetAvailableStatements")]
         public async Task<List<AvailableAccountStatements>> GetAvailableStatements([FromHeader, Required] string AccountID)
@@ -325,7 +325,7 @@ namespace BE_API_CitizenPortal.Controllers
         #region CreateAccountLink
         /// <summary>This method is used to create accounts links to a user.</summary>
         /// <param name="UserID">The userID of the logged in user of the Citizen Portal.</param>
-        /// <returns></returns>
+        /// <returns>An OkResult instance(Status 200)</returns>
         [HttpPost]
         [Route("CreateAccountLink")]
         public async Task<IActionResult> CreateAccountLink([FromHeader, Required] string UserID, [FromHeader, Required] string Username, [FromHeader, Required] string AccountID, [FromHeader, Required] string AccountNumber, [FromHeader, Required] string PropertyID, [FromHeader, Required] string Name, [FromHeader, Required] string OldAccountCode)

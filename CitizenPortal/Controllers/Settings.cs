@@ -1,0 +1,196 @@
+﻿using CitizenPortal.Data;
+using CitizenPortal.Models.Common;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using System;
+using System.IO;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace CitizenPortal.Controllers
+{
+    public class Settings : Controller
+    {
+        #region Declarations
+        private readonly ILogger<Settings> _logger;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private IConfiguration _configuration;
+        private readonly IWebHostEnvironment _hostingEnvironment;
+        #endregion Declarations
+
+        #region Constructor
+        public Settings(ILogger<Settings> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig, IWebHostEnvironment env)
+        {
+            _logger = logger;
+            _userManager = userManager;
+            _configuration = iConfig;
+            _hostingEnvironment = env;
+        }
+        #endregion Constructor
+
+        #region AddLatestNews
+        [HttpGet]
+        public async Task<IActionResult> AddLatestNews()
+        {
+            ViewBag.Flow = "AddLatestNews";
+
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddLatestNews(LatestNews Model, IFormFile file)
+        {
+            var Validate = await ValidateLatestNews(Model);
+
+            if (String.IsNullOrEmpty(Validate.ErrorDescription))
+            {
+                try
+                {
+                    var user = await _userManager.GetUserAsync(User);
+
+                    var files = HttpContext.Request.Form.Files;
+
+                    Model.ImagePath = $"../NewsImages/[NewsID]/{file.FileName}";
+
+                    int SaveNews = await AddNewsArticle(Model, user.UserName);
+
+                    if (SaveNews != 0)
+                    {
+                        foreach (var fileItem in files)
+                        {
+                            if (fileItem.Length > 0)
+                            {
+                                var filePath = $"{_hostingEnvironment.WebRootPath}\\NewsImages\\{SaveNews}\\{fileItem.FileName}";
+
+                                if (!Directory.Exists(Path.GetDirectoryName(filePath)))
+                                {
+                                    Directory.CreateDirectory(Path.GetDirectoryName(filePath));
+                                }
+
+                                using (var stream = new FileStream(filePath, FileMode.Create))
+                                {
+                                    await fileItem.CopyToAsync(stream);
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        ViewBag.Error = "An error occurred, please contact the system administrator.";
+                    }
+                }
+                catch(Exception ex)
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                    _logger.LogError($"Method [AddLatestNews(POST)] -- Controller [Common] --- Error : {ex.Message}");
+                }
+               
+            }
+            else
+            {
+                ViewBag.Error = Validate.ErrorDescription;
+                ViewBag.Flow = "AddLatestNews";
+            }
+
+            ViewBag.Flow = "Result";
+
+            return View(Model);
+        }
+
+        /// <summary>This method is used to Validate the Users input from the Add latest news page.</summary>
+        /// <param name="Model">The LatestNews Model taken as a parameter to be validated.</param>
+        /// <returns>The Error Object containing the errors picked up by the rules set out in the method.</returns>
+        public async Task<Error> ValidateLatestNews(LatestNews Model)
+        {
+            Error ErrorOBJ = new Error();
+
+            var files = HttpContext.Request.Form.Files;
+
+            if (String.IsNullOrEmpty(Model.Description))
+            {
+                ErrorOBJ.ErrorDescription = "The Description field is required.";
+
+                return await Task.FromResult(ErrorOBJ);
+            }
+
+            if (String.IsNullOrEmpty(Model.Message))
+            {
+                ErrorOBJ.ErrorDescription = "The Message field is required.";
+
+                return await Task.FromResult(ErrorOBJ);
+            }
+
+            if (HttpContext.Request.Form.Files == null)
+            {
+                ErrorOBJ.ErrorDescription = "An image is needed to be uploaded.";
+
+                return await Task.FromResult(ErrorOBJ);
+            }
+
+            return await Task.FromResult(ErrorOBJ);
+        }
+
+        #region API Calls
+        /// <summary>This method is used to make a call to the back end API to create a meter reading entry into the database.</summary>
+        /// <param name="Model">The CaptureMeterReadingsViewModel containing the relevant data to be created</param>
+        /// <param name="UserID">This parameter is the userID of the logged in user.</param>
+        /// <returns>
+        /// The boolean value representing the outcome of the process:
+        /// >TRUE = Successful
+        /// >FALSE = Unsuccessful
+        /// </returns>
+        public async Task<int> AddNewsArticle(LatestNews Model, string UserID)
+        {
+            bool status = false;
+
+            int NewsID = 0;
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                using (var client = new HttpClient())
+                {
+                    
+                    var options = new JsonSerializerOptions { WriteIndented = true };
+                    string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                    client.BaseAddress = new Uri($"{ApiUrl}/");
+                    client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+                    client.DefaultRequestHeaders.Add("UserID", UserID);
+
+                    var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                    var result = await client.PostAsync("Common/CaptureLatestNews", content);
+
+                    if (result.IsSuccessStatusCode)
+                    {
+                        NewsID = int.Parse(await result.Content.ReadAsStringAsync());
+                    }
+                    else
+                    {
+                        ViewBag.Error = "An error occurred, please contact the system administrator.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [AddNewsArticle] -- Controller [Common] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(NewsID);
+        }
+        #endregion API Calls
+
+        #endregion AddLatestNews
+    }
+}

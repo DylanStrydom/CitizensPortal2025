@@ -1,11 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using BE_API_CitizenPortal.Models.Common;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Data.SqlClient;
-using System.Linq;
 using System.Threading.Tasks;
 using static BE_API_CitizenPortal.Models.Common.Common;
 
@@ -33,8 +34,8 @@ namespace BE_API_CitizenPortal.Controllers
         #region API Calls
 
         #region GetSiteDetails
-        /// <summary></summary>
-        /// <returns></returns>
+        /// <summary>This Method is used to retrieve the details of the hosted site.</summary>
+        /// <returns>An OkResult instance(Status 200) with the SiteDetails Model data.</returns>
         [HttpGet]
         [Route("GetSiteDetails")]
         public async Task<IActionResult> GetSiteDetails()
@@ -58,7 +59,7 @@ namespace BE_API_CitizenPortal.Controllers
 
                     connection.Open();
 
-                    SqlDataReader Reader = await  cmd.ExecuteReaderAsync();
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
 
                     if (Reader.HasRows)
                     {
@@ -87,7 +88,147 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion GetSiteDetails
 
+        #region GetAllLatestNews
+        /// <summary>This Method is used to retrieve All the latest news data..</summary>
+        /// <returns>An OkResult instance(Status 200) with the LatestNews Model data.</returns>
+        [HttpGet]
+        [Route("GetAllLatestNews")]
+        public async Task<IActionResult> GetAllLatestNews()
+        {
 
-        #endregion
+            List<LatestNews> LstLatestNews = new List<LatestNews>();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT [NewsID], " +
+                                     @"        [Description]," +
+                                     @"        [Message] ," +
+                                     @"        [ImagePath]," +
+                                     @"        [Islatest]," +
+                                     @"        CONVERT(VARCHAR,UploadDate,101) AS [UploadDate]," +
+                                     @"        [UploadedBy]" +
+                                     @" FROM CP_LatestNews" +
+                                     @" WHERE IsLatest = 1" +
+                                     @" ORDER BY UploadDate DESC ";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            LatestNews LatestNewsObj = new LatestNews();
+                            LatestNewsObj.NewsID = int.Parse(Reader["NewsID"].ToString());
+                            LatestNewsObj.Description = Reader["Description"].ToString();
+                            LatestNewsObj.Message = Reader["Message"].ToString();
+                            LatestNewsObj.ImagePath = Reader["ImagePath"].ToString();
+                            LatestNewsObj.IsLatest = bool.Parse(Reader["Islatest"].ToString());
+                            LatestNewsObj.UploadDate = Reader["UploadDate"].ToString();
+                            LatestNewsObj.UploadBy = Reader["UploadedBy"].ToString();
+
+                            LstLatestNews.Add(LatestNewsObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAllLatestNews] -- Controller [Common] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(LstLatestNews);
+        }
+        #endregion GetAllLatestNews
+
+        #region CaptureLatestNews
+        /// <summary>This API Method is used to insert a news article.</summary>
+        /// <param name="Model">The LatestNews class containing all data needed to be inserted.</param>
+        /// <param name="UserID">The UserID of the logged in user.</param>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("CaptureLatestNews")]
+        public async Task<IActionResult> CaptureLatestNews([FromBody, Required] LatestNews Model, [FromHeader, Required] string UserID)
+        {
+            Model = Model ?? throw new NullReferenceException("The LatestNews is empty.");
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            int NewsID = 0;
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @"     INSERT INTO  CP_LatestNews" +
+                                     @"                   (" +
+                                     @"                      [Description]," +
+                                     @"                      [Message]," +
+                                     @"                      [ImagePath]," +
+                                     @"                      [Islatest]," +
+                                     @"                      [UploadDate]," +
+                                     @"                      [UploadedBy]" +
+                                     @"                    )" +
+                                     @"      OUTPUT Inserted.NewsID" +
+                                     @"      SELECT           @Description," +
+                                     @"                       @Message," +
+                                     @"                       @ImagePath," +
+                                     @"                       @Islatest," +
+                                     @"                       GETDATE()," +
+                                     @"                       @UploadedBy";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    cmd.Parameters.AddWithValue("Description", Model.Description);
+                    cmd.Parameters.AddWithValue("Message", Model.Message);
+                    cmd.Parameters.AddWithValue("ImagePath", " ");
+                    cmd.Parameters.AddWithValue("Islatest", Model.IsLatest);
+                    cmd.Parameters.AddWithValue("UploadedBy", UserID);
+
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            NewsID = int.Parse(Reader["NewsID"].ToString());
+                        }
+                    }
+
+                    Model.ImagePath = Model.ImagePath.Replace("[NewsID]", NewsID.ToString());
+
+                    cmd = new SqlCommand($"  UPDATE CP_LatestNews  SET ImagePath = '{Model.ImagePath}'  WHERE NewsID = {NewsID} ", connection);
+                    cmd.ExecuteNonQuery();
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [CaptureLatestNews] -- Controller [Common] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(NewsID);
+        }
+        #endregion CaptureLatestNews
+
+        #endregion API Calls
     }
 }
