@@ -61,7 +61,7 @@ jobs:
     displayName: Generate Assembly and Pipeline Variables
     inputs:
         targetType: inline
-        script: >
+        script: |
             Write-Host "Generating Assembly Information";
             $Build              = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
             $Revision           = $(Build.BuildId);
@@ -87,10 +87,10 @@ jobs:
     displayName: 'Remove .PDB Files'
     inputs:
         targetType: inline
-        script: >
+        script: |
             [Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') | Out-Null;
             $zipfile = "$(build.artifactstagingdirectory)\BE-API-CitizenPortal.zip";
-            $files   = '.pdb'
+            $files   = ".pdb"
             $stream = New-Object IO.FileStream($zipfile, [IO.FileMode]::Open)
             $mode   = [IO.Compression.ZipArchiveMode]::Update
             $zip    = New-Object IO.Compression.ZipArchive($stream, $mode)
@@ -150,7 +150,7 @@ jobs:
     displayName: Citizen Portal Web Assembly Variables
     inputs:
         targetType: inline
-        script: >
+        script: |
             Write-Host "Generating Assembly Information";
             $Build              = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
             $Revision           = $(Build.BuildId);
