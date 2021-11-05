@@ -183,7 +183,7 @@ jobs:
     displayName: 'Remove .PDB Files'
     inputs:
         targetType: inline
-        script: >
+        script: |
             [Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') | Out-Null;
             $zipfile = "$(build.artifactstagingdirectory)\CitizenPortal.zip";
             $files   = '.pdb'
