@@ -38,11 +38,24 @@ jobs:
 - job: Job_1
   displayName: Citizen Portal API
   pool:
-    vmImage: windows-2019
+    vmImage: windows-latest
   variables:
     buildConfiguration: 'Release'
   steps:
   - checkout: self
+
+  - task: NuGetToolInstaller@0
+    displayName: 'Use NuGet 5.8.1'
+    inputs:
+     versionSpec: 5.8.1
+
+  - task: DotNetCoreCLI@2
+    displayName: Restore Citizen Portal API Dotnet Core Artifacts
+    inputs:
+      command: restore
+      projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
+      feedRestore: EMSPackagesFeed
+
   - task: PowerShell@2
     name: Version
     displayName: Generate Assembly and Pipeline Variables
@@ -63,6 +76,44 @@ jobs:
             Write-Host "Copyright       : $($CopyRight)";
             Write-Host "Build Number : $($NewBuild)";
   
+  - task: DotNetCoreCLI@2
+    displayName: 'Dotnet Build '
+    inputs:
+      projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
+      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:DesktopBuildPackageLocation="$(build.artifactstagingdirectory)\BE-API-CitizenPortal.zip" /p:DeployIisAppPath="Default Web Site" /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Company) Citizen Portal API" /property:Product="$(Company) Software"'
+      vstsFeed: 'b5806b75-c4b1-4e43-b4ba-000f0866127b'
+
+  - task: PowerShell@2
+    displayName: 'Remove .PDB Files'
+    inputs:
+        targetType: inline
+        script: >
+            [Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') | Out-Null;
+            $zipfile = "$(build.artifactstagingdirectory)\BE-API-CitizenPortal.zip";
+            $files   = '.pdb'
+            $stream = New-Object IO.FileStream($zipfile, [IO.FileMode]::Open)
+            $mode   = [IO.Compression.ZipArchiveMode]::Update
+            $zip    = New-Object IO.Compression.ZipArchive($stream, $mode)
+            ($zip.Entries | Where-Object { -not([string]::IsNullOrEmpty($_.Name)) -and $_.Name.substring($_.Name.length - 4, 4) -eq $files} ) | % { $_.Delete() }
+            $zip.Dispose()
+            $stream.Close()
+            $stream.Dispose()
+
+  - task: DeleteFiles@1
+    displayName: 'Delete files from $(build.artifactstagingdirectory)'
+    inputs:
+      SourceFolder: '$(build.artifactstagingdirectory)'
+      Contents: |
+        **/*
+        !BE-API-CitizenPortal.zip
+
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Citizen Portal API Artifacts
+    inputs:
+      ArtifactName: API
+      targetPath: $(Build.ArtifactStagingDirectory) 
+    condition: succeededOrFailed()
+  
   - task: Inzalo Pipeline Variable@0
     inputs:
       azOrganisation: 'Sebata-Dev'
@@ -73,56 +124,26 @@ jobs:
     env:
       SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 
-  - task: DotNetCoreCLI@2
-    displayName: Restore Citizen Portal API Dotnet Core Artifacts
-    inputs:
-      command: restore
-      projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
-      feedRestore: EMSPackagesFeed
-
-  - task: DotNetCoreCLI@2
-    displayName: Build Citizen Portal API Dotnet Core Artifacts
-    inputs:
-        projects: 'BE-API-CitizenPortal.sln'
-        arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Company) Citizen Portal" /property:Product="$(Company) Software"'    
-
-  - task: DeleteFiles@1
-    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
-    inputs:
-        SourceFolder: $(Build.ArtifactStagingDirectory)
-        Contents: |
-            **/*.pdb
-  - task: ArchiveFiles@2
-    displayName: Zip Citizen Portal API for Publish
-    inputs:
-        rootFolderOrFile: $(Build.ArtifactStagingDirectory)
-        includeRootFolder: false
-        archiveFile: '$(Build.ArtifactStagingDirectory)/BE-API-CitizenPortal.zip'
-
-  - task: DeleteFiles@1
-    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
-    inputs:
-        SourceFolder: $(Build.ArtifactStagingDirectory)
-        Contents: |
-            **/*
-            !BE-API-CitizenPortal.zip
-  
-  - task: PublishBuildArtifacts@1
-    displayName: Publish Citizen Portal API Artifacts
-    inputs:
-      ArtifactName: API
-      targetPath: $(Build.ArtifactStagingDirectory) 
-    condition: succeededOrFailed()
-
 # Build Citizen Portal Web
 - job: Job_2
   displayName: Citizen Portal Web
   pool:
-    vmImage: windows-2019
+    vmImage: windows-latest
   variables:
     buildConfiguration: 'Release'
   steps:
   - checkout: self
+  - task: NuGetToolInstaller@0
+    displayName: 'Use NuGet 5.8.1'
+    inputs:
+     versionSpec: 5.8.1
+
+  - task: DotNetCoreCLI@2
+    displayName: Restore Citizen Portal API Dotnet Core Artifacts
+    inputs:
+      command: restore
+      projects: 'CitizenPortal/CitizenPortal.csproj'
+      feedRestore: EMSPackagesFeed
 
   - task: PowerShell@2
     name: Version
@@ -152,24 +173,28 @@ jobs:
       feedRestore: EMSPackagesFeed
       
   - task: DotNetCoreCLI@2
-    displayName: Build Citizen Portal Web Dotnet Core Artifacts
+    displayName: 'Dotnet Build '
     inputs:
-      command: build
-      projects: 'CitizenPortal.sln'
-      arguments: '--configuration $(BuildConfiguration) --output $(Build.ArtifactStagingDirectory) /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Company) Citizen Portal API" /property:Product="$(Company) Software"'   
+      projects: 'CitizenPortal/CitizenPortal.csproj'
+      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:DesktopBuildPackageLocation="$(build.artifactstagingdirectory)\CitizenPortal.zip" /p:DeployIisAppPath="Default Web Site" /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Company) Citizen Portal" /property:Product="$(Company) Software"'
+      vstsFeed: 'b5806b75-c4b1-4e43-b4ba-000f0866127b'
 
-  - task: DeleteFiles@1
-    displayName: 'Delete uncompressed Artifacts not required for Citizen Portal API'
+  - task: PowerShell@2
+    displayName: 'Remove .PDB Files'
     inputs:
-        SourceFolder: $(Build.ArtifactStagingDirectory)
-        Contents: |
-            **/*.pdb
-  - task: ArchiveFiles@2
-    displayName: Zip Citizen Portal Web for Publish
-    inputs:
-        rootFolderOrFile: $(Build.ArtifactStagingDirectory)
-        includeRootFolder: false
-        archiveFile: '$(Build.ArtifactStagingDirectory)/CitizenPortal.zip'
+        targetType: inline
+        script: >
+            [Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') | Out-Null;
+            $zipfile = "$(build.artifactstagingdirectory)\CitizenPortal.zip";
+            $files   = '.pdb'
+            $stream = New-Object IO.FileStream($zipfile, [IO.FileMode]::Open)
+            $mode   = [IO.Compression.ZipArchiveMode]::Update
+            $zip    = New-Object IO.Compression.ZipArchive($stream, $mode)
+            ($zip.Entries | Where-Object { -not([string]::IsNullOrEmpty($_.Name)) -and $_.Name.substring($_.Name.length - 4, 4) -eq $files} ) | % { $_.Delete() }
+            $zip.Dispose()
+            $stream.Close()
+            $stream.Dispose()
+
   - task: DeleteFiles@1
     displayName: 'Delete uncompressed Artifacts not required for Citizen Portal Web'
     inputs:
@@ -184,6 +209,7 @@ jobs:
       ArtifactName: WEB
       targetPath: '$(Build.ArtifactStagingDirectory)' 
     condition: succeededOrFailed()
+    
 # Copy Citizen Portal Database Backup
 - job: Job_3
   displayName: Citizen Portal Database
