@@ -98,3 +98,43 @@ C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.dll
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.pdb
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.genruntimeconfig.cache
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\appsettings.Development.json
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\appsettings.json
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\BE-API-CitizenPortal.exe
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\appsettings.jsonTemplate
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\BE-API-CitizenPortal.deps.json
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\BE-API-CitizenPortal.runtimeconfig.json
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\BE-API-CitizenPortal.runtimeconfig.dev.json
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\BE-API-CitizenPortal.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\BE-API-CitizenPortal.pdb
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Microsoft.OpenApi.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Swashbuckle.AspNetCore.Swagger.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Swashbuckle.AspNetCore.SwaggerGen.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Swashbuckle.AspNetCore.SwaggerUI.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\System.Data.SqlClient.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\runtimes\win-arm64\native\sni.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\runtimes\win-x64\native\sni.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\runtimes\win-x86\native\sni.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\runtimes\unix\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\runtimes\win\lib\netcoreapp2.1\System.Data.SqlClient.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.csproj.AssemblyReference.cache
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.AssemblyInfoInputs.cache
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.AssemblyInfo.cs
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.csproj.CoreCompileInputs.cache
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\staticwebassets\BE-API-CitizenPortal.StaticWebAssets.Manifest.cache
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\staticwebassets\BE-API-CitizenPortal.StaticWebAssets.xml
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\scopedcss\bundle\BE-API-CitizenPortal.styles.css
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.RazorTargetAssemblyInfo.cache
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.pdb
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.genruntimeconfig.cache
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Extensions.Logging.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Extensions.Logging.File.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Formatting.Compact.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.Async.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.File.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.RollingFile.dll

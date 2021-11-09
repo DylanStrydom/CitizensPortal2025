@@ -107,7 +107,6 @@ namespace CitizenPortal.Controllers
 
         #endregion Dashboard
 
-
         public IActionResult Privacy()
         {
             return View();

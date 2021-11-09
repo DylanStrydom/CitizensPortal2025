@@ -1,8 +1,8 @@
 {
   "runtimeOptions": {
     "additionalProbingPaths": [
-      "C:\\Users\\Jaryd.Naicker\\.dotnet\\store\\|arch|\\|tfm|",
-      "C:\\Users\\Jaryd.Naicker\\.nuget\\packages"
+      "C:\\Users\\Jaryd Naicker\\.dotnet\\store\\|arch|\\|tfm|",
+      "C:\\Users\\Jaryd Naicker\\.nuget\\packages"
     ]
   }
 }

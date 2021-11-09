@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj": {}
+    "C:\\Users\\Jaryd Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj": {
+    "C:\\Users\\Jaryd Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj": {
       "version": "1.0.0.16",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
+        "projectUniqueName": "C:\\Users\\Jaryd Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
         "projectName": "BE-API-CitizenPortal",
-        "projectPath": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
-        "packagesPath": "C:\\Users\\Jaryd.Naicker\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\obj\\",
+        "projectPath": "C:\\Users\\Jaryd Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
+        "packagesPath": "C:\\Users\\Jaryd Naicker\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Jaryd Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\Jaryd.Naicker\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Jaryd Naicker\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -40,6 +40,10 @@
         "netcoreapp3.1": {
           "targetAlias": "netcoreapp3.1",
           "dependencies": {
+            "Serilog.Extensions.Logging.File": {
+              "target": "Package",
+              "version": "[2.0.0, )"
+            },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
               "version": "[6.2.2, )"
