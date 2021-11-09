@@ -3,6 +3,7 @@ using CitizenPortal.Models.Common;
 using CitizenPortal.Models.QueriesAndComplaints;
 using CitizenPortal.Models.Statement;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -27,14 +28,16 @@ namespace CitizenPortal.Controllers
         private readonly ILogger<QueriesAndComplaints> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
         private IConfiguration _configuration;
+        private readonly IWebHostEnvironment _hostingEnvironment;
         #endregion Declarations
 
         #region Constructor
-        public QueriesAndComplaints(ILogger<QueriesAndComplaints> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig)
+        public QueriesAndComplaints(ILogger<QueriesAndComplaints> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig,IWebHostEnvironment env)
         {
             _logger = logger;
             _userManager = userManager;
             _configuration = iConfig;
+            _hostingEnvironment = env;
         }
         #endregion Constructor
 
@@ -252,9 +255,15 @@ namespace CitizenPortal.Controllers
                     if (formFile.Length > 0)
                     {
                         string FileName = formFile.FileName;
-                        string FileLocation = _configuration.GetSection("Fe-CitizenPortal").GetSection("FileLocation").Value;
+                        string FileLocation = $"{_hostingEnvironment.WebRootPath}\\ComplaintsFiles";
+
 
                         var FilePath = Path.Combine(FileLocation, FileName);
+
+                        if (!Directory.Exists(Path.GetDirectoryName(FilePath)))
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
+                        }
 
                         using (var stream = System.IO.File.Create(FilePath))
                         {
@@ -332,25 +341,30 @@ namespace CitizenPortal.Controllers
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
-                using (var client = new HttpClient())
+                using (var httpClientHandler = new HttpClientHandler())
                 {
-                    var options = new JsonSerializerOptions { WriteIndented = true };
-                    string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+                    httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 
-                    client.BaseAddress = new Uri($"{ApiUrl}/");
-                    client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
-
-                    var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
-
-                    var result = await client.PostAsync("QueriesAndComplaints/CreateLogRequestAccountHolder", content);
-
-                    if (result.IsSuccessStatusCode)
+                    using (var client = new HttpClient(httpClientHandler))
                     {
-                        RequestID = int.Parse(await result.Content.ReadAsStringAsync());
-                    }
-                    else
-                    {
-                        ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                        client.BaseAddress = new Uri($"{ApiUrl}/");
+                        client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+
+                        var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                        var result = await client.PostAsync("QueriesAndComplaints/CreateLogRequestAccountHolder", content);
+
+                        if (result.IsSuccessStatusCode)
+                        {
+                            RequestID = int.Parse(await result.Content.ReadAsStringAsync());
+                        }
+                        else
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
                     }
                 }
             }
@@ -377,28 +391,33 @@ namespace CitizenPortal.Controllers
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
-                using (var client = new HttpClient())
+                using (var httpClientHandler = new HttpClientHandler())
                 {
-                    var options = new JsonSerializerOptions { WriteIndented = true };
-                    string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+                    httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 
-                    client.BaseAddress = new Uri($"{ApiUrl}/");
-                    client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
-                    client.DefaultRequestHeaders.Add("UserID", UserID);
-
-                    var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
-
-                    var result = await client.PostAsync("QueriesAndComplaints/CreateLogRequestNonAccountHolder", content);
-
-                    if (result.IsSuccessStatusCode)
+                    using (var client = new HttpClient(httpClientHandler))
                     {
-                        RequestID = int.Parse(await result.Content.ReadAsStringAsync());
+                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                        client.BaseAddress = new Uri($"{ApiUrl}/");
+                        client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+                        client.DefaultRequestHeaders.Add("UserID", UserID);
+
+                        var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                        var result = await client.PostAsync("QueriesAndComplaints/CreateLogRequestNonAccountHolder", content);
+
+                        if (result.IsSuccessStatusCode)
+                        {
+                            RequestID = int.Parse(await result.Content.ReadAsStringAsync());
+                        }
+                        else
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
                     }
-                    else
-                    {
-                        ViewBag.Error = "An error occurred, please contact the system administrator.";
-                    }
-                }
+                }                
             }
             catch (Exception ex)
             {

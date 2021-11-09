@@ -156,29 +156,35 @@ namespace CitizenPortal.Controllers
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
-                using (var client = new HttpClient())
+                using (var httpClientHandler = new HttpClientHandler())
                 {
-                    
-                    var options = new JsonSerializerOptions { WriteIndented = true };
-                    string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+                    httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 
-                    client.BaseAddress = new Uri($"{ApiUrl}/");
-                    client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
-                    client.DefaultRequestHeaders.Add("UserID", UserID);
-
-                    var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
-
-                    var result = await client.PostAsync("Common/CaptureLatestNews", content);
-
-                    if (result.IsSuccessStatusCode)
+                    using (var client = new HttpClient(httpClientHandler))
                     {
-                        NewsID = int.Parse(await result.Content.ReadAsStringAsync());
-                    }
-                    else
-                    {
-                        ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                        client.BaseAddress = new Uri($"{ApiUrl}/");
+                        client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+                        client.DefaultRequestHeaders.Add("UserID", UserID);
+
+                        var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                        var result = await client.PostAsync("Common/CaptureLatestNews", content);
+
+                        if (result.IsSuccessStatusCode)
+                        {
+                            NewsID = int.Parse(await result.Content.ReadAsStringAsync());
+                        }
+                        else
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
                     }
                 }
+               
             }
             catch (Exception ex)
             {

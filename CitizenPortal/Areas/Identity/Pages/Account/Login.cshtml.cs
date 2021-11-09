@@ -87,6 +87,9 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
         {
             returnUrl ??= Url.Content("~/");
 
+            var SiteDetails = await GetSiteDetails();
+            string MuniName = SiteDetails.Where(x => x.KeyName == "MuniName").Select(x => x.KeyValue).FirstOrDefault();
+
             if (ModelState.IsValid)
             {
                 // This doesn't count login failures towards account lockout
@@ -99,23 +102,27 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
                 }
                 if (result.RequiresTwoFactor)
                 {
+                    ViewData["SiteName"] = MuniName;
+
                     return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
                 }
                 if (result.IsLockedOut)
                 {
+                    ViewData["SiteName"] = MuniName;
+
                     _logger.LogWarning("User account locked out.");
                     return RedirectToPage("./Lockout");
                 }
                 else
                 {
-                    
+                    ViewData["SiteName"] = MuniName;
+
                     ModelState.AddModelError(string.Empty, "Invalid login attempt.");
                     return Page();
                 }
             }
 
-            var SiteDetails = await GetSiteDetails();
-            string MuniName = SiteDetails.Where(x => x.KeyName == "MuniName").Select(x => x.KeyValue).ToString();
+
 
             ViewData["SiteName"] = MuniName;
 

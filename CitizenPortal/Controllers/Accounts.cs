@@ -611,12 +611,12 @@ namespace CitizenPortal.Controllers
         {
             var Validate = await ValidateMeterReading(Model);
 
+            var user = await _userManager.GetUserAsync(User);
+
             if (String.IsNullOrEmpty(Validate.ErrorDescription))
             {
                 try
                 {
-                    var user = await _userManager.GetUserAsync(User);
-
                     bool status = await LogMeterReadings(Model, user.UserName);
 
                     ViewBag.Flow = "Result";
@@ -629,6 +629,11 @@ namespace CitizenPortal.Controllers
             }
             else
             {
+                var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
+
+                var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
+                ViewBag.AvailableAccountsddl = AvailableAccountsddl;
+
                 ViewBag.Error = Validate.ErrorDescription;
                 ViewBag.Flow = "CaptureMeterReadings";
             }
@@ -711,28 +716,33 @@ namespace CitizenPortal.Controllers
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
-                using (var client = new HttpClient())
+                using (var httpClientHandler = new HttpClientHandler())
                 {
-                    var options = new JsonSerializerOptions { WriteIndented = true };
-                    string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+                    httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 
-                    client.BaseAddress = new Uri($"{ApiUrl}/");
-                    client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
-                    client.DefaultRequestHeaders.Add("UserID", UserID);
-
-                    var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
-
-                    var result = await client.PostAsync("Statement/LogMeterReadingByUser", content);
-
-                    if (result.IsSuccessStatusCode)
+                    using (var client = new HttpClient(httpClientHandler))
                     {
-                        status = true;
+                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                        client.BaseAddress = new Uri($"{ApiUrl}/");
+                        client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+                        client.DefaultRequestHeaders.Add("UserID", UserID);
+
+                        var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                        var result = await client.PostAsync("Statement/LogMeterReadingByUser", content);
+
+                        if (result.IsSuccessStatusCode)
+                        {
+                            status = true;
+                        }
+                        else
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
                     }
-                    else
-                    {
-                        ViewBag.Error = "An error occurred, please contact the system administrator.";
-                    }
-                }
+                }            
             }
             catch (Exception ex)
             {
