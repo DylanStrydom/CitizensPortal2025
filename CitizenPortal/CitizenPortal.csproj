@@ -26,6 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Logs-FrontEnd\" />
     <Folder Include="wwwroot\NewFolder\" />
     <Folder Include="wwwroot\StatementFile\" />
   </ItemGroup>

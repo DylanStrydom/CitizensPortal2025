@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.31605.320
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BE-API-CitizenPortal", "BE-API-CitizenPortal\BE-API-CitizenPortal.csproj", "{0240B250-FBB5-4A43-8A2E-B703CB892EB0}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BE-API-CitizenPortal", "BE-API-CitizenPortal\BE-API-CitizenPortal.csproj", "{0240B250-FBB5-4A43-8A2E-B703CB892EB0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -371,17 +371,17 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion CreateAccountLink
 
-        #region GetAccountInquiryInformation
-        /// <summary>This method is used to execute the Billing_GetAccountInquiryData stored procedure and return the users account data.</summary>
+        #region GetDetailedTransactionListData
+        /// <summary>This method is used to execute the Billing_GetDetailedTransactionList_sp stored procedure and return the users account transaction data.</summary>
         /// <param name="AccountNumber">The Account Number of the user used as a parameter to execute the stored procedure.</param>
         /// <param name="FinYear">The Active Financial Year of the client.</param>
         /// <returns>A completed result set of the AvailableStatements model based on the parameters provided.</returns>
         [HttpGet]
-        [Route("GetAccountInquiryInformation")]
-        public async Task<IActionResult> GetAccountInquiryInformation([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinYear)
+        [Route("GetDetailedTransactionListData")]
+        public async Task<IActionResult> GetDetailedTransactionListData([FromHeader, Required] string AccountNumber,[FromHeader, Required] string FinYear)
         {
 
-            List<AccountInquiryData> LstAccountInquiryData = new List<AccountInquiryData>();
+            List<DetailedTransactions> LstAccountInquiryData = new List<DetailedTransactions>();
 
             string connectionString = _configuration.GetConnectionString("EMSDatabase");
 
@@ -389,7 +389,7 @@ namespace BE_API_CitizenPortal.Controllers
             {
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
-                    SqlCommand cmd = new SqlCommand("Billing_GetAccountInquiryData", connection)
+                    SqlCommand cmd = new SqlCommand("Billing_GetDetailedTransactionList_sp", connection)
                     {
                         CommandType = CommandType.StoredProcedure
                     };
@@ -405,19 +405,24 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                            AccountInquiryData AccountInquiryDataObj = new AccountInquiryData();
-                            AccountInquiryDataObj.AccountID = int.Parse(Reader["AccountID"].ToString());
-                            AccountInquiryDataObj.PeriodID = int.Parse(Reader["PeriodID"].ToString());
-                            AccountInquiryDataObj.ProcessingMonth = Reader["ProcessingMonth"].ToString();
+                            DetailedTransactions AccountInquiryDataObj = new DetailedTransactions();
+                            AccountInquiryDataObj.TransGroup = int.Parse(Reader["TransGroup"].ToString());
+                            AccountInquiryDataObj.TransType = int.Parse(Reader["TransType"].ToString());
+                            AccountInquiryDataObj.ServiceTypeId = int.Parse(Reader["ServiceTypeId"].ToString());
+                            AccountInquiryDataObj.ServiceDescription = Reader["ServiceDesc"].ToString();
                             AccountInquiryDataObj.FinancialYear = Reader["FinancialYear"].ToString();
-                            AccountInquiryDataObj.CreditAmount = double.Parse(Reader["CreditAmount"].ToString());
-                            AccountInquiryDataObj.Amount = double.Parse(Reader["Amount"].ToString());
-                            AccountInquiryDataObj.VatAmount = double.Parse(Reader["VATAmount"].ToString());
-                            AccountInquiryDataObj.InterestAmount = double.Parse(Reader["InterestAmount"].ToString());
-                            AccountInquiryDataObj.TotalBillAmount = double.Parse(Reader["TotalBillAmount"].ToString());
-                            AccountInquiryDataObj.TotalBillAmount = double.Parse(Reader["TotalBillAmount"].ToString());
-                            AccountInquiryDataObj.PreviousUnBilledAmount = double.Parse(Reader["PreviousUnBilledAmount"].ToString());
-                            AccountInquiryDataObj.PaidAmount = double.Parse(Reader["PaidAmount"].ToString());
+                            AccountInquiryDataObj.July = double.Parse(Reader["July"].ToString());
+                            AccountInquiryDataObj.August = double.Parse(Reader["August"].ToString());
+                            AccountInquiryDataObj.September = double.Parse(Reader["September"].ToString());
+                            AccountInquiryDataObj.October = double.Parse(Reader["October"].ToString());
+                            AccountInquiryDataObj.November = double.Parse(Reader["November"].ToString());
+                            AccountInquiryDataObj.December = double.Parse(Reader["December"].ToString());
+                            AccountInquiryDataObj.January = double.Parse(Reader["January"].ToString());
+                            AccountInquiryDataObj.Febuary = double.Parse(Reader["February"].ToString());
+                            AccountInquiryDataObj.March = double.Parse(Reader["March"].ToString());
+                            AccountInquiryDataObj.April = double.Parse(Reader["April"].ToString());
+                            AccountInquiryDataObj.May = double.Parse(Reader["May"].ToString());
+                            AccountInquiryDataObj.June = double.Parse(Reader["June"].ToString());
 
                             LstAccountInquiryData.Add(AccountInquiryDataObj);
                         }
@@ -429,14 +434,14 @@ namespace BE_API_CitizenPortal.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Method [GetAccountInquiryInformation] -- Controller [Statement] --- Error : {ex.Message}");
+                _logger.LogError($"Method [GetDetailedTransactionListData] -- Controller [Statement] --- Error : {ex.Message}");
 
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
             return Ok(LstAccountInquiryData);
         }
-        #endregion GetAccountInquiryInformation
+        #endregion GetDetailedTransactionListData
 
         #region LogMeterReadingByUser
         /// <summary>This API Method is used to insert a request made by an Account Holder.</summary>

@@ -93,6 +93,7 @@ namespace CitizenPortal.Controllers
         public async Task<IActionResult> SignOut()
         {
             await _signInManager.SignOutAsync();
+            HttpContext.Session.Clear();
 
             string Url = "~/Identity/Account/Login";
             return LocalRedirect(Url);

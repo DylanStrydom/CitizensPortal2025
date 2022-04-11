@@ -138,3 +138,11 @@ C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug
 C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.Async.dll
 C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.File.dll
 C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.RollingFile.dll
+C:\Users\Jaryd Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.csproj.CopyComplete
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Extensions.Logging.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Extensions.Logging.File.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Formatting.Compact.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.Async.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.File.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.RollingFile.dll

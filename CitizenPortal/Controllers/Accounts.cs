@@ -12,12 +12,16 @@ using Newtonsoft.Json;
 using RestSharp;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Xml;
+
 
 namespace CitizenPortal.Controllers
 {
@@ -334,41 +338,22 @@ namespace CitizenPortal.Controllers
         {
             var user = await _userManager.GetUserAsync(User);
 
-            var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
+            string AccountNumber = HttpContext.Session.GetString("AccountNumberAS");
+            string PaymentRedirect = HttpContext.Session.GetString("PaymentRedirect");
+            string PaymentProgress = HttpContext.Session.GetString("PaymentProgress");
 
-            var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
-            ViewBag.AvailableAccountsddl = AvailableAccountsddl;
-            ViewBag.Flow = "StatementsSelection";
-
-            return View();
-        }
-
-        /// <summary>This method is used to allow the user to retrieve their available statements .</summary>
-        /// <returns>A fully loaded page with all available statements.</returns>
-        [HttpPost]
-        public async Task<IActionResult> AvailableStatements(AvailableStatementsViewModel Model)
-        {
-            var user = await _userManager.GetUserAsync(User);
-            if (!String.IsNullOrEmpty(Model.AccountNumber))
+            if (!String.IsNullOrEmpty(PaymentRedirect))
             {
+                AvailableStatementsViewModel Model = new AvailableStatementsViewModel();
                 try
                 {
+                    Model.AccountNumber = AccountNumber;
                     var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
                     var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
                     ViewBag.AvailableAccountsddl = AvailableAccountsddl;
 
                     Model.lstStatements = await GetAvailableAccountStatements(Model.AccountNumber);
-
-                    var lstAccountData = await GetAccountInquiryInfo(Model.AccountNumber);
-
-                    var Labels = lstAccountData.Select(x => x.ProcessingMonth).ToList();
-                    var TotalBillAmt = lstAccountData.Select(x => x.TotalBillAmount).ToList();
-                    var TotalPaidAmt = lstAccountData.Select(x => x.PaidAmount).ToList();
-
-                    Model.LabelsBilling = JsonConvert.SerializeObject(Labels);
-                    Model.LabelsBilling = Model.LabelsBilling.Replace('\\', ' ');
-                    Model.TotalBillAmount = JsonConvert.SerializeObject(TotalBillAmt);
-                    Model.PaidAmount = JsonConvert.SerializeObject(TotalPaidAmt);
+                    Model.lstDetailedTransactions = await GetDetailedTransactionList(Model.AccountNumber);
                 }
                 catch (Exception ex)
                 {
@@ -378,23 +363,133 @@ namespace CitizenPortal.Controllers
                 }
 
                 ViewBag.Response = "TRUE";
+
+                if (PaymentProgress == "SUCCESS")
+                {
+                    ViewBag.PaymentSuccessResponse = $"Payment Request on account {AccountNumber} was successful.";
+                }
+                else
+                {
+                    ViewBag.PaymentErrorResponse = $"Payment Request on account {Model.AccountNumber} was unsuccessful.";
+                }
+
+                HttpContext.Session.Remove("PaymentRedirect");
+                HttpContext.Session.Remove("PaymentProgress");
+
+                return View(Model);
             }
             else
             {
-                ViewBag.Error = "Account Number not valid";
+                var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
 
+                var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
+                ViewBag.AvailableAccountsddl = AvailableAccountsddl;
+                ViewBag.Flow = "StatementsSelection";
+            }
+
+            return View();
+        }
+
+        /// <summary>This method is used to allow the user to retrieve their available statements .</summary>
+        /// <returns>A fully loaded page with all available statements.</returns>
+        [HttpPost]
+        public async Task<IActionResult> AvailableStatements(AvailableStatementsViewModel Model, IFormCollection colForm)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            // HttpContext.Session.SetString("AccountNumberAS", Model.AccountNumber);
+
+            if (!String.IsNullOrEmpty(colForm["BtnPayment"]))
+            {
                 try
                 {
-                    var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
-                    var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber }).ToList();
+                    PaymentViewModel VM = new PaymentViewModel();
 
-                    ViewBag.AvailableAccountsddl = AvailableAccountsddl;
+                    string notifyUrl = _configuration.GetSection("Utilipay").GetSection("AccountNotifyUrl").Value,
+                    retrunUrl = _configuration.GetSection("Utilipay").GetSection("AccountReturnUrl").Value;
+
+                    WebPayment_Parameters scp = new WebPayment_Parameters()
+                    {
+                        title = "",
+                        firstname = Model.AccountPaymentViewModelsObj.Reference,
+                        lastname = "",
+                        emailAddress = Model.AccountPaymentViewModelsObj.EmailAddress,
+                        merchantOrderId = 123,
+                        currency = "ZAR",
+                        amount = Model.AccountPaymentViewModelsObj.Amount,
+                        TransactionDate = DateTime.Now,
+                        country = "ZAF",
+                    };
+
+                    VM.ValueCollection = WebPayment_Call(scp, notifyUrl, retrunUrl);
+                    VM._Url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
+
+                    HttpContext.Session.SetString("PaymentRedirect", "TRUE");
+
+                    return View("PayAccount", VM);
                 }
                 catch (Exception ex)
                 {
-                    ViewBag.Error = "An error occurred, Please contact system administrator.";
+                    try
+                    {
+                        var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
+                        var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
+                        ViewBag.AvailableAccountsddl = AvailableAccountsddl;
 
-                    _logger.LogError($"Method [AvailableStatements(POST)] -- Controller [Accounts] --- Error : {ex.Message}");
+                        Model.lstStatements = await GetAvailableAccountStatements(Model.AccountNumber);
+                        Model.lstDetailedTransactions = await GetDetailedTransactionList(Model.AccountNumber);
+                    }
+                    catch (Exception exc)
+                    {
+                        ViewBag.Error = "An error occurred while processing your request. Please try again.";
+
+                        _logger.LogError($"Method [AvailableStatements(POST) - BtnPayment] -- Controller [Accounts] --- Error : {exc.Message}");
+                    }
+
+                    ViewBag.Response = "TRUE";
+                    ViewBag.PaymentErrorResponse = $"Payment Request on account {Model.AccountNumber} was unsuccessful.";
+
+                    return View(Model);
+                }
+            }
+            else
+            {
+                if (!String.IsNullOrEmpty(Model.AccountNumber))
+                {
+                    try
+                    {
+                        var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
+                        var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
+                        ViewBag.AvailableAccountsddl = AvailableAccountsddl;
+
+                        Model.lstStatements = await GetAvailableAccountStatements(Model.AccountNumber);
+                        Model.lstDetailedTransactions = await GetDetailedTransactionList(Model.AccountNumber);
+                    }
+                    catch (Exception ex)
+                    {
+                        ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                        _logger.LogError($"Method [AvailableStatements(POST)] -- Controller [Accounts] --- Error : {ex.Message}");
+                    }
+
+                    ViewBag.Response = "TRUE";
+                }
+                else
+                {
+                    ViewBag.Error = "Account Number not valid";
+
+                    try
+                    {
+                        var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
+                        var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber }).ToList();
+
+                        ViewBag.AvailableAccountsddl = AvailableAccountsddl;
+                    }
+                    catch (Exception ex)
+                    {
+                        ViewBag.Error = "An error occurred, Please contact system administrator.";
+
+                        _logger.LogError($"Method [AvailableStatements(POST)] -- Controller [Accounts] --- Error : {ex.Message}");
+                    }
                 }
             }
 
@@ -488,12 +583,12 @@ namespace CitizenPortal.Controllers
             return await Task.FromResult(AvailableStatements);
         }
 
-        /// <summary>This method is used to make a call GetAccountInquiryInformation API method .</summary>
+        /// <summary>This method is used to make a call GetDetailedTransactionListData API method .</summary>
         /// <param name="AccountID">This Parameter is the AccountID of the users linked Account.</param>
-        /// <returns>A list of Account Billing Inquiry Data</returns>
-        public async Task<List<AccountInquiryData>> GetAccountInquiryInfo(string AccountID)
+        /// <returns>A list of Detailed Transaction Data</returns>
+        public async Task<List<DetailedTransactions>> GetDetailedTransactionList(string AccountID)
         {
-            List<AccountInquiryData> lstAccountInquiryData = new List<AccountInquiryData>();
+            List<DetailedTransactions> lstDetailedTransactions = new List<DetailedTransactions>();
 
             try
             {
@@ -503,7 +598,7 @@ namespace CitizenPortal.Controllers
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
 
-                var client = new RestClient($"{ApiUrl}/Statement/GetAccountInquiryInformation");
+                var client = new RestClient($"{ApiUrl}/Statement/GetDetailedTransactionListData");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
@@ -516,7 +611,7 @@ namespace CitizenPortal.Controllers
 
                 if (response.IsSuccessful)
                 {
-                    lstAccountInquiryData = JsonConvert.DeserializeObject<List<AccountInquiryData>>(result);
+                    lstDetailedTransactions = JsonConvert.DeserializeObject<List<DetailedTransactions>>(result);
                 }
                 else
                 {
@@ -527,15 +622,509 @@ namespace CitizenPortal.Controllers
             {
                 ViewBag.Error = "An error occurred, please contact the system administrator.";
 
-                _logger.LogError($"Method [GetAccountInquiryInfo] -- Controller [Accounts] --- Error : {ex.Message}");
+                _logger.LogError($"Method [GetDetailedTransactionList] -- Controller [Accounts] --- Error : {ex.Message}");
 
             }
 
-            return await Task.FromResult(lstAccountInquiryData);
+            return await Task.FromResult(lstDetailedTransactions);
         }
         #endregion API Calls
 
+        #region UtiliPayment
+        public NameValueCollection WebPayment_Call(WebPayment_Parameters Params, string notifyUrl, string returnUrl)
+        {
+            var _url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
+            var _action = "";
+
+            //ServicePointManager.Expect100Continue = true;
+            //ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls
+            //    | SecurityProtocolType.Tls11
+            //    | SecurityProtocolType.Tls12
+            //    | SecurityProtocolType.Ssl3;
+
+            XmlDocument soapEnvelopeXml = CreateSoapEnvelope(Params, notifyUrl, returnUrl);
+            HttpWebRequest webRequest = CreateWebRequest(_url, _action);
+            InsertSoapEnvelopeIntoWebRequest(soapEnvelopeXml, webRequest);
+
+            IAsyncResult asyncResult = webRequest.BeginGetResponse(null, null);
+            asyncResult.AsyncWaitHandle.WaitOne();
+
+            string soapResult;
+            using (WebResponse webResponse = webRequest.EndGetResponse(asyncResult))
+            {
+                using (StreamReader rd = new StreamReader(webResponse.GetResponseStream()))
+                {
+                    soapResult = rd.ReadToEnd();
+                }
+                Console.Write(soapResult);
+
+
+                var PaygateId = Get_Param(soapResult, "PAYGATE_ID");
+                var Pay_Request_Id = Get_Param(soapResult, "PAY_REQUEST_ID");
+                var Reference = Get_Param(soapResult, "REFERENCE");
+                var Checksum = Get_Param(soapResult, "CHECKSUM");
+
+                NameValueCollection nvc = new NameValueCollection();
+                nvc.Add("PAYGATE_ID", PaygateId);
+                nvc.Add("PAY_REQUEST_ID", Pay_Request_Id);
+                nvc.Add("REFERENCE", Reference);
+                nvc.Add("CHECKSUM", Checksum);
+
+                return nvc;
+            }
+        }
+
+        #region InsertSoapEnvelopeIntoWebRequest
+        private static void InsertSoapEnvelopeIntoWebRequest(XmlDocument soapEnvelopeXml, HttpWebRequest webRequest)
+        {
+            using (Stream stream = webRequest.GetRequestStream())
+            {
+                soapEnvelopeXml.Save(stream);
+            }
+        }
+        #endregion InsertSoapEnvelopeIntoWebRequest
+
+        #region CreateWebRequest
+        private static HttpWebRequest CreateWebRequest(string url, string action)
+        {
+            HttpWebRequest webRequest = (HttpWebRequest)WebRequest.Create(url);
+            webRequest.Headers.Add("SOAPAction", action);
+            webRequest.ContentType = "text/xml;charset=\"utf-8\"";
+            webRequest.Accept = "text/xml";
+            webRequest.Method = "POST";
+            return webRequest;
+        }
+        #endregion CreateWebRequest
+
+        #region CreateSoapEnvelope
+        private XmlDocument CreateSoapEnvelope(WebPayment_Parameters Params, string notifyUrl, string retrunUrl)
+        {
+            string PayGateId = _configuration.GetSection("Utilipay").GetSection("PayGateId").Value,
+                Password = _configuration.GetSection("Utilipay").GetSection("Password").Value;
+            //notifyUrl = ConfigurationManager.AppSettings["NotifyUrl"],
+            //retrunUrl = ConfigurationManager.AppSettings["ReturnUrl"];
+
+            string DateTime = Params.TransactionDate.ToString("yyyy-MM-dd");
+            DateTime = DateTime + "T" + Params.TransactionDate.ToString("HH:mm:ss");
+            double convertedAmount = (Params.amount * 100);
+
+            XmlDocument soapEnvelopeDocument = new XmlDocument();
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("<SOAP-ENV:Envelope xmlns:SOAP-ENV='http://schemas.xmlsoap.org/soap/envelope/'>");
+            sb.Append("<SOAP-ENV:Header/>");
+            sb.Append("<SOAP-ENV:Body>");
+            sb.Append("<SinglePaymentRequest xmlns='http://www.paygate.co.za/PayHOST'>");
+            sb.Append("<WebPaymentRequest>");
+            sb.Append("<Account>");
+            sb.Append("<PayGateId>" + PayGateId + "</PayGateId>");
+            sb.Append("<Password>" + Password + "</Password>");
+            sb.Append("</Account>");
+            sb.Append("<Customer>");
+            sb.Append("<Title>" + Params.title + "</Title>");
+            sb.Append("<FirstName>" + Params.firstname + "</FirstName>");
+            sb.Append("<LastName>" + Params.lastname + "</LastName>");
+            sb.Append("<Email>" + Params.emailAddress + "</Email>");
+            sb.Append("</Customer>");
+            sb.Append("<Redirect>");
+            sb.Append("<NotifyUrl>" + notifyUrl + "</NotifyUrl>");
+            sb.Append("<ReturnUrl>" + retrunUrl + "</ReturnUrl>");
+            sb.Append("</Redirect>");
+            sb.Append("<Order>");
+            sb.Append("<MerchantOrderId>" + Params.merchantOrderId + "</MerchantOrderId>");
+            sb.Append("<Currency>" + Params.currency + "</Currency>");
+            sb.Append("<Amount>" + convertedAmount + "</Amount>");
+            sb.Append("<TransactionDate>" + DateTime + "</TransactionDate>");
+            sb.Append("<BillingDetails>");
+            sb.Append("<Customer>");
+            sb.Append("<Title></Title>");
+            sb.Append("<FirstName>" + Params.firstname + "</FirstName>");
+            sb.Append("<LastName>" + Params.lastname + "</LastName>");
+            sb.Append("<Email>" + Params.emailAddress + "</Email>");
+            sb.Append("</Customer>");
+            sb.Append("<Address>");
+            sb.Append("<Country>" + Params.country + "</Country>");
+            sb.Append("</Address>");
+            sb.Append("</BillingDetails>");
+            sb.Append("</Order>");
+            sb.Append("</WebPaymentRequest>");
+            sb.Append("</SinglePaymentRequest>");
+            sb.Append("</SOAP-ENV:Body>");
+            sb.Append("</SOAP-ENV:Envelope>");
+
+
+
+            //sb.Append("<SOAP-ENV:Envelope xmlns:SOAP-ENV='http://schemas.xmlsoap.org/soap/envelope/'>");
+            //sb.Append("<SOAP-ENV:Header/>");
+            //sb.Append("<SOAP-ENV:Body>");
+            //sb.Append("<SinglePaymentRequest xmlns='http://www.paygate.co.za/PayHOST'>");
+            //sb.Append("<WebPaymentRequest>");
+            //sb.Append("<Account>");
+            //sb.Append("<PayGateId>10011072130</PayGateId>");
+            //sb.Append("<Password>test</Password>");
+            //sb.Append("</Account>");
+            //sb.Append("<Customer>");
+            //sb.Append("<Title>Mr</Title>");
+            //sb.Append("<FirstName>Joe</FirstName>");
+            //sb.Append("<LastName>Soap</LastName>");
+            //sb.Append("<Email>joe@soap.com</Email>");
+            //sb.Append("</Customer>");
+            //sb.Append("<Redirect>");
+            //sb.Append("<NotifyUrl>" + notifyUrl + "</NotifyUrl>");
+            //sb.Append("<ReturnUrl>" + retrunUrl + "</ReturnUrl>");
+            //sb.Append("</Redirect>");
+            //sb.Append("<Order>");
+            //sb.Append("<MerchantOrderId>INV101</MerchantOrderId>");
+            //sb.Append("<Currency>ZAR</Currency>");
+            //sb.Append("<Amount>100</Amount>");
+            //sb.Append("<TransactionDate>2018-01-01T12:00:00</TransactionDate>");
+            //sb.Append("<BillingDetails>");
+            //sb.Append("<Customer>");
+            //sb.Append("<Title>Mr</Title>");
+            //sb.Append("<FirstName>Joe</FirstName>");
+            //sb.Append("<LastName>Soap</LastName>");
+            //sb.Append("<Email>joe@soap.com</Email>");
+            //sb.Append("</Customer>");
+            //sb.Append("<Address>");
+            //sb.Append("<Country>ZAF</Country>");
+            //sb.Append("</Address>");
+            //sb.Append("</BillingDetails>");
+            //sb.Append("</Order>");
+            //sb.Append("</WebPaymentRequest>");
+            //sb.Append("</SinglePaymentRequest>");
+            //sb.Append("</SOAP-ENV:Body>");
+            //sb.Append("</SOAP-ENV:Envelope>");
+
+
+            soapEnvelopeDocument.LoadXml(sb.ToString());
+
+            return soapEnvelopeDocument;
+        }
+
+        private XmlDocument CreateSoapEnvelope(PayGate_FollowUpRequest_Parameters Params)
+        {
+            string PayGateId = _configuration.GetSection("Utilipay").GetSection("PayGateId").Value,
+                Password = _configuration.GetSection("Utilipay").GetSection("Password").Value;
+
+            XmlDocument soapEnvelopeDocument = new XmlDocument();
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append("<SOAP-ENV:Envelope xmlns:SOAP-ENV='http://schemas.xmlsoap.org/soap/envelope/'>");
+            sb.Append("<SOAP-ENV:Header/>");
+            sb.Append("<SOAP-ENV:Body>");
+            sb.Append("<SingleFollowUpRequest xmlns='http://www.paygate.co.za/PayHOST'>");
+            sb.Append("<QueryRequest>");
+            sb.Append("<Account>");
+            sb.Append("<PayGateId>" + PayGateId + "</PayGateId>");
+            sb.Append("<Password>" + Password + "</Password>");
+            sb.Append("</Account>");
+            sb.Append("<PayRequestId>" + Params.PayRequestId.ToString() + "</PayRequestId>");
+            sb.Append("</QueryRequest>");
+            sb.Append("</SingleFollowUpRequest>");
+            sb.Append("</SOAP-ENV:Body>");
+            sb.Append("</SOAP-ENV:Envelope>");
+
+            soapEnvelopeDocument.LoadXml(sb.ToString());
+
+            return soapEnvelopeDocument;
+        }
+        #endregion CreateSoapEnvelope
+
+        #region Get_Param
+        private static string Get_Param(string XML, string Param)
+        {
+            XmlDocument doc = new XmlDocument();
+            doc.LoadXml(XML);
+            var items = doc.GetElementsByTagName("ns2:" + Param);
+
+            if (items.Count >= 1)
+                return items[0].InnerText;
+            else
+            {
+                var keyItems = doc.GetElementsByTagName("ns2:key");
+
+                if (keyItems.Count >= 1)
+                {
+
+                    XML = XML.Replace("<ns2:UrlParams><ns2:key>", "|");
+                    string[] split = XML.Split('|');
+
+                    foreach (string line in split)
+                    {
+                        if (line.Contains(Param))
+                        {
+                            string temp = line.Substring(line.IndexOf("<ns2:value>") + 11).TrimStart();
+                            temp = temp.Substring(0, temp.IndexOf("</ns2:value>"));
+                            return temp;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+        #endregion Get_Param
+
+        #region Get_Param_Response
+        public static string Get_Param_Response(string XML, string Param)
+        {
+            string[] st = XML.Split('&');
+
+            foreach (string item in st)
+            {
+                string[] idata = item.Split('=');
+
+                if (Param == idata[0])
+                    return idata[1];
+            }
+            return null;
+        }
+        #endregion Get_Param_Response
+
+        #region AccountReturn
+        public async Task<ActionResult> AccountReturn(HttpRequest _Request)
+        {
+            try
+            {
+                var response = Request;
+                //var httpR = HttpContext.Request;
+                using (var receiveStream = _Request.Body)
+                {
+                    using (var readStream = new StreamReader(receiveStream, Encoding.UTF8))
+                    {
+                        var data = readStream.ReadToEnd();
+
+                        Guid requestId = Guid.Parse(Get_Param_Response(data, "PAY_REQUEST_ID"));
+                        int TransactionStatus = int.Parse(Get_Param_Response(data, "TRANSACTION_STATUS"));
+                        var Checksum = Get_Param_Response(data, "CHECKSUM");
+
+
+                        //PayGate_FollowUpRequest_Parameters fur = new PayGate_FollowUpRequest_Parameters()
+                        //{
+                        //    PayRequestId = requestId,
+                        //};
+
+                        //var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
+
+                        //PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
+                        //pgt.AccountPaymentId = PayGate_Response.Reference;
+                        //pgt.PayGateTransactionId = PayGate_Response.TransactionId;
+                        //pgt.PayGateRequestId = PayGate_Response.PayRequestId;
+                        //pgt.TransactionStatus = TransactionStatus;
+                        //pgt.Checksum = Checksum;
+                        //pgt.Reference = PayGate_Response.Reference;
+                        //pgt.AcquirerCode = PayGate_Response.AcquirerCode;
+                        //pgt.StatusName = PayGate_Response.StatusName;
+                        //pgt.AuthCode = PayGate_Response.AuthCode;
+                        //pgt.TransactionStatusCode = PayGate_Response.TransactionStatusCode;
+                        //pgt.TransactionStatusDescription = PayGate_Response.TransactionStatusDescription;
+                        //pgt.ResultCode = PayGate_Response.ResultCode;
+                        //pgt.ResultDescription = PayGate_Response.ResultDescription;
+                        //pgt.Currency = PayGate_Response.Currency;
+                        //pgt.Amount = PayGate_Response.Amount;
+                        //pgt.RiskIndicator = PayGate_Response.RiskIndicator;
+                        //pgt.Method = PayGate_Response.PaymentType.Method;
+                        //pgt.Detail = PayGate_Response.PaymentType.Detail;
+                        //pgt.DateTime = PayGate_Response.DateTime;
+                        //pgt.TransactionType = PayGate_Response.TransactionType;
+
+
+                        //// Test if payment exists
+                        //var tempPaygate = db.PayGateTransactions_AccountPayments.Where(e => e.PayGateRequestId == pgt.PayGateRequestId).FirstOrDefault();
+
+                        //if (tempPaygate == null)
+                        //{
+                        //    db.PayGateTransactions_AccountPayments.Add(pgt);
+                        //    db.SaveChanges();
+                        //}
+
+                        if (TransactionStatus == 1)
+                        {
+                            HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
+                            //AccountPayment p = db.AccountPayment.Find(PayGate_Response.Reference);
+
+                            //var swData = await PostToSwitch(p);
+                            //var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
+
+                            //p.ReferenceNumber = receipt.transactionID;
+                            //p.Municipality = receipt.municipality;
+                            //p.AccountNumber = receipt.accountNo;
+                            //p.VATNumber = receipt.vatNo;
+                            //db.Entry(p).State = System.Data.Entity.EntityState.Modified;
+                            //db.SaveChanges();
+
+                            //TempData["wasSuccessful"] = true;
+
+                            //return View(await PayGate_ProcessAccountPayment(p, pgt));
+                        }
+                        else
+                        {
+                            HttpContext.Session.SetString("PaymentProgress", "FAIL");
+                            //PayGateViewModels payGate_result = new PayGateViewModels();
+                            //payGate_result.PayGate_TransactionStatusCode = pgt.TransactionStatusCode;
+                            //payGate_result.PayGate_TransactionStatusDescription = pgt.TransactionStatusDescription;
+
+                            //payGate_result.PayGate_ResultCode = pgt.ResultCode;
+                            //payGate_result.PayGate_ResultDescription = pgt.ResultDescription;
+
+
+                            // TempData["wasSuccessful"] = false;
+                            // return View(payGate_result);
+                        }
+
+                        return View("AvailableStatements");
+                    }
+                }
+            }
+            catch (Exception)
+            {
+
+                //TempData["wasSuccessful"] = false;
+                //TempData["GlobalNoti"] = "Transaction could not be completed.";
+                //return RedirectToAction("BuyPrepaid");
+            }
+
+            return View();
+        }
+        #endregion AccountReturn
+
+        #region Classes
+        public class WebPayment_Parameters
+        {
+            public string title { get; set; }
+            public string firstname { get; set; }
+            public string lastname { get; set; }
+            public string emailAddress { get; set; }
+            public int merchantOrderId { get; set; }
+            public string currency { get; set; }
+            public double amount { get; set; }
+            public DateTime TransactionDate { get; set; }
+            public string country { get; set; }
+
+        }
+
+        public class PayGate_WebPayment_Response
+        {
+            public Guid PayRequestId { get; set; }
+            public int TransactionStatus { get; set; }
+            public string Checksum { get; set; }
+
+        }
+
+        public class PayGate_FollowUpRequest_Parameters
+        {
+            public Guid PayRequestId { get; set; }
+        }
+
+        public class PayGate_FollowUpRequest_Response
+        {
+            public int TransactionId { get; set; }
+            //varchar 80
+            public int Reference { get; set; }
+
+            //varchar 80
+            public string AcquirerCode { get; set; }
+            public string StatusName { get; set; }
+
+            //varchar 10
+            public string AuthCode { get; set; }
+            public Guid PayRequestId { get; set; }
+            public int TransactionStatusCode { get; set; }
+
+            //varchar 80
+            public string TransactionStatusDescription { get; set; }
+            public int ResultCode { get; set; }
+
+            //varchar 80
+            public string ResultDescription { get; set; }
+
+            //char 3
+            public string Currency { get; set; }
+            public double Amount { get; set; }
+
+            //char 2
+            public string RiskIndicator { get; set; }
+            public PayGate_PaymentType PaymentType { get; set; }
+            public DateTime DateTime { get; set; }
+            public string TransactionType { get; set; }
+        }
+
+        public class PayGate_PaymentType
+        {
+            //varchar 2
+            public string Method { get; set; }
+
+            //varchar 8
+            public string Detail { get; set; }
+        }
+
+        public partial class AccountPayment
+        {
+            [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+            public AccountPayment()
+            {
+                this.PayGateTransactions_AccountPayments = new HashSet<PayGateTransactions_AccountPayments>();
+            }
+
+            public int Id { get; set; }
+            public string ReferenceNumber { get; set; }
+            public string AccountNumber { get; set; }
+            public string VATNumber { get; set; }
+            public string Municipality { get; set; }
+            public string Emailaddress { get; set; }
+            public Nullable<double> TenderedAmount { get; set; }
+            public Nullable<System.DateTime> Date { get; set; }
+            public bool IsPushedToSwitch { get; set; }
+            public Nullable<System.DateTime> DatePushed { get; set; }
+
+            [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+            public virtual ICollection<PayGateTransactions_AccountPayments> PayGateTransactions_AccountPayments { get; set; }
+        }
+
+        public partial class PayGateTransactions_AccountPayments
+        {
+            public int Id { get; set; }
+            public int AccountPaymentId { get; set; }
+            public int PayGateTransactionId { get; set; }
+            public Nullable<System.Guid> PayGateRequestId { get; set; }
+            public Nullable<int> TransactionStatus { get; set; }
+            public string Checksum { get; set; }
+            public Nullable<int> Reference { get; set; }
+            public string AcquirerCode { get; set; }
+            public string StatusName { get; set; }
+            public string AuthCode { get; set; }
+            public Nullable<int> TransactionStatusCode { get; set; }
+            public string TransactionStatusDescription { get; set; }
+            public Nullable<int> ResultCode { get; set; }
+            public string ResultDescription { get; set; }
+            public string Currency { get; set; }
+            public Nullable<double> Amount { get; set; }
+            public string RiskIndicator { get; set; }
+            public string Method { get; set; }
+            public string Detail { get; set; }
+            public Nullable<System.DateTime> DateTime { get; set; }
+            public string TransactionType { get; set; }
+            public string TransactionEmailAddress { get; set; }
+
+            public virtual AccountPayment AccountPayment { get; set; }
+        }
+
+        #endregion Classes
+
+        #endregion UtiliPayment
+
         #endregion AvailableStatements
+
+        #region PayAccount
+        /// <summary>This method is used for the initial load of the PayAccount page </summary>
+        /// <returns>A fully loaded page with required elements</returns>
+        [HttpGet]
+        public async Task<Task> PayAccount()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            return Task.CompletedTask;
+        }
+        #endregion PayAccount
 
         #region ViewStatementFile
         /// <summary></summary>
@@ -742,7 +1331,7 @@ namespace CitizenPortal.Controllers
                             ViewBag.Error = "An error occurred, please contact the system administrator.";
                         }
                     }
-                }            
+                }
             }
             catch (Exception ex)
             {
