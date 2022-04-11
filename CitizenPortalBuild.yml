@@ -152,19 +152,17 @@ jobs:
         targetType: inline
         script: |
             Write-Host "Generating Assembly Information";
-            $Build              = (New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days;
-            $Revision           = $(Build.BuildId);
-            [int]$NewBuild      = $(BuildNumber);
-            $NewBuild           = $NewBuild + 1;
-            [string]$GetVersion = "1.$(BuildNumber).$($Build).$($Revision)";
-            [string]$CopyRight  = "Copyright $(Company) $([char]0x00A9) $(CopyrightStartDate) - $(Get-Date -Format yyyy)";
+            $NewBuild   = ([int]$(BuildNumber) +1);
+            $GetVersion = "1.$(BuildNumber).$((New-TimeSpan -Start '2000-01-01' -End (Get-Date)).Days).$(Build.BuildId)";
+            $CopyRight  = "$(Copyright) - $(Get-Date -Format yyyy)";
+
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
             Write-Output "##vso[task.setvariable variable=GetCopyRight;isSecret=false;isOutput=true;]$($CopyRight)";
             Write-Output "##vso[task.setvariable variable=GetBuildNumber;isSecret=false;isOutput=true;]$($NewBuild)";
-            Write-Host "Version       : $($GetVersion)":
-            Write-Host "Copyright     : $($CopyRight)";
-            Write-Host "Build Number  : $($NewBuild)";
 
+            Write-Host "Version      : $($GetVersion)";
+            Write-Host "Copyright    : $($CopyRight)";
+            Write-Host "Build Number : $($NewBuild)";
   - task: DotNetCoreCLI@2
     displayName: Restore Citizen Portal Web Dotnet Core Artifacts
     inputs:
