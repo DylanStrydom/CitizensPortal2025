@@ -978,18 +978,19 @@ namespace CitizenPortal.Controllers
                 }
                 else
                 {
+                    HttpContext.Session.SetString("PaymentProgress", "FAIL");
                     RedirectToAction("AvailableStatements");
                 }
             }
             catch (Exception)
             {
-
+                HttpContext.Session.SetString("PaymentProgress", "FAIL");
                 //TempData["wasSuccessful"] = false;
                 //TempData["GlobalNoti"] = "Transaction could not be completed.";
                 //return RedirectToAction("BuyPrepaid");
             }
 
-            return View();
+            return View("AvailableStatements");
         }
         #endregion AccountReturn
 

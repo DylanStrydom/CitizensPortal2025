@@ -44,3 +44,7 @@
 2022-04-12T09:00:58.4245366+02:00 80000060-0002-fb00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
 2022-04-12T09:01:19.8737886+02:00 80000054-0000-fb00-b63f-84710c7967bb [ERR] Method [GetNews_Latest] -- Controller [Home] --- Error : A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond. A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond. (c1623d6b)
 2022-04-12T09:07:14.5886799+02:00 80000029-0001-fc00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-12T10:09:39.2983673+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-04-12T10:09:39.6087043+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-04-12T10:09:39.6385870+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal" (b5d60022)
+2022-04-12T10:10:16.2748026+02:00 800000ff-0001-fe00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
