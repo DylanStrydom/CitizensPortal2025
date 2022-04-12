@@ -892,10 +892,7 @@ namespace CitizenPortal.Controllers
         {
             try
             {
-                var allParams = _httpContextAccessor.HttpContext.Request.Body.Length;
                 var response = Request;
-
-                _logger.LogError($"Request Lenght : {allParams}");
 
                 if (response.Body != null)
                 {
