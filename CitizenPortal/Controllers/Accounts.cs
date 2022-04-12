@@ -23,6 +23,7 @@ using System.Threading.Tasks;
 using System.Xml;
 
 
+
 namespace CitizenPortal.Controllers
 {
     public class Accounts : Controller
@@ -885,14 +886,15 @@ namespace CitizenPortal.Controllers
         {
             try
             {
+                var allParams = Request.Query.Concat(Request.Form);
                 var response = Request;
-                if(response != null)
+                if(response.Body != null)
                 {
                     using (var receiveStream = response.Body)
                     {
                         using (var readStream = new StreamReader(receiveStream, Encoding.UTF8))
                         {
-                            var data = readStream.ReadToEnd();
+                            var data = await readStream.ReadToEndAsync();
 
                             Guid requestId = Guid.Parse(Get_Param_Response(data, "PAY_REQUEST_ID"));
                             int TransactionStatus = int.Parse(Get_Param_Response(data, "TRANSACTION_STATUS"));
@@ -978,12 +980,16 @@ namespace CitizenPortal.Controllers
                 }
                 else
                 {
+                    _logger.LogError($"Empty HttpRequest");
                     HttpContext.Session.SetString("PaymentProgress", "FAIL");
                     RedirectToAction("AvailableStatements");
                 }
             }
-            catch (Exception)
+            catch (Exception exc)
             {
+                _logger.LogError($"Method [AvailableStatements(POST) - BtnPayment] -- Controller [Accounts] --- Error : {exc.Message}");
+                _logger.LogInformation($"Method [AvailableStatements(POST) - BtnPayment] -- Controller [Accounts] --- Error : {exc.Message}");
+
                 HttpContext.Session.SetString("PaymentProgress", "FAIL");
                 //TempData["wasSuccessful"] = false;
                 //TempData["GlobalNoti"] = "Transaction could not be completed.";

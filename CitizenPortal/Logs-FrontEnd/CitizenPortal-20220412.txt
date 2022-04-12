@@ -48,3 +48,8 @@
 2022-04-12T10:09:39.6087043+02:00  [INF] Hosting environment: "Development" (c3307c92)
 2022-04-12T10:09:39.6385870+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal" (b5d60022)
 2022-04-12T10:10:16.2748026+02:00 800000ff-0001-fe00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-12T10:43:31.1396772+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-04-12T10:43:31.1788214+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-04-12T10:43:31.2168361+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal" (b5d60022)
+2022-04-12T10:43:56.3649420+02:00 8000002c-0001-fc00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-12T10:43:56.4320824+02:00 80000066-0002-fb00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
