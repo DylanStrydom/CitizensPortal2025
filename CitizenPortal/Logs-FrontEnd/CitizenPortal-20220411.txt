@@ -90,3 +90,7 @@ System.ArgumentNullException: String reference not set to an instance of a Strin
 2022-04-11T14:36:57.0701071+02:00 80000025-0003-f300-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
 2022-04-11T14:36:57.0664071+02:00 80000027-0003-f300-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
 2022-04-11T14:36:57.0821530+02:00 800000f7-0001-fe00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-11T15:32:05.1386566+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-04-11T15:32:05.3970853+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-04-11T15:32:06.0257344+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal" (b5d60022)
+2022-04-11T15:33:26.6174210+02:00 8000001e-0001-fc00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)

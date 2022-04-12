@@ -25,7 +25,6 @@ using System.Xml;
 
 namespace CitizenPortal.Controllers
 {
-    [Authorize]
     public class Accounts : Controller
     {
         #region Declarations
