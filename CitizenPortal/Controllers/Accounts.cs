@@ -880,98 +880,105 @@ namespace CitizenPortal.Controllers
         #endregion Get_Param_Response
 
         #region AccountReturn
-        public async Task<ActionResult> AccountReturn(HttpRequest _Request)
+        [HttpPost]
+        public async Task<ActionResult> AccountReturn()
         {
             try
             {
                 var response = Request;
-                //var httpR = HttpContext.Request;
-                using (var receiveStream = _Request.Body)
+                if(response != null)
                 {
-                    using (var readStream = new StreamReader(receiveStream, Encoding.UTF8))
+                    using (var receiveStream = response.Body)
                     {
-                        var data = readStream.ReadToEnd();
-
-                        Guid requestId = Guid.Parse(Get_Param_Response(data, "PAY_REQUEST_ID"));
-                        int TransactionStatus = int.Parse(Get_Param_Response(data, "TRANSACTION_STATUS"));
-                        var Checksum = Get_Param_Response(data, "CHECKSUM");
-
-
-                        //PayGate_FollowUpRequest_Parameters fur = new PayGate_FollowUpRequest_Parameters()
-                        //{
-                        //    PayRequestId = requestId,
-                        //};
-
-                        //var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
-
-                        //PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
-                        //pgt.AccountPaymentId = PayGate_Response.Reference;
-                        //pgt.PayGateTransactionId = PayGate_Response.TransactionId;
-                        //pgt.PayGateRequestId = PayGate_Response.PayRequestId;
-                        //pgt.TransactionStatus = TransactionStatus;
-                        //pgt.Checksum = Checksum;
-                        //pgt.Reference = PayGate_Response.Reference;
-                        //pgt.AcquirerCode = PayGate_Response.AcquirerCode;
-                        //pgt.StatusName = PayGate_Response.StatusName;
-                        //pgt.AuthCode = PayGate_Response.AuthCode;
-                        //pgt.TransactionStatusCode = PayGate_Response.TransactionStatusCode;
-                        //pgt.TransactionStatusDescription = PayGate_Response.TransactionStatusDescription;
-                        //pgt.ResultCode = PayGate_Response.ResultCode;
-                        //pgt.ResultDescription = PayGate_Response.ResultDescription;
-                        //pgt.Currency = PayGate_Response.Currency;
-                        //pgt.Amount = PayGate_Response.Amount;
-                        //pgt.RiskIndicator = PayGate_Response.RiskIndicator;
-                        //pgt.Method = PayGate_Response.PaymentType.Method;
-                        //pgt.Detail = PayGate_Response.PaymentType.Detail;
-                        //pgt.DateTime = PayGate_Response.DateTime;
-                        //pgt.TransactionType = PayGate_Response.TransactionType;
-
-
-                        //// Test if payment exists
-                        //var tempPaygate = db.PayGateTransactions_AccountPayments.Where(e => e.PayGateRequestId == pgt.PayGateRequestId).FirstOrDefault();
-
-                        //if (tempPaygate == null)
-                        //{
-                        //    db.PayGateTransactions_AccountPayments.Add(pgt);
-                        //    db.SaveChanges();
-                        //}
-
-                        if (TransactionStatus == 1)
+                        using (var readStream = new StreamReader(receiveStream, Encoding.UTF8))
                         {
-                            HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
-                            //AccountPayment p = db.AccountPayment.Find(PayGate_Response.Reference);
+                            var data = readStream.ReadToEnd();
 
-                            //var swData = await PostToSwitch(p);
-                            //var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
+                            Guid requestId = Guid.Parse(Get_Param_Response(data, "PAY_REQUEST_ID"));
+                            int TransactionStatus = int.Parse(Get_Param_Response(data, "TRANSACTION_STATUS"));
+                            var Checksum = Get_Param_Response(data, "CHECKSUM");
 
-                            //p.ReferenceNumber = receipt.transactionID;
-                            //p.Municipality = receipt.municipality;
-                            //p.AccountNumber = receipt.accountNo;
-                            //p.VATNumber = receipt.vatNo;
-                            //db.Entry(p).State = System.Data.Entity.EntityState.Modified;
-                            //db.SaveChanges();
 
-                            //TempData["wasSuccessful"] = true;
+                            //PayGate_FollowUpRequest_Parameters fur = new PayGate_FollowUpRequest_Parameters()
+                            //{
+                            //    PayRequestId = requestId,
+                            //};
 
-                            //return View(await PayGate_ProcessAccountPayment(p, pgt));
+                            //var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
+
+                            //PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
+                            //pgt.AccountPaymentId = PayGate_Response.Reference;
+                            //pgt.PayGateTransactionId = PayGate_Response.TransactionId;
+                            //pgt.PayGateRequestId = PayGate_Response.PayRequestId;
+                            //pgt.TransactionStatus = TransactionStatus;
+                            //pgt.Checksum = Checksum;
+                            //pgt.Reference = PayGate_Response.Reference;
+                            //pgt.AcquirerCode = PayGate_Response.AcquirerCode;
+                            //pgt.StatusName = PayGate_Response.StatusName;
+                            //pgt.AuthCode = PayGate_Response.AuthCode;
+                            //pgt.TransactionStatusCode = PayGate_Response.TransactionStatusCode;
+                            //pgt.TransactionStatusDescription = PayGate_Response.TransactionStatusDescription;
+                            //pgt.ResultCode = PayGate_Response.ResultCode;
+                            //pgt.ResultDescription = PayGate_Response.ResultDescription;
+                            //pgt.Currency = PayGate_Response.Currency;
+                            //pgt.Amount = PayGate_Response.Amount;
+                            //pgt.RiskIndicator = PayGate_Response.RiskIndicator;
+                            //pgt.Method = PayGate_Response.PaymentType.Method;
+                            //pgt.Detail = PayGate_Response.PaymentType.Detail;
+                            //pgt.DateTime = PayGate_Response.DateTime;
+                            //pgt.TransactionType = PayGate_Response.TransactionType;
+
+
+                            //// Test if payment exists
+                            //var tempPaygate = db.PayGateTransactions_AccountPayments.Where(e => e.PayGateRequestId == pgt.PayGateRequestId).FirstOrDefault();
+
+                            //if (tempPaygate == null)
+                            //{
+                            //    db.PayGateTransactions_AccountPayments.Add(pgt);
+                            //    db.SaveChanges();
+                            //}
+
+                            if (TransactionStatus == 1)
+                            {
+                                HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
+                                //AccountPayment p = db.AccountPayment.Find(PayGate_Response.Reference);
+
+                                //var swData = await PostToSwitch(p);
+                                //var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
+
+                                //p.ReferenceNumber = receipt.transactionID;
+                                //p.Municipality = receipt.municipality;
+                                //p.AccountNumber = receipt.accountNo;
+                                //p.VATNumber = receipt.vatNo;
+                                //db.Entry(p).State = System.Data.Entity.EntityState.Modified;
+                                //db.SaveChanges();
+
+                                //TempData["wasSuccessful"] = true;
+
+                                //return View(await PayGate_ProcessAccountPayment(p, pgt));
+                            }
+                            else
+                            {
+                                HttpContext.Session.SetString("PaymentProgress", "FAIL");
+                                //PayGateViewModels payGate_result = new PayGateViewModels();
+                                //payGate_result.PayGate_TransactionStatusCode = pgt.TransactionStatusCode;
+                                //payGate_result.PayGate_TransactionStatusDescription = pgt.TransactionStatusDescription;
+
+                                //payGate_result.PayGate_ResultCode = pgt.ResultCode;
+                                //payGate_result.PayGate_ResultDescription = pgt.ResultDescription;
+
+
+                                // TempData["wasSuccessful"] = false;
+                                // return View(payGate_result);
+                            }
+
+                            return View("AvailableStatements");
                         }
-                        else
-                        {
-                            HttpContext.Session.SetString("PaymentProgress", "FAIL");
-                            //PayGateViewModels payGate_result = new PayGateViewModels();
-                            //payGate_result.PayGate_TransactionStatusCode = pgt.TransactionStatusCode;
-                            //payGate_result.PayGate_TransactionStatusDescription = pgt.TransactionStatusDescription;
-
-                            //payGate_result.PayGate_ResultCode = pgt.ResultCode;
-                            //payGate_result.PayGate_ResultDescription = pgt.ResultDescription;
-
-
-                            // TempData["wasSuccessful"] = false;
-                            // return View(payGate_result);
-                        }
-
-                        return View("AvailableStatements");
                     }
+                }
+                else
+                {
+                    RedirectToAction("AvailableStatements");
                 }
             }
             catch (Exception)
