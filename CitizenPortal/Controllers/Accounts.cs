@@ -33,15 +33,17 @@ namespace CitizenPortal.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private IConfiguration _configuration;
         private readonly IWebHostEnvironment _hostingEnvironment;
+        private IHttpContextAccessor _httpContextAccessor;
         #endregion Declarations
 
         #region Constructor
-        public Accounts(ILogger<Accounts> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig, IWebHostEnvironment env)
+        public Accounts(ILogger<Accounts> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig, IWebHostEnvironment env, IHttpContextAccessor httpContextAccessor)
         {
             _logger = logger;
             _userManager = userManager;
             _configuration = iConfig;
             _hostingEnvironment = env;
+            _httpContextAccessor = httpContextAccessor;
         }
         #endregion Constructor
 
@@ -886,15 +888,23 @@ namespace CitizenPortal.Controllers
         {
             try
             {
-                var allParams = Request.Query.Concat(Request.Form);
+                var allParams = _httpContextAccessor.HttpContext.Request.Body.Length;
                 var response = Request;
-                if(response.Body != null)
+
+                _logger.LogError($"Request Lenght : {allParams}");
+
+                if (response.Body != null)
                 {
+                    _logger.LogError($"Step 1");
                     using (var receiveStream = response.Body)
                     {
+                        _logger.LogError($"Step 2");
                         using (var readStream = new StreamReader(receiveStream, Encoding.UTF8))
                         {
+                            _logger.LogError($"Step 3");
                             var data = await readStream.ReadToEndAsync();
+
+                            _logger.LogError($"Data : {data}");
 
                             Guid requestId = Guid.Parse(Get_Param_Response(data, "PAY_REQUEST_ID"));
                             int TransactionStatus = int.Parse(Get_Param_Response(data, "TRANSACTION_STATUS"));
