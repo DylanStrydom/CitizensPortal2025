@@ -409,6 +409,9 @@ namespace CitizenPortal.Controllers
                     string notifyUrl = _configuration.GetSection("Utilipay").GetSection("AccountNotifyUrl").Value,
                     retrunUrl = _configuration.GetSection("Utilipay").GetSection("AccountReturnUrl").Value;
 
+                    _logger.LogInformation($"Notify Url: {notifyUrl}");
+                    _logger.LogInformation($"Return Url: {retrunUrl}");
+
                     WebPayment_Parameters scp = new WebPayment_Parameters()
                     {
                         title = "",
@@ -431,6 +434,7 @@ namespace CitizenPortal.Controllers
                 }
                 catch (Exception ex)
                 {
+                    _logger.LogError($"Error Btnpayment: {ex.Message}");
                     try
                     {
                         var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
