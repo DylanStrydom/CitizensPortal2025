@@ -990,7 +990,7 @@ namespace CitizenPortal.Controllers
                                 // return View(payGate_result);
                             }
 
-                            return View("AvailableStatements");
+                            RedirectToAction("AvailableStatements");
                         }
                     }
                 }
@@ -1012,7 +1012,7 @@ namespace CitizenPortal.Controllers
                 //return RedirectToAction("BuyPrepaid");
             }
 
-            return View("AvailableStatements");
+            RedirectToAction("AvailableStatements");
         }
         #endregion AccountReturn
 
