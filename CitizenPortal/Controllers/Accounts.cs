@@ -990,7 +990,7 @@ namespace CitizenPortal.Controllers
                                 // return View(payGate_result);
                             }
 
-                            RedirectToAction("AvailableStatements");
+                            return RedirectToAction("AvailableStatements");
                         }
                     }
                 }
@@ -998,7 +998,7 @@ namespace CitizenPortal.Controllers
                 {
                     _logger.LogError($"Empty HttpRequest");
                     HttpContext.Session.SetString("PaymentProgress", "FAIL");
-                    RedirectToAction("AvailableStatements");
+                    return RedirectToAction("AvailableStatements");
                 }
             }
             catch (Exception exc)
@@ -1012,7 +1012,7 @@ namespace CitizenPortal.Controllers
                 //return RedirectToAction("BuyPrepaid");
             }
 
-            RedirectToAction("AvailableStatements");
+           return RedirectToAction("AvailableStatements");
         }
         #endregion AccountReturn
 
