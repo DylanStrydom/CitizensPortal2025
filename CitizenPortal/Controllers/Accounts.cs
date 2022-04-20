@@ -340,9 +340,15 @@ namespace CitizenPortal.Controllers
         {
             var user = await _userManager.GetUserAsync(User);
 
+            _logger.LogError($"User : {user.Id}");
+
             string AccountNumber = HttpContext.Session.GetString("AccountNumberAS");
             string PaymentRedirect = HttpContext.Session.GetString("PaymentRedirect");
             string PaymentProgress = HttpContext.Session.GetString("PaymentProgress");
+
+            _logger.LogError($"AccountNumber : {AccountNumber}");
+            _logger.LogError($"Payment Redirect : {PaymentRedirect}");
+            _logger.LogError($"Payment Progress : {PaymentProgress}");
 
             if (!String.IsNullOrEmpty(PaymentRedirect))
             {
@@ -896,13 +902,10 @@ namespace CitizenPortal.Controllers
 
                 if (response.Body != null)
                 {
-                    _logger.LogError($"Step 1");
                     using (var receiveStream = response.Body)
                     {
-                        _logger.LogError($"Step 2");
                         using (var readStream = new StreamReader(receiveStream, Encoding.UTF8))
                         {
-                            _logger.LogError($"Step 3");
                             var data = await readStream.ReadToEndAsync();
 
                             _logger.LogError($"Data : {data}");
@@ -953,6 +956,7 @@ namespace CitizenPortal.Controllers
 
                             if (TransactionStatus == 1)
                             {
+                                _logger.LogError($"T1");
                                 HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
                                 //AccountPayment p = db.AccountPayment.Find(PayGate_Response.Reference);
 
@@ -972,6 +976,7 @@ namespace CitizenPortal.Controllers
                             }
                             else
                             {
+                                _logger.LogError($"T2");
                                 HttpContext.Session.SetString("PaymentProgress", "FAIL");
                                 //PayGateViewModels payGate_result = new PayGateViewModels();
                                 //payGate_result.PayGate_TransactionStatusCode = pgt.TransactionStatusCode;
