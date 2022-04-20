@@ -404,7 +404,7 @@ namespace CitizenPortal.Controllers
         public async Task<IActionResult> AvailableStatements(AvailableStatementsViewModel Model, IFormCollection colForm)
         {
             var user = await _userManager.GetUserAsync(User);
-            // HttpContext.Session.SetString("AccountNumberAS", Model.AccountNumber);
+           HttpContext.Session.SetString("AccountNumberAS", Model.AccountNumber);
 
             if (!String.IsNullOrEmpty(colForm["BtnPayment"]))
             {
@@ -433,8 +433,6 @@ namespace CitizenPortal.Controllers
 
                     VM.ValueCollection = WebPayment_Call(scp, notifyUrl, retrunUrl);
                     VM._Url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
-
-                    HttpContext.Session.SetString("PaymentRedirect", "TRUE");
 
                     return View("PayAccount", VM);
                 }
@@ -989,6 +987,7 @@ namespace CitizenPortal.Controllers
                                 // TempData["wasSuccessful"] = false;
                                 // return View(payGate_result);
                             }
+                            HttpContext.Session.SetString("PaymentRedirect", "TRUE");
 
                             return RedirectToAction("AvailableStatements");
                         }
@@ -998,6 +997,8 @@ namespace CitizenPortal.Controllers
                 {
                     _logger.LogError($"Empty HttpRequest");
                     HttpContext.Session.SetString("PaymentProgress", "FAIL");
+                    HttpContext.Session.SetString("PaymentRedirect", "TRUE");
+
                     return RedirectToAction("AvailableStatements");
                 }
             }
@@ -1007,6 +1008,7 @@ namespace CitizenPortal.Controllers
                 _logger.LogInformation($"Method [AvailableStatements(POST) - BtnPayment] -- Controller [Accounts] --- Error : {exc.Message}");
 
                 HttpContext.Session.SetString("PaymentProgress", "FAIL");
+                HttpContext.Session.SetString("PaymentRedirect", "TRUE");
                 //TempData["wasSuccessful"] = false;
                 //TempData["GlobalNoti"] = "Transaction could not be completed.";
                 //return RedirectToAction("BuyPrepaid");
