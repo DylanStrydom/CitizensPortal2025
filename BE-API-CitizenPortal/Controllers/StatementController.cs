@@ -503,6 +503,126 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion LogMeterReadingByUser
 
+        #region SavePaymentDetails
+        /// <summary>This method is used insert the transaction about to be process into the CP_AccountPayment table.</summary>
+        /// <param name="Model">The Accountpayment Model filled from the frontend.</param>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("SavePaymentDetails")]
+        public async Task<string> SavePaymentDetails([FromBody, Required] AccountPayment Model)
+        {
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            string ID = null;
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Accounts_InsertPayments_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("ReferenceNumber", Model.ReferenceNumber);
+                    cmd.Parameters.AddWithValue("AccountNumber", Model.AccountNumber);
+                    cmd.Parameters.AddWithValue("VATNumber", Model.VATNumber);
+                    cmd.Parameters.AddWithValue("Municipality", Model.Municipality);
+                    cmd.Parameters.AddWithValue("Emailaddress", Model.Emailaddress);
+                    cmd.Parameters.AddWithValue("TenderedAmount", Model.TenderedAmount);
+
+                    var returnParameter = cmd.Parameters.Add("@ID", SqlDbType.Int);
+                    returnParameter.Direction = ParameterDirection.ReturnValue;
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                          ID  = Reader["ID"].ToString();
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [SavePaymentDetails] -- Controller [Statement] --- Error : {ex.Message}");
+
+                throw ex;
+            }
+
+           return await Task.FromResult(ID);
+        }
+        #endregion SavePaymentDetails
+
+        #region SavePayGatePaymentDetails
+        /// <summary>This method is used insert the transaction about to be process into the CP_PayGateAccountPayments table.</summary>
+        /// <param name="Model">The PayGateTransactions_AccountPayments Model filled from the frontend.</param>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("SavePayGatePaymentDetails")]
+        public async Task<IActionResult> SavePayGatePaymentDetails([FromBody, Required] PayGateTransactions_AccountPayments Model)
+        {
+            Model = Model ?? throw new NullReferenceException("The PayGateTransactions_AccountPayments is empty.");
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            bool status = false;
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Accounts_InsertPayGatePayments_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("AccountPaymentId", Model.AccountPaymentId);
+                    cmd.Parameters.AddWithValue("PayGateTransactionId", Model.PayGateTransactionId);
+                    cmd.Parameters.AddWithValue("PayGateRequestId", Model.PayGateRequestId);
+                    cmd.Parameters.AddWithValue("TransactionStatus", Model.TransactionStatus);
+                    cmd.Parameters.AddWithValue("Checksum", Model.Checksum);
+                    cmd.Parameters.AddWithValue("Reference", Model.Reference);
+                    cmd.Parameters.AddWithValue("AcquirerCode", Model.AcquirerCode);
+                    cmd.Parameters.AddWithValue("StatusName", Model.StatusName);
+                    cmd.Parameters.AddWithValue("AuthCode", Model.AuthCode);
+                    cmd.Parameters.AddWithValue("TransactionStatusCode", Model.TransactionStatusCode);
+                    cmd.Parameters.AddWithValue("TransactionStatusDescription", Model.TransactionStatusDescription);
+                    cmd.Parameters.AddWithValue("ResultCode", Model.ResultCode);
+                    cmd.Parameters.AddWithValue("ResultDescription", Model.ResultDescription);
+                    cmd.Parameters.AddWithValue("Currency", Model.Currency);
+                    cmd.Parameters.AddWithValue("Amount", Model.Amount);
+                    cmd.Parameters.AddWithValue("RiskIndicator", Model.RiskIndicator);
+                    cmd.Parameters.AddWithValue("Method", Model.Method);
+                    cmd.Parameters.AddWithValue("Detail", Model.Detail);
+                    cmd.Parameters.AddWithValue("DateTime", Model.DateTime);
+                    cmd.Parameters.AddWithValue("TransactionType", Model.TransactionType);
+                    cmd.Parameters.AddWithValue("TransactionEmailAddress", Model.TransactionEmailAddress);
+
+                    connection.Open();
+
+                    int SqlStatement = await cmd.ExecuteNonQueryAsync();
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [SavePayGatePaymentDetails] -- Controller [Statement] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(status);
+        }
+        #endregion SavePayGatePaymentDetails
+
         #endregion Api Methods
 
     }

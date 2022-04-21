@@ -418,20 +418,9 @@ namespace CitizenPortal.Controllers
                     _logger.LogInformation($"Notify Url: {notifyUrl}");
                     _logger.LogInformation($"Return Url: {retrunUrl}");
 
-                    WebPayment_Parameters scp = new WebPayment_Parameters()
-                    {
-                        title = "",
-                        firstname = Model.AccountPaymentViewModelsObj.Reference,
-                        lastname = "",
-                        emailAddress = Model.AccountPaymentViewModelsObj.EmailAddress,
-                        merchantOrderId = 123,
-                        currency = "ZAR",
-                        amount = Model.AccountPaymentViewModelsObj.Amount,
-                        TransactionDate = DateTime.Now,
-                        country = "ZAF",
-                    };
 
-                    VM.ValueCollection = WebPayment_Call(scp, notifyUrl, retrunUrl);
+
+                    VM.ValueCollection = WebPayment_Call(await PayGate_AccountPaymentInsertAsync(Model), notifyUrl, retrunUrl);
                     VM._Url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
 
                     return View("PayAccount", VM);
@@ -638,6 +627,102 @@ namespace CitizenPortal.Controllers
 
             return await Task.FromResult(lstDetailedTransactions);
         }
+
+        /// <summary>This method is used insert the transaction about to be process into the CP_AccountPayment table.</summary>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        public async Task<int> SavePaymentDetails(AccountPayment Model)
+        {
+            int ID = 0;
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                using (var httpClientHandler = new HttpClientHandler())
+                {
+                    httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+
+                    using (var client = new HttpClient(httpClientHandler))
+                    {
+                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                        client.BaseAddress = new Uri($"{ApiUrl}/");
+                        client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+
+                        var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                        var result = await client.PostAsync("Statement/SavePaymentDetails", content);
+
+                        if (result.IsSuccessStatusCode)
+                        {
+                            ID = int.Parse(await result.Content.ReadAsStringAsync());
+                        }
+                        else
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [SavePaymentDetails] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(ID);
+        }
+
+        /// <summary>This method is used insert the transaction about to be process into the CP_PayGateAccountPayments table.</summary>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        public async Task<bool> SavePayGatePaymentDetails(PayGateTransactions_AccountPayments Model)
+        {
+            bool status = false;
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                using (var httpClientHandler = new HttpClientHandler())
+                {
+                    httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+
+                    using (var client = new HttpClient(httpClientHandler))
+                    {
+                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                        client.BaseAddress = new Uri($"{ApiUrl}/");
+                        client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+
+                        var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                        var result = await client.PostAsync("Statement/LogMeterReadingByUser", content);
+
+                        if (result.IsSuccessStatusCode)
+                        {
+                            status = true;
+                        }
+                        else
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [LogMeterReadings] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(status);
+        }
         #endregion API Calls
 
         #region UtiliPayment
@@ -666,8 +751,6 @@ namespace CitizenPortal.Controllers
                 {
                     soapResult = rd.ReadToEnd();
                 }
-                Console.Write(soapResult);
-
 
                 var PaygateId = Get_Param(soapResult, "PAYGATE_ID");
                 var Pay_Request_Id = Get_Param(soapResult, "PAY_REQUEST_ID");
@@ -890,6 +973,123 @@ namespace CitizenPortal.Controllers
         }
         #endregion Get_Param_Response
 
+        #region PayGate_AccountPaymentInsert
+        private async Task<WebPayment_Parameters> PayGate_AccountPaymentInsertAsync(AvailableStatementsViewModel model)
+        {
+            try
+            {
+                DateTime PayGate_TransactionDate = DateTime.Now;
+
+                //Insert to DB
+                AccountPayment aPayment = new AccountPayment();
+                aPayment.ReferenceNumber = model.AccountPaymentViewModelsObj.Reference;
+                aPayment.Municipality = ""; //model.Municipality;
+                aPayment.AccountNumber = model.AccountNumber;
+                aPayment.VATNumber = "";//model.VATNumber;
+                aPayment.Emailaddress = model.AccountPaymentViewModelsObj.EmailAddress;
+                aPayment.TenderedAmount = model.AccountPaymentViewModelsObj.Amount;
+                aPayment.Date = PayGate_TransactionDate;
+
+                int ID = await SavePaymentDetails(aPayment);
+                //Invoke Payment
+                WebPayment_Parameters scp = new WebPayment_Parameters()
+                {
+                    title = "",
+                    firstname = model.AccountPaymentViewModelsObj.Reference,
+                    lastname = "",
+                    emailAddress = model.AccountPaymentViewModelsObj.EmailAddress,
+                    merchantOrderId = ID,
+                    currency = "ZAR",
+                    amount = model.AccountPaymentViewModelsObj.Amount,
+                    TransactionDate = DateTime.Now,
+                    country = "ZAF",
+                };
+
+                return scp;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+        #endregion PayGate_AccountPaymentInsert
+
+        #region PayGate_FollowUpRequest_Call
+        public PayGate_FollowUpRequest_Response PayGate_FollowUpRequest_Call(PayGate_FollowUpRequest_Parameters Params)
+        {
+            var _url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
+            var _action = "";
+
+            ServicePointManager.Expect100Continue = true;
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls
+                | SecurityProtocolType.Tls11
+                | SecurityProtocolType.Tls12
+                | SecurityProtocolType.Ssl3;
+
+            XmlDocument soapEnvelopeXml = CreateSoapEnvelope(Params);
+            HttpWebRequest webRequest = CreateWebRequest(_url, _action);
+            InsertSoapEnvelopeIntoWebRequest(soapEnvelopeXml, webRequest);
+
+            IAsyncResult asyncResult = webRequest.BeginGetResponse(null, null);
+            asyncResult.AsyncWaitHandle.WaitOne();
+
+            string soapResult;
+            using (WebResponse webResponse = webRequest.EndGetResponse(asyncResult))
+            {
+                using (StreamReader rd = new StreamReader(webResponse.GetResponseStream()))
+                {
+                    soapResult = rd.ReadToEnd();
+
+                    var transactionId = Get_Param(soapResult, "TransactionId");
+                    var reference = Get_Param(soapResult, "Reference");
+                    var acquirerCode = Get_Param(soapResult, "AcquirerCode");
+                    var statusName = Get_Param(soapResult, "StatusName");
+                    var authCode = Get_Param(soapResult, "AuthCode");
+                    var payRequestId = Get_Param(soapResult, "PayRequestId");
+                    var transactionStatusCode = Get_Param(soapResult, "TransactionStatusCode");
+                    var transactionStatusDescription = Get_Param(soapResult, "TransactionStatusDescription");
+                    var resultCode = Get_Param(soapResult, "ResultCode");
+                    var resultDescription = Get_Param(soapResult, "ResultDescription");
+                    var currency = Get_Param(soapResult, "Currency");
+                    var amount = Get_Param(soapResult, "Amount");
+                    var riskIndicator = Get_Param(soapResult, "RiskIndicator");
+                    var paymentType = Get_Param(soapResult, "Method");
+                    var detail = Get_Param(soapResult, "Detail");
+                    var dateTime = Get_Param(soapResult, "DateTime");
+                    var transactionType = Get_Param(soapResult, "TransactionType");
+
+                    PayGate_PaymentType payGatePT = new PayGate_PaymentType()
+                    {
+                        Method = Get_Param(soapResult, "Method"),
+                        Detail = Get_Param(soapResult, "Detail"),
+                    };
+
+                    PayGate_FollowUpRequest_Response payGateResponse = new PayGate_FollowUpRequest_Response()
+                    {
+                        TransactionId = int.Parse(transactionId),
+                        Reference = int.Parse(reference),
+                        AcquirerCode = acquirerCode,
+                        StatusName = statusName,
+                        AuthCode = authCode,
+                        PayRequestId = Guid.Parse(payRequestId),
+                        TransactionStatusCode = int.Parse(transactionStatusCode),
+                        TransactionStatusDescription = transactionStatusDescription,
+                        ResultCode = int.Parse(resultCode),
+                        ResultDescription = resultDescription,
+                        Currency = currency,
+                        Amount = double.Parse(amount),
+                        RiskIndicator = riskIndicator,
+                        PaymentType = payGatePT,
+                        DateTime = DateTime.Parse(dateTime),
+                        TransactionType = transactionType
+                    };
+
+                    return payGateResponse;
+                }
+            }
+        }
+        #endregion PayGate_FollowUpRequest_Call
+
         #region AccountReturn
         [HttpPost]
         public async Task<ActionResult> AccountReturn()
@@ -913,49 +1113,44 @@ namespace CitizenPortal.Controllers
                             var Checksum = Get_Param_Response(data, "CHECKSUM");
 
 
-                            //PayGate_FollowUpRequest_Parameters fur = new PayGate_FollowUpRequest_Parameters()
-                            //{
-                            //    PayRequestId = requestId,
-                            //};
+                            PayGate_FollowUpRequest_Parameters fur = new PayGate_FollowUpRequest_Parameters()
+                            {
+                                PayRequestId = requestId,
+                            };
 
-                            //var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
+                            var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
 
-                            //PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
-                            //pgt.AccountPaymentId = PayGate_Response.Reference;
-                            //pgt.PayGateTransactionId = PayGate_Response.TransactionId;
-                            //pgt.PayGateRequestId = PayGate_Response.PayRequestId;
-                            //pgt.TransactionStatus = TransactionStatus;
-                            //pgt.Checksum = Checksum;
-                            //pgt.Reference = PayGate_Response.Reference;
-                            //pgt.AcquirerCode = PayGate_Response.AcquirerCode;
-                            //pgt.StatusName = PayGate_Response.StatusName;
-                            //pgt.AuthCode = PayGate_Response.AuthCode;
-                            //pgt.TransactionStatusCode = PayGate_Response.TransactionStatusCode;
-                            //pgt.TransactionStatusDescription = PayGate_Response.TransactionStatusDescription;
-                            //pgt.ResultCode = PayGate_Response.ResultCode;
-                            //pgt.ResultDescription = PayGate_Response.ResultDescription;
-                            //pgt.Currency = PayGate_Response.Currency;
-                            //pgt.Amount = PayGate_Response.Amount;
-                            //pgt.RiskIndicator = PayGate_Response.RiskIndicator;
-                            //pgt.Method = PayGate_Response.PaymentType.Method;
-                            //pgt.Detail = PayGate_Response.PaymentType.Detail;
-                            //pgt.DateTime = PayGate_Response.DateTime;
-                            //pgt.TransactionType = PayGate_Response.TransactionType;
+                            PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
+                            pgt.AccountPaymentId = PayGate_Response.Reference;
+                            pgt.PayGateTransactionId = PayGate_Response.TransactionId;
+                            pgt.PayGateRequestId = PayGate_Response.PayRequestId;
+                            pgt.TransactionStatus = TransactionStatus;
+                            pgt.Checksum = Checksum;
+                            pgt.Reference = PayGate_Response.Reference;
+                            pgt.AcquirerCode = PayGate_Response.AcquirerCode;
+                            pgt.StatusName = PayGate_Response.StatusName;
+                            pgt.AuthCode = PayGate_Response.AuthCode;
+                            pgt.TransactionStatusCode = PayGate_Response.TransactionStatusCode;
+                            pgt.TransactionStatusDescription = PayGate_Response.TransactionStatusDescription;
+                            pgt.ResultCode = PayGate_Response.ResultCode;
+                            pgt.ResultDescription = PayGate_Response.ResultDescription;
+                            pgt.Currency = PayGate_Response.Currency;
+                            pgt.Amount = PayGate_Response.Amount;
+                            pgt.RiskIndicator = PayGate_Response.RiskIndicator;
+                            pgt.Method = PayGate_Response.PaymentType.Method;
+                            pgt.Detail = PayGate_Response.PaymentType.Detail;
+                            pgt.DateTime = PayGate_Response.DateTime;
+                            pgt.TransactionType = PayGate_Response.TransactionType;
 
 
-                            //// Test if payment exists
-                            //var tempPaygate = db.PayGateTransactions_AccountPayments.Where(e => e.PayGateRequestId == pgt.PayGateRequestId).FirstOrDefault();
-
-                            //if (tempPaygate == null)
-                            //{
-                            //    db.PayGateTransactions_AccountPayments.Add(pgt);
-                            //    db.SaveChanges();
-                            //}
+                            bool status = await SavePayGatePaymentDetails(pgt);
 
                             if (TransactionStatus == 1)
                             {
                                 _logger.LogError($"T1");
                                 HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
+
+                                _logger.LogError($"PayGate_Response.Reference: {PayGate_Response.Reference}");
                                 //AccountPayment p = db.AccountPayment.Find(PayGate_Response.Reference);
 
                                 //var swData = await PostToSwitch(p);
@@ -1373,6 +1568,7 @@ namespace CitizenPortal.Controllers
 
             return await Task.FromResult(status);
         }
+
         #endregion API Calls
 
         #endregion MeterReadings
