@@ -657,7 +657,7 @@ namespace CitizenPortal.Controllers
 
                         if (result.IsSuccessStatusCode)
                         {
-                            ID = int.Parse(await result.Content.ReadAsStringAsync());
+                            ID = int.Parse(JsonConvert.DeserializeObject<string>(result.Content.ReadAsStringAsync().Result));
                         }
                         else
                         {
