@@ -1020,11 +1020,11 @@ namespace CitizenPortal.Controllers
             var _url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
             var _action = "";
 
-            ServicePointManager.Expect100Continue = true;
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls
-                | SecurityProtocolType.Tls11
-                | SecurityProtocolType.Tls12
-                | SecurityProtocolType.Ssl3;
+            //ServicePointManager.Expect100Continue = true;
+            //ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls
+            //    | SecurityProtocolType.Tls11
+            //    | SecurityProtocolType.Tls12
+            //    | SecurityProtocolType.Ssl3;
 
             XmlDocument soapEnvelopeXml = CreateSoapEnvelope(Params);
             HttpWebRequest webRequest = CreateWebRequest(_url, _action);
