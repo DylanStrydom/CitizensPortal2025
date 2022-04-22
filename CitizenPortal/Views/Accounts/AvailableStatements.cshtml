@@ -318,12 +318,17 @@
                                         </div>
                                         <div class="form-group">
                                             <label>Amount:</label>
-                                            <input type="number" class="form-control" asp-for="AccountPaymentViewModelsObj.Amount" placeholder="Enter Amount">
+                                            <input type="number" class="form-control" asp-for="AccountPaymentViewModelsObj.Amount" placeholder="Enter Amount" id="PaymentAmount">
                                         </div>
                                         <div class="form-group">
                                             <input type="hidden" asp-for="AccountNumber" />
                                         </div>
-                                        <button type="submit" id="BtnPayment" name="BtnPayment" value="Submit" class="btn btn-primary">Submit</button>
+                                        <div class="form-group">
+                                            <span id="AlertPaymentCharge" style="color:red;"></span>
+                                        </div>
+                                        <div id="PaymentErrorDivModal">
+                                        </div>
+                                        <button type="submit" id="BtnPayment" name="BtnPayment" value="Submit" class="btn btn-primary" disabled>Submit</button>
                                     </form>
                                 </div>
                                 <div class="modal-footer">
@@ -363,6 +368,36 @@
                     "ordering": false,
                     "info": true,
                     "autoWidth": false
+                });
+
+                let Amount = document.querySelector('#PaymentAmount');
+                let Reference = document.querySelector('#Reference');
+               // let result = document.querySelector('#result');
+                Amount.addEventListener('change', function () {
+                    var AmountVal = this.value;
+                    var RefNum = Reference.value;
+
+                    var url = "/Accounts/AccountLookup";
+                    $.ajax({
+                        type: "GET",
+                        url: url,
+                        data: { 'referenceNumber': RefNum, 'Amount': AmountVal },
+                        traditional: true,
+                        dataType: 'json',
+                        success: function (data) {
+                            if (data.error.length > 0) {
+                                document.getElementById('PaymentErrorDivModal').innerHTML = '<div class="alert alert-warning alert-dismissable"> <h4><i class="icon fa fa-warning"></i> Error</h4> An error occured please contact system adinistrator. </div>'
+                            }
+
+                            if (parseInt(data.convenienceFee) > 0) {
+                                Amount.value = parseInt(data.convenienceFee) + parseInt(AmountVal)
+                                document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + data.convenienceFee + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
+                            } 
+                        },
+                        error: function () {
+                            var x = 0;
+                        }
+                    })
                 });
 
             /*Chart Start*/
@@ -422,7 +457,9 @@
                       ]
               });*@
             /*Chart End*/
-                    });
+            });
+
+
         </script>
     }
 

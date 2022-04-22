@@ -623,6 +623,64 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion SavePayGatePaymentDetails
 
+        #region MyRegion
+        /// <summary>This method is used to the payment being transacted.</summary>
+        /// <param name="TransactionID">The ID stored int the CP_AccountPayment table.</param>
+        /// <returns>A completed result set of the AccountPayment model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetPaymentDetails")]
+        public async Task<AccountPayment> GetPaymentDetails([FromHeader, Required] string TransactionID)
+        {
+            TransactionID = TransactionID ?? throw new NullReferenceException("The TransactionID parameter is required");
+
+            AccountPayment AccountPaymentOb = new AccountPayment();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("CP_GetAccountPaymentByReferenceNumber", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("TransactionID", TransactionID);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            AccountPaymentOb.ReferenceNumber = Reader["UserID"].ToString();
+                            AccountPaymentOb.AccountNumber = Reader["UserID"].ToString();
+                            AccountPaymentOb.VATNumber = Reader["UserID"].ToString();
+                            AccountPaymentOb.Municipality = Reader["UserID"].ToString();
+                            AccountPaymentOb.Emailaddress = Reader["UserID"].ToString();
+                            AccountPaymentOb.TenderedAmount = double.Parse(Reader["UserID"].ToString());
+                            AccountPaymentOb.Date = DateTime.Parse(Reader["UserID"].ToString());
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetPaymentDetails] -- Controller [Statement] --- Error : {ex.Message}");
+
+                throw new Exception("Error occurred, please contact the system administrator.");
+            }
+
+            return await Task.FromResult(AccountPaymentOb);
+        }
+        #endregion GetPaymentDetails
+
         #endregion Api Methods
 
     }

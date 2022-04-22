@@ -449,3 +449,8 @@ C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcor
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.File.dll
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\Serilog.Sinks.RollingFile.dll
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\Razor\Views\Accounts\PayAccount.cshtml.g.cs
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\Microsoft.DotNet.PlatformAbstractions.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\Microsoft.Extensions.DependencyModel.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\Microsoft.Extensions.PlatformAbstractions.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\Nancy.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\LuhnNet.dll

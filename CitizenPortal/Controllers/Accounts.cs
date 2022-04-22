@@ -1,6 +1,7 @@
 ﻿using CitizenPortal.Data;
 using CitizenPortal.Models.Common;
 using CitizenPortal.Models.Statement;
+using LuhnNet;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Nancy.Json;
 using Newtonsoft.Json;
 using RestSharp;
 using System;
@@ -17,6 +19,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -404,7 +407,6 @@ namespace CitizenPortal.Controllers
         public async Task<IActionResult> AvailableStatements(AvailableStatementsViewModel Model, IFormCollection colForm)
         {
             var user = await _userManager.GetUserAsync(User);
-           HttpContext.Session.SetString("AccountNumberAS", Model.AccountNumber);
 
             if (!String.IsNullOrEmpty(colForm["BtnPayment"]))
             {
@@ -701,7 +703,7 @@ namespace CitizenPortal.Controllers
 
                         var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
 
-                        var result = await client.PostAsync("Statement/LogMeterReadingByUser", content);
+                        var result = await client.PostAsync("Statement/SavePayGatePaymentDetails", content);
 
                         if (result.IsSuccessStatusCode)
                         {
@@ -722,6 +724,49 @@ namespace CitizenPortal.Controllers
             }
 
             return await Task.FromResult(status);
+        }
+
+        /// <summary>This method is used to make a call GetPaymentDetails API method .</summary>
+        /// <param name="TransactionID">This Parameter is the ID of the transaction to be used in the CreateAccountLink Api Method.</param>
+        /// <returns> A AccountPayment Model result set based on the parameters provided</returns>
+        public async Task<AccountPayment> GetPaymentDetails(string TransactionID)
+        {
+            AccountPayment AccountPaymentObj = new AccountPayment();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/Statement/GetPaymentDetails");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("TransactionID", TransactionID);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    AccountPaymentObj = JsonConvert.DeserializeObject<AccountPayment>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetPaymentDetails] -- Controller [Accounts] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(AccountPaymentObj);
         }
         #endregion API Calls
 
@@ -1090,6 +1135,138 @@ namespace CitizenPortal.Controllers
         }
         #endregion PayGate_FollowUpRequest_Call
 
+        #region GetAPIToken
+        private async Task<string> GetAPIToken()
+        {
+            var userName = "accountpayments@utilipay.co.za";
+            var password = "Password1!";
+            using (var client = new HttpClient())
+            {
+                //setup client
+                client.BaseAddress = new Uri("http://utiliswitch-dev-api.azurewebsites.net/");
+                client.DefaultRequestHeaders.Accept.Clear();
+                client.Timeout = new TimeSpan(0, 0, 10);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                //setup login data
+                var formContent = new FormUrlEncodedContent(new[]
+                {
+                         new KeyValuePair<string, string>("grant_type", "password"),
+                         new KeyValuePair<string, string>("username", userName),
+                         new KeyValuePair<string, string>("password", password),
+                });
+                try
+                {
+                    //send request
+                    HttpResponseMessage responseMessage = await client.GetAsync("/api/Authorisation?username=" + userName + "&password=" + password);
+
+                    //get access token from response body
+                    var responseJson = await responseMessage.Content.ReadAsStringAsync();
+
+                    return responseJson.Substring(1, responseJson.Length - 2);
+                }
+                catch (Exception ex)
+                {
+                    return "An Error occurred, Please try again";
+                }
+            }
+        }
+        #endregion GetAPIToken
+
+        #region PostToSwitch
+        private async Task<AccountPaymentResponse> PostToSwitch(AccountPayment accountPayment)
+        {
+            var securityToken = await GetAPIToken();
+            var distributorId = 5;
+            var productTypeId = 2;
+            var Data = new
+            {
+                distributorId = distributorId,
+                productTypeId = productTypeId,
+                referenceNo = accountPayment.ReferenceNumber,
+                parameter1 = accountPayment.ReferenceNumber,
+                parameter2 = "",
+                paymentMethod = "Cash",
+                amount = accountPayment.TenderedAmount,
+            };
+
+            string jsonData = JsonConvert.SerializeObject(Data);
+
+            var client = new RestClient("http://utiliswitch-dev-api.azurewebsites.net/api/product/purchase");
+            client.Timeout = -1;
+            var request = new RestRequest(Method.POST);
+            request.AddHeader("Authorization", "Bearer " + securityToken);
+            request.AddHeader("Content-Type", "application/json");
+            request.AddParameter("application/json", jsonData, ParameterType.RequestBody);
+
+            IRestResponse response = client.Execute(request);
+
+            return new JavaScriptSerializer().Deserialize<AccountPaymentResponse>(response.Content);
+        }
+        #endregion PostToSwitch
+
+        #region Check_Lunh
+        private static bool Check_Lunh(string checkNo)
+        {
+            return checkNo.All(char.IsDigit) && checkNo.Reverse()
+            .Select(c => c - 48)
+            .Select((thisNum, i) => i % 2 == 0
+            ? thisNum
+            : ((thisNum *= 2) > 9 ? thisNum - 9 : thisNum)
+            ).Sum() % 10 == 0;
+        }
+
+        #endregion Check_Lunh
+
+        #region AccountLookup
+        [HttpGet]
+        public async Task<JsonResult> AccountLookup(string referenceNumber, string Amount)
+        {
+            var luhn = Luhn.CalculateCheckDigit(referenceNumber);
+
+            var securityToken = await GetAPIToken();
+            var distributorId = 10003;
+            var productTypeId = 2;
+            var Data = new
+            {
+                distributorId = distributorId,
+                productTypeId = productTypeId,
+                parameter1 =$"1002{referenceNumber}",
+                parameter2 = "",
+                Amount = Amount,
+            };
+
+            string jsonData = JsonConvert.SerializeObject(Data);
+
+            var client = new RestClient("http://utiliswitch-dev-api.azurewebsites.net/api/product/lookup");
+            client.Timeout = -1;
+            var request = new RestRequest(Method.POST);
+            request.AddHeader("Authorization", "Bearer " + securityToken);
+            request.AddHeader("Content-Type", "application/json");
+            request.AddParameter("application/json", jsonData, ParameterType.RequestBody);
+
+            IRestResponse response = client.Execute(request);
+
+            var results = new JavaScriptSerializer().Deserialize<AccountLookupResponse>(response.Content);
+
+
+            return Json(new AccountLookupResponse()
+            {
+                ReferenceNo = results.ReferenceNo,
+                extReferenceNo = results.extReferenceNo,
+                entity = results.entity,
+                convenienceFee = results.convenienceFee,
+                productName = results.productName,
+                parameter1 = results.parameter1,
+                parameter2 = results.parameter2,
+                error = results.error,
+                receipt = results.receipt,
+                dateTime = results.dateTime,
+            });
+
+        }
+        #endregion AccountLookup
+
         #region AccountReturn
         [HttpPost]
         public async Task<ActionResult> AccountReturn()
@@ -1145,17 +1322,15 @@ namespace CitizenPortal.Controllers
 
                             bool status = await SavePayGatePaymentDetails(pgt);
 
+                            AccountPayment p = await GetPaymentDetails(PayGate_Response.Reference.ToString());
+
                             if (TransactionStatus == 1)
                             {
-                                _logger.LogError($"T1");
                                 HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
 
-                                _logger.LogError($"PayGate_Response.Reference: {PayGate_Response.Reference}");
-                                //AccountPayment p = db.AccountPayment.Find(PayGate_Response.Reference);
-
-                                //var swData = await PostToSwitch(p);
-                                //var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
-
+                                var swData = await PostToSwitch(p);
+                                var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
+                                HttpContext.Session.SetString("AccountNumberAS", receipt.accountNo);
                                 //p.ReferenceNumber = receipt.transactionID;
                                 //p.Municipality = receipt.municipality;
                                 //p.AccountNumber = receipt.accountNo;
@@ -1163,14 +1338,11 @@ namespace CitizenPortal.Controllers
                                 //db.Entry(p).State = System.Data.Entity.EntityState.Modified;
                                 //db.SaveChanges();
 
-                                //TempData["wasSuccessful"] = true;
-
-                                //return View(await PayGate_ProcessAccountPayment(p, pgt));
                             }
                             else
                             {
-                                _logger.LogError($"T2");
                                 HttpContext.Session.SetString("PaymentProgress", "FAIL");
+                                HttpContext.Session.SetString("AccountNumberAS", p.ReferenceNumber);
                                 //PayGateViewModels payGate_result = new PayGateViewModels();
                                 //payGate_result.PayGate_TransactionStatusCode = pgt.TransactionStatusCode;
                                 //payGate_result.PayGate_TransactionStatusDescription = pgt.TransactionStatusDescription;
@@ -1334,6 +1506,42 @@ namespace CitizenPortal.Controllers
             public virtual AccountPayment AccountPayment { get; set; }
         }
 
+        public class AccountPaymentResponse
+        {
+            public string ReferenceNo { get; set; }
+            public string extReferenceNo { get; set; }
+            public string entity { get; set; }
+            public string productName { get; set; }
+            public string parameter1 { get; set; }
+            public string parameter2 { get; set; }
+            public string error { get; set; }
+            public string receipt { get; set; }
+            public DateTime dateTime { get; set; }
+        }
+
+        public class AccountPaymentReceipt
+        {
+            public string municipality { get; set; }
+            public string vatNo { get; set; }
+            public string transactionID { get; set; }
+            public string referenceNo { get; set; }
+            public string accountNo { get; set; }
+            public string amount { get; set; }
+        }
+
+        public class AccountLookupResponse
+        {
+            public string ReferenceNo { get; set; }
+            public string extReferenceNo { get; set; }
+            public string entity { get; set; }
+            public string productName { get; set; }
+            public string parameter1 { get; set; }
+            public string parameter2 { get; set; }
+            public double convenienceFee { get; set; }
+            public string error { get; set; }
+            public string receipt { get; set; }
+            public DateTime dateTime { get; set; }
+        }
         #endregion Classes
 
         #endregion UtiliPayment
