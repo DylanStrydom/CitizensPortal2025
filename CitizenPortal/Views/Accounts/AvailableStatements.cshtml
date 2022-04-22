@@ -377,7 +377,7 @@
                     var AmountVal = this.value;
                     var RefNum = Reference.value;
 
-                    var url = "/Accounts/AccountLookup";
+                    var url = window.location.pathname.replace("AvailableStatements", "AccountLookup");
                     $.ajax({
                         type: "GET",
                         url: url,
@@ -392,7 +392,8 @@
                             if (parseInt(data.convenienceFee) > 0) {
                                 Amount.value = parseInt(data.convenienceFee) + parseInt(AmountVal)
                                 document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + data.convenienceFee + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
-                            } 
+                                document.getElementById("BtnPayment").disabled = false;
+                            }
                         },
                         error: function () {
                             var x = 0;
