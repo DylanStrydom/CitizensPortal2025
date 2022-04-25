@@ -1,0 +1,8 @@
+2022-04-25T09:23:13.4861220+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-04-25T09:23:13.5030900+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-04-25T09:23:13.5077647+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal" (b5d60022)
+2022-04-25T09:23:31.4084742+02:00 80000055-0003-fe00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-25T09:23:54.7315419+02:00 8000001d-0001-fe00-b63f-84710c7967bb [ERR] User : 5f845417-5b69-46ce-ab2e-922feb54f912 (3151be31)
+2022-04-25T09:23:54.7357753+02:00 8000001d-0001-fe00-b63f-84710c7967bb [ERR] AccountNumber :  (f34e5ac7)
+2022-04-25T09:23:54.7401086+02:00 8000001d-0001-fe00-b63f-84710c7967bb [ERR] Payment Redirect :  (baed4a87)
+2022-04-25T09:23:54.7440172+02:00 8000001d-0001-fe00-b63f-84710c7967bb [ERR] Payment Progress :  (9dd7717c)

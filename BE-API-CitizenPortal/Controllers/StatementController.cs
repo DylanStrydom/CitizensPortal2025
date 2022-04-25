@@ -623,7 +623,7 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion SavePayGatePaymentDetails
 
-        #region MyRegion
+        #region GetPaymentDetails
         /// <summary>This method is used to the payment being transacted.</summary>
         /// <param name="TransactionID">The ID stored int the CP_AccountPayment table.</param>
         /// <returns>A completed result set of the AccountPayment model based on the parameters provided.</returns>

@@ -712,7 +712,7 @@ namespace CitizenPortal.Controllers
                         else
                         {
                             ViewBag.Error = "An error occurred, please contact the system administrator.";
-                            _logger.LogError($"SavePayGatePaymentDetails {result.Content}");
+                            _logger.LogError($"SavePayGatePaymentDetails {result}");
                             _logger.LogError($"SavePayGatePaymentDetails {result.StatusCode}");
                         }
                     }
@@ -1273,7 +1273,7 @@ namespace CitizenPortal.Controllers
         [HttpPost]
         public async Task<ActionResult> AccountReturn()
         {
-            string AccountNumber = null;
+            string AccountNumber = "-1";
             try
             {
                 var response = Request;
