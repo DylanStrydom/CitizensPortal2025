@@ -1277,7 +1277,7 @@ namespace CitizenPortal.Controllers
             try
             {
                 var response = Request;
-
+                _logger.LogError($"Response Body : {response.Body}");
                 if (response.Body != null)
                 {
                     using (var receiveStream = response.Body)
@@ -1335,7 +1335,6 @@ namespace CitizenPortal.Controllers
 
                             AccountNumber = p.AccountNumber;
                             _logger.LogError($"Account Number : {AccountNumber}");
-                            _logger.LogError($"ID : {p.Id}");
 
                             if (TransactionStatus == 1)
                             {
