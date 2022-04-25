@@ -24,8 +24,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml;
-
-
+using static CitizenPortal.Models.Common.Common;
 
 namespace CitizenPortal.Controllers
 {
@@ -343,8 +342,6 @@ namespace CitizenPortal.Controllers
         {
             var user = await _userManager.GetUserAsync(User);
 
-            _logger.LogError($"User : {user.Id}");
-
             string AccountNumber = HttpContext.Session.GetString("AccountNumberAS");
             string PaymentRedirect = HttpContext.Session.GetString("PaymentRedirect");
             string PaymentProgress = HttpContext.Session.GetString("PaymentProgress");
@@ -352,6 +349,13 @@ namespace CitizenPortal.Controllers
             _logger.LogError($"AccountNumber : {AccountNumber}");
             _logger.LogError($"Payment Redirect : {PaymentRedirect}");
             _logger.LogError($"Payment Progress : {PaymentProgress}");
+
+            var SiteDetailsobj = await GetSiteDetails();
+
+            string ActiveFinYear = SiteDetailsobj.Where(x => x.KeyName == "ActiveFinYear").Select(x => x.KeyValue).FirstOrDefault();
+            ActiveFinYear = String.IsNullOrEmpty(ActiveFinYear) ? " " : ActiveFinYear;
+
+            HttpContext.Session.SetString("ActiveFinYear", ActiveFinYear);
 
             if (!String.IsNullOrEmpty(PaymentRedirect))
             {
@@ -386,6 +390,7 @@ namespace CitizenPortal.Controllers
 
                 HttpContext.Session.Remove("PaymentRedirect");
                 HttpContext.Session.Remove("PaymentProgress");
+                HttpContext.Session.Remove("AccountNumberAS");
 
                 return View(Model);
             }
@@ -624,7 +629,6 @@ namespace CitizenPortal.Controllers
                 ViewBag.Error = "An error occurred, please contact the system administrator.";
 
                 _logger.LogError($"Method [GetDetailedTransactionList] -- Controller [Accounts] --- Error : {ex.Message}");
-
             }
 
             return await Task.FromResult(lstDetailedTransactions);
@@ -769,6 +773,42 @@ namespace CitizenPortal.Controllers
             }
 
             return await Task.FromResult(AccountPaymentObj);
+        }
+
+        public async Task<List<SiteDetails>> GetSiteDetails()
+        {
+            List<SiteDetails> siteDetailsObj = new List<SiteDetails>();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/Common/GetSiteDetails");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    siteDetailsObj = JsonConvert.DeserializeObject<List<SiteDetails>>(result);
+                }
+                else
+                {
+                    _logger.LogError($"Method [GetSiteName] -- Area [Login] --- Error : {response.ErrorException}");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetSiteName] -- Contoller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(siteDetailsObj);
         }
         #endregion API Calls
 

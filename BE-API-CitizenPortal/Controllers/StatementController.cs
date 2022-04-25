@@ -582,6 +582,8 @@ namespace BE_API_CitizenPortal.Controllers
                         CommandType = CommandType.StoredProcedure
                     };
 
+                    string email = Model.TransactionEmailAddress == null ? DBNull.Value.ToString() : " ";
+
                     cmd.Parameters.AddWithValue("AccountPaymentId", Model.AccountPaymentId);
                     cmd.Parameters.AddWithValue("PayGateTransactionId", Model.PayGateTransactionId);
                     cmd.Parameters.AddWithValue("PayGateRequestId", Model.PayGateRequestId);
@@ -602,7 +604,7 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("Detail", Model.Detail);
                     cmd.Parameters.AddWithValue("DateTime", Model.DateTime);
                     cmd.Parameters.AddWithValue("TransactionType", Model.TransactionType);
-                    cmd.Parameters.AddWithValue("TransactionEmailAddress", Model.TransactionEmailAddress);
+                    cmd.Parameters.AddWithValue("TransactionEmailAddress",email);
 
                     connection.Open();
 

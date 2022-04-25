@@ -60,3 +60,261 @@
 2022-04-25T13:45:40.4838168+02:00 8000003e-0000-fd00-b63f-84710c7967bb [ERR] AccountNumber :  (f34e5ac7)
 2022-04-25T13:45:40.4891813+02:00 8000003e-0000-fd00-b63f-84710c7967bb [ERR] Payment Redirect :  (baed4a87)
 2022-04-25T13:45:40.5045723+02:00 8000003e-0000-fd00-b63f-84710c7967bb [ERR] Payment Progress :  (9dd7717c)
+2022-04-25T14:36:01.7368195+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-04-25T14:36:01.8395457+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-04-25T14:36:01.9579244+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal" (b5d60022)
+2022-04-25T14:37:28.8416758+02:00 80000092-0001-fd00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-25T14:37:28.8403547+02:00 80000090-0001-fd00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-25T14:37:54.6588111+02:00 80000035-0002-fd00-b63f-84710c7967bb [ERR] User : 5f845417-5b69-46ce-ab2e-922feb54f912 (3151be31)
+2022-04-25T14:37:54.6635857+02:00 80000035-0002-fd00-b63f-84710c7967bb [ERR] AccountNumber :  (f34e5ac7)
+2022-04-25T14:37:54.6669451+02:00 80000035-0002-fd00-b63f-84710c7967bb [ERR] Payment Redirect :  (baed4a87)
+2022-04-25T14:37:54.6703345+02:00 80000035-0002-fd00-b63f-84710c7967bb [ERR] Payment Progress :  (9dd7717c)
+2022-04-25T14:38:42.1063074+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] Response Body : Microsoft.AspNetCore.Server.IIS.Core.HttpRequestStream (93c0fd07)
+2022-04-25T14:38:57.8364683+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] Data : PAY_REQUEST_ID=C205C929-9447-46FE-BC8E-20D316DAC6B1&TRANSACTION_STATUS=1&CHECKSUM=7cebb4271923602f3a0c28db2c42a94f (7680c272)
+2022-04-25T14:39:21.7860429+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] Reference : 15 (bb4b0eeb)
+2022-04-25T14:39:36.4320790+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] 1 (806b80c9)
+2022-04-25T14:39:36.5004883+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] Json string : {
+  "Id": 0,
+  "AccountPaymentId": 15,
+  "PayGateTransactionId": 414786145,
+  "PayGateRequestId": "c205c929-9447-46fe-bc8e-20d316dac6b1",
+  "TransactionStatus": 1,
+  "Checksum": "7cebb4271923602f3a0c28db2c42a94f",
+  "Reference": 15,
+  "AcquirerCode": "00",
+  "StatusName": "Completed",
+  "AuthCode": "SQKQWZ",
+  "TransactionStatusCode": 1,
+  "TransactionStatusDescription": "Approved",
+  "ResultCode": 990017,
+  "ResultDescription": "Auth Done",
+  "Currency": "ZAR",
+  "Amount": 34700,
+  "RiskIndicator": "AP",
+  "Method": "CC",
+  "Detail": "MasterCard",
+  "DateTime": "2022-04-25T14:34:09+02:00",
+  "TransactionType": "Authorisation",
+  "TransactionEmailAddress": null,
+  "AccountPayment": null
+} (aa22796f)
+2022-04-25T14:39:39.2426895+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] SavePayGatePaymentDetails StatusCode: 500, ReasonPhrase: 'Internal Server Error', Version: 1.1, Content: System.Net.Http.HttpConnectionResponseContent, Headers:
+{
+  Transfer-Encoding: chunked
+  Server: Microsoft-IIS/10.0
+  X-Powered-By: ASP.NET
+  Date: Mon, 25 Apr 2022 12:39:39 GMT
+  Content-Type: application/json; charset=utf-8
+} (42fff79a)
+2022-04-25T14:39:39.2495244+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] SavePayGatePaymentDetails InternalServerError (637dbbd6)
+2022-04-25T14:39:39.2544337+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] 2 (91aa2346)
+2022-04-25T14:39:39.2606876+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] Account Number :  (b9fa6c61)
+2022-04-25T14:39:39.2644496+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] Transaction 1 (39787baf)
+2022-04-25T14:39:40.8319910+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] --- Error : String reference not set to an instance of a String. (Parameter 's') (a023b0f7)
+2022-04-25T14:39:40.8353494+02:00 8000009c-0001-fd00-b63f-84710c7967bb [INF]  --- Error : String reference not set to an instance of a String. (Parameter 's') (326887b2)
+2022-04-25T14:39:41.2662526+02:00 8000009c-0001-fd00-b63f-84710c7967bb [ERR] An unhandled exception has occurred while executing the request. (48a46595)
+System.ArgumentNullException: String reference not set to an instance of a String. (Parameter 's')
+   at System.Text.Encoding.GetBytes(String s)
+   at Microsoft.AspNetCore.Http.SessionExtensions.SetString(ISession session, String key, String value)
+   at CitizenPortal.Controllers.Accounts.AccountReturn() in C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\Controllers\Accounts.cs:line 1393
+   at lambda_method(Closure , Object )
+   at Microsoft.Extensions.Internal.ObjectMethodExecutorAwaitable.Awaiter.GetResult()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfActionResultExecutor.Execute(IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|24_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|19_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|6_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.MigrationsEndPointMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.DatabaseErrorPageMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.DatabaseErrorPageMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware.Invoke(HttpContext context)
+2022-04-25T14:42:26.4597476+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] Response Body : Microsoft.AspNetCore.Server.IIS.Core.HttpRequestStream (93c0fd07)
+2022-04-25T14:42:26.4689087+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] Data : PAY_REQUEST_ID=C205C929-9447-46FE-BC8E-20D316DAC6B1&TRANSACTION_STATUS=1&CHECKSUM=7cebb4271923602f3a0c28db2c42a94f (7680c272)
+2022-04-25T14:42:27.1967901+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] Reference : 15 (bb4b0eeb)
+2022-04-25T14:43:14.8087804+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] 1 (806b80c9)
+2022-04-25T14:43:14.8425754+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] Json string : {
+  "Id": 0,
+  "AccountPaymentId": 15,
+  "PayGateTransactionId": 414786145,
+  "PayGateRequestId": "c205c929-9447-46fe-bc8e-20d316dac6b1",
+  "TransactionStatus": 1,
+  "Checksum": "7cebb4271923602f3a0c28db2c42a94f",
+  "Reference": 15,
+  "AcquirerCode": "00",
+  "StatusName": "Completed",
+  "AuthCode": "SQKQWZ",
+  "TransactionStatusCode": 1,
+  "TransactionStatusDescription": "Approved",
+  "ResultCode": 990017,
+  "ResultDescription": "Auth Done",
+  "Currency": "ZAR",
+  "Amount": 34700,
+  "RiskIndicator": "AP",
+  "Method": "CC",
+  "Detail": "MasterCard",
+  "DateTime": "2022-04-25T14:34:09+02:00",
+  "TransactionType": "Authorisation",
+  "TransactionEmailAddress": null,
+  "AccountPayment": null
+} (aa22796f)
+2022-04-25T14:43:27.9206244+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] SavePayGatePaymentDetails StatusCode: 500, ReasonPhrase: 'Internal Server Error', Version: 1.1, Content: System.Net.Http.HttpConnectionResponseContent, Headers:
+{
+  Server: Microsoft-IIS/10.0
+  X-Powered-By: ASP.NET
+  Date: Mon, 25 Apr 2022 12:43:27 GMT
+  Content-Type: application/json; charset=utf-8
+  Content-Length: 88
+} (5313dfb4)
+2022-04-25T14:43:27.9264233+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] SavePayGatePaymentDetails InternalServerError (637dbbd6)
+2022-04-25T14:43:27.9354059+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] 2 (91aa2346)
+2022-04-25T14:43:27.9389224+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] Account Number :  (b9fa6c61)
+2022-04-25T14:43:27.9431668+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] Transaction 1 (39787baf)
+2022-04-25T14:43:28.8547454+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] --- Error : String reference not set to an instance of a String. (Parameter 's') (a023b0f7)
+2022-04-25T14:43:28.8578650+02:00 8000009e-0001-fd00-b63f-84710c7967bb [INF]  --- Error : String reference not set to an instance of a String. (Parameter 's') (326887b2)
+2022-04-25T14:43:29.1835444+02:00 8000009e-0001-fd00-b63f-84710c7967bb [ERR] An unhandled exception has occurred while executing the request. (48a46595)
+System.ArgumentNullException: String reference not set to an instance of a String. (Parameter 's')
+   at System.Text.Encoding.GetBytes(String s)
+   at Microsoft.AspNetCore.Http.SessionExtensions.SetString(ISession session, String key, String value)
+   at CitizenPortal.Controllers.Accounts.AccountReturn() in C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\Controllers\Accounts.cs:line 1393
+   at lambda_method(Closure , Object )
+   at Microsoft.Extensions.Internal.ObjectMethodExecutorAwaitable.Awaiter.GetResult()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfActionResultExecutor.Execute(IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|24_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|19_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|6_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.MigrationsEndPointMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.DatabaseErrorPageMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.DatabaseErrorPageMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware.Invoke(HttpContext context)
+2022-04-25T14:45:26.1955207+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] Response Body : Microsoft.AspNetCore.Server.IIS.Core.HttpRequestStream (93c0fd07)
+2022-04-25T14:45:26.2044728+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] Data : PAY_REQUEST_ID=C205C929-9447-46FE-BC8E-20D316DAC6B1&TRANSACTION_STATUS=1&CHECKSUM=7cebb4271923602f3a0c28db2c42a94f (7680c272)
+2022-04-25T14:45:27.2542140+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] Reference : 15 (bb4b0eeb)
+2022-04-25T14:45:46.1742941+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] 1 (806b80c9)
+2022-04-25T14:45:46.6989944+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] Json string : {
+  "Id": 0,
+  "AccountPaymentId": 15,
+  "PayGateTransactionId": 414786145,
+  "PayGateRequestId": "c205c929-9447-46fe-bc8e-20d316dac6b1",
+  "TransactionStatus": 1,
+  "Checksum": "7cebb4271923602f3a0c28db2c42a94f",
+  "Reference": 15,
+  "AcquirerCode": "00",
+  "StatusName": "Completed",
+  "AuthCode": "SQKQWZ",
+  "TransactionStatusCode": 1,
+  "TransactionStatusDescription": "Approved",
+  "ResultCode": 990017,
+  "ResultDescription": "Auth Done",
+  "Currency": "ZAR",
+  "Amount": 34700,
+  "RiskIndicator": "AP",
+  "Method": "CC",
+  "Detail": "MasterCard",
+  "DateTime": "2022-04-25T14:34:09+02:00",
+  "TransactionType": "Authorisation",
+  "TransactionEmailAddress": null,
+  "AccountPayment": null
+} (aa22796f)
+2022-04-25T14:46:18.2345443+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] 2 (91aa2346)
+2022-04-25T14:46:18.2582884+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] Account Number :  (b9fa6c61)
+2022-04-25T14:46:18.3245814+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] Transaction 1 (39787baf)
+2022-04-25T14:46:18.8746078+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] --- Error : String reference not set to an instance of a String. (Parameter 's') (a023b0f7)
+2022-04-25T14:46:18.8775852+02:00 8000009f-0001-fd00-b63f-84710c7967bb [INF]  --- Error : String reference not set to an instance of a String. (Parameter 's') (326887b2)
+2022-04-25T14:46:18.9974760+02:00 8000009f-0001-fd00-b63f-84710c7967bb [ERR] An unhandled exception has occurred while executing the request. (48a46595)
+System.ArgumentNullException: String reference not set to an instance of a String. (Parameter 's')
+   at System.Text.Encoding.GetBytes(String s)
+   at Microsoft.AspNetCore.Http.SessionExtensions.SetString(ISession session, String key, String value)
+   at CitizenPortal.Controllers.Accounts.AccountReturn() in C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\Controllers\Accounts.cs:line 1393
+   at lambda_method(Closure , Object )
+   at Microsoft.Extensions.Internal.ObjectMethodExecutorAwaitable.Awaiter.GetResult()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfActionResultExecutor.Execute(IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|24_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|19_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|6_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Session.SessionMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.MigrationsEndPointMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.DatabaseErrorPageMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore.DatabaseErrorPageMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware.Invoke(HttpContext context)
+2022-04-25T14:49:36.7065624+02:00 800000a4-0003-ff00-b63f-84710c7967bb [ERR] Response Body : Microsoft.AspNetCore.Server.IIS.Core.HttpRequestStream (93c0fd07)
+2022-04-25T14:49:36.7266247+02:00 800000a4-0003-ff00-b63f-84710c7967bb [ERR] Data : PAY_REQUEST_ID=C205C929-9447-46FE-BC8E-20D316DAC6B1&TRANSACTION_STATUS=1&CHECKSUM=7cebb4271923602f3a0c28db2c42a94f (7680c272)
+2022-04-25T14:49:37.5230927+02:00 800000a4-0003-ff00-b63f-84710c7967bb [ERR] Reference : 15 (bb4b0eeb)
+2022-04-25T14:50:25.3897393+02:00 800000a4-0003-ff00-b63f-84710c7967bb [ERR] 1 (806b80c9)
+2022-04-25T14:50:26.1522703+02:00 800000a4-0003-ff00-b63f-84710c7967bb [ERR] Json string : {
+  "Id": 0,
+  "AccountPaymentId": 18,
+  "PayGateTransactionId": 414786145,
+  "PayGateRequestId": "c205c929-9447-46fe-bc8e-20d316dac6b1",
+  "TransactionStatus": 1,
+  "Checksum": "7cebb4271923602f3a0c28db2c42a94f",
+  "Reference": 18,
+  "AcquirerCode": "00",
+  "StatusName": "Completed",
+  "AuthCode": "SQKQWZ",
+  "TransactionStatusCode": 1,
+  "TransactionStatusDescription": "Approved",
+  "ResultCode": 990017,
+  "ResultDescription": "Auth Done",
+  "Currency": "ZAR",
+  "Amount": 34700,
+  "RiskIndicator": "AP",
+  "Method": "CC",
+  "Detail": "MasterCard",
+  "DateTime": "2022-04-25T14:34:09+02:00",
+  "TransactionType": "Authorisation",
+  "TransactionEmailAddress": "test@test.com",
+  "AccountPayment": null
+} (9ba91f51)
+2022-04-25T14:50:31.6074249+02:00 800000a4-0003-ff00-b63f-84710c7967bb [ERR] 2 (91aa2346)
+2022-04-25T14:50:37.1047315+02:00 800000a4-0003-ff00-b63f-84710c7967bb [ERR] Account Number : 000000009901 (cd671e61)
+2022-04-25T14:50:40.8638785+02:00 800000a4-0003-ff00-b63f-84710c7967bb [ERR] Transaction 1 (39787baf)
+2022-04-25T14:56:27.8310891+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-04-25T14:56:27.8503700+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-04-25T14:56:27.8560018+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal" (b5d60022)
+2022-04-25T14:57:49.1170772+02:00 80000053-0000-fd00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-25T14:57:52.2748541+02:00 80000093-0002-fe00-b63f-84710c7967bb [ERR] User : 5f845417-5b69-46ce-ab2e-922feb54f912 (3151be31)
+2022-04-25T14:57:59.3484359+02:00 80000093-0002-fe00-b63f-84710c7967bb [ERR] AccountNumber : 000000009901 (0e100cc8)
+2022-04-25T14:58:00.0940231+02:00 80000093-0002-fe00-b63f-84710c7967bb [ERR] Payment Redirect : TRUE (b9a22e63)
+2022-04-25T14:58:06.2755162+02:00 80000093-0002-fe00-b63f-84710c7967bb [ERR] Payment Progress : SUCCESS (f453009e)
+2022-04-25T15:10:26.7136034+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-04-25T15:10:26.7327748+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-04-25T15:10:26.9048480+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal" (b5d60022)
+2022-04-25T15:10:37.3741754+02:00 80000033-0003-fc00-b63f-84710c7967bb [INF] User logged in. (fdce0db4)
+2022-04-25T15:10:40.2623325+02:00 80000035-0003-fc00-b63f-84710c7967bb [ERR] User : 5f845417-5b69-46ce-ab2e-922feb54f912 (3151be31)
+2022-04-25T15:11:56.2112335+02:00 80000035-0003-fc00-b63f-84710c7967bb [ERR] AccountNumber : 000000001170  (9e926032)
+2022-04-25T15:11:56.9655933+02:00 80000035-0003-fc00-b63f-84710c7967bb [ERR] Payment Redirect : TRUE (b9a22e63)
+2022-04-25T15:11:57.7459131+02:00 80000035-0003-fc00-b63f-84710c7967bb [ERR] Payment Progress : SUCCESS (f453009e)
