@@ -712,6 +712,8 @@ namespace CitizenPortal.Controllers
                         else
                         {
                             ViewBag.Error = "An error occurred, please contact the system administrator.";
+                            _logger.LogError($"SavePayGatePaymentDetails {result.Content}");
+                            _logger.LogError($"SavePayGatePaymentDetails {result.StatusCode}");
                         }
                     }
                 }
@@ -1271,6 +1273,7 @@ namespace CitizenPortal.Controllers
         [HttpPost]
         public async Task<ActionResult> AccountReturn()
         {
+            string AccountNumber = null;
             try
             {
                 var response = Request;
@@ -1324,13 +1327,16 @@ namespace CitizenPortal.Controllers
 
                             AccountPayment p = await GetPaymentDetails(PayGate_Response.Reference.ToString());
 
+                            AccountNumber = p.AccountNumber;
+                            _logger.LogError($"Account Number : {AccountNumber}");
+
                             if (TransactionStatus == 1)
                             {
                                 HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
 
                                 var swData = await PostToSwitch(p);
                                 var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
-                                HttpContext.Session.SetString("AccountNumberAS", receipt.accountNo);
+                                HttpContext.Session.SetString("AccountNumberAS", AccountNumber);
                                 //p.ReferenceNumber = receipt.transactionID;
                                 //p.Municipality = receipt.municipality;
                                 //p.AccountNumber = receipt.accountNo;
@@ -1342,7 +1348,7 @@ namespace CitizenPortal.Controllers
                             else
                             {
                                 HttpContext.Session.SetString("PaymentProgress", "FAIL");
-                                HttpContext.Session.SetString("AccountNumberAS", p.ReferenceNumber);
+                                HttpContext.Session.SetString("AccountNumberAS", AccountNumber);
                                 //PayGateViewModels payGate_result = new PayGateViewModels();
                                 //payGate_result.PayGate_TransactionStatusCode = pgt.TransactionStatusCode;
                                 //payGate_result.PayGate_TransactionStatusDescription = pgt.TransactionStatusDescription;
@@ -1376,6 +1382,8 @@ namespace CitizenPortal.Controllers
 
                 HttpContext.Session.SetString("PaymentProgress", "FAIL");
                 HttpContext.Session.SetString("PaymentRedirect", "TRUE");
+                HttpContext.Session.SetString("AccountNumberAS", AccountNumber);
+
                 //TempData["wasSuccessful"] = false;
                 //TempData["GlobalNoti"] = "Transaction could not be completed.";
                 //return RedirectToAction("BuyPrepaid");
