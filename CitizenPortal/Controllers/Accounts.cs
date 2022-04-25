@@ -757,6 +757,7 @@ namespace CitizenPortal.Controllers
                 }
                 else
                 {
+                    _logger.LogError($"Method [GetPaymentDetails] -- Controller [Accounts] --- Error :{result}");
                     ViewBag.Error = "An error occurred, please contact the system administrator.";
                 }
             }
@@ -1299,6 +1300,8 @@ namespace CitizenPortal.Controllers
                             };
 
                             var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
+                            _logger.LogError($"Reference : {PayGate_Response.Reference}");
+                            AccountPayment p = await GetPaymentDetails(PayGate_Response.Reference.ToString());
 
                             PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
                             pgt.AccountPaymentId = PayGate_Response.Reference;
@@ -1321,14 +1324,15 @@ namespace CitizenPortal.Controllers
                             pgt.Detail = PayGate_Response.PaymentType.Detail;
                             pgt.DateTime = PayGate_Response.DateTime;
                             pgt.TransactionType = PayGate_Response.TransactionType;
+                            pgt.TransactionEmailAddress = p.Emailaddress;
 
-                            _logger.LogError($"1 : {AccountNumber}");
+                            _logger.LogError($"1");
 
                             bool status = await SavePayGatePaymentDetails(pgt);
 
-                            _logger.LogError($"2 : {AccountNumber}");
+                            _logger.LogError($"2");
 
-                            AccountPayment p = await GetPaymentDetails(PayGate_Response.Reference.ToString());
+
 
                             AccountNumber = p.AccountNumber;
                             _logger.LogError($"Account Number : {AccountNumber}");

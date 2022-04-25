@@ -28,3 +28,8 @@ System.Data.SqlClient.SqlException (0x80131904): Could not find stored procedure
    at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware.Invoke(HttpContext context)
 ClientConnectionId:5247e935-16dc-4427-b809-fb8cc8e7ee6d
 Error Number:2812,State:62,Class:16
+2022-04-25T11:08:57.1936152+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-04-25T11:08:57.4089606+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-04-25T11:08:57.5400022+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal" (b5d60022)
+2022-04-25T11:17:38.1499768+02:00 800000ce-0001-fc00-b63f-84710c7967bb [ERR] Method [SavePayGatePaymentDetails] -- Controller [Statement] --- Error : Procedure or function 'Accounts_InsertPayGatePayments_sp' expects parameter '@TransactionEmailAddress', which was not supplied. (f3692486)
+2022-04-25T11:19:34.5005598+02:00 800000cf-0001-fc00-b63f-84710c7967bb [ERR] Method [SavePayGatePaymentDetails] -- Controller [Statement] --- Error : Procedure or function 'Accounts_InsertPayGatePayments_sp' expects parameter '@TransactionEmailAddress', which was not supplied. (f3692486)
