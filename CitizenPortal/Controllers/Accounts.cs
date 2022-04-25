@@ -1322,8 +1322,11 @@ namespace CitizenPortal.Controllers
                             pgt.DateTime = PayGate_Response.DateTime;
                             pgt.TransactionType = PayGate_Response.TransactionType;
 
+                            _logger.LogError($"1 : {AccountNumber}");
 
                             bool status = await SavePayGatePaymentDetails(pgt);
+
+                            _logger.LogError($"2 : {AccountNumber}");
 
                             AccountPayment p = await GetPaymentDetails(PayGate_Response.Reference.ToString());
 
