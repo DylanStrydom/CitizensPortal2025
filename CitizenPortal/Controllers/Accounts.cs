@@ -702,7 +702,7 @@ namespace CitizenPortal.Controllers
                         client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
 
                         var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
-
+                        _logger.LogError($"Json string : {jsonString}");
                         var result = await client.PostAsync("Statement/SavePayGatePaymentDetails", content);
 
                         if (result.IsSuccessStatusCode)
@@ -722,7 +722,7 @@ namespace CitizenPortal.Controllers
             {
                 ViewBag.Error = "An error occurred, please contact the system administrator.";
 
-                _logger.LogError($"Method [LogMeterReadings] -- Controller [Accounts] --- Error : {ex.Message}");
+                _logger.LogError($"Method [SavePayGatePaymentDetails] -- Controller [Accounts] --- Error : {ex.Message}");
             }
 
             return await Task.FromResult(status);
@@ -1332,10 +1332,13 @@ namespace CitizenPortal.Controllers
 
                             AccountNumber = p.AccountNumber;
                             _logger.LogError($"Account Number : {AccountNumber}");
+                            _logger.LogError($"ID : {p.Id}");
 
                             if (TransactionStatus == 1)
                             {
                                 HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
+                                _logger.LogError($"Transaction 1");
+
 
                                 var swData = await PostToSwitch(p);
                                 var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
@@ -1380,8 +1383,8 @@ namespace CitizenPortal.Controllers
             }
             catch (Exception exc)
             {
-                _logger.LogError($"Method [AvailableStatements(POST) - BtnPayment] -- Controller [Accounts] --- Error : {exc.Message}");
-                _logger.LogInformation($"Method [AvailableStatements(POST) - BtnPayment] -- Controller [Accounts] --- Error : {exc.Message}");
+                _logger.LogError($"--- Error : {exc.Message}");
+                _logger.LogInformation($" --- Error : {exc.Message}");
 
                 HttpContext.Session.SetString("PaymentProgress", "FAIL");
                 HttpContext.Session.SetString("PaymentRedirect", "TRUE");
