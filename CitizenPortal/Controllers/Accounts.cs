@@ -757,7 +757,6 @@ namespace CitizenPortal.Controllers
                 }
                 else
                 {
-                    _logger.LogError($"Method [GetPaymentDetails] -- Controller [Accounts] --- Error :{result}");
                     ViewBag.Error = "An error occurred, please contact the system administrator.";
                 }
             }

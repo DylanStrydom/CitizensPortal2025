@@ -656,13 +656,13 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                            AccountPaymentOb.ReferenceNumber = Reader["UserID"].ToString();
-                            AccountPaymentOb.AccountNumber = Reader["UserID"].ToString();
-                            AccountPaymentOb.VATNumber = Reader["UserID"].ToString();
-                            AccountPaymentOb.Municipality = Reader["UserID"].ToString();
-                            AccountPaymentOb.Emailaddress = Reader["UserID"].ToString();
-                            AccountPaymentOb.TenderedAmount = double.Parse(Reader["UserID"].ToString());
-                            AccountPaymentOb.Date = DateTime.Parse(Reader["UserID"].ToString());
+                            AccountPaymentOb.ReferenceNumber = Reader["ReferenceNumber"].ToString();
+                            AccountPaymentOb.AccountNumber = Reader["AccountNumber"].ToString();
+                            AccountPaymentOb.VATNumber = Reader["VATNumber"].ToString();
+                            AccountPaymentOb.Municipality = Reader["Municipality"].ToString();
+                            AccountPaymentOb.Emailaddress = Reader["Emailaddress"].ToString();
+                            AccountPaymentOb.TenderedAmount = double.Parse(Reader["TenderedAmount"].ToString());
+                            AccountPaymentOb.Date = DateTime.Parse(Reader["Date"].ToString());
                         }
                     }
 
