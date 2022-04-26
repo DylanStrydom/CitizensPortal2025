@@ -310,15 +310,16 @@
                                     <form role="form" action="AvailableStatements" method="post">
                                         <div class="form-group">
                                             <label>Reference Number:</label>
-                                            <input type="text" class="form-control" asp-for="AccountPaymentViewModelsObj.Reference" id="Reference" placeholder="Enter Reference Number">
+                                            @*<input type="text" class="form-control" asp-for="AccountPaymentViewModelsObj.Reference" id="Reference" placeholder="Enter Reference Number">*@
+                                            @Html.DropDownListFor(x => x.AccountPaymentViewModelsObj.Reference, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "Reference", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
                                         </div>
                                         <div class="form-group">
-                                            <label>Email Address:</label>
-                                            <input type="email" class="form-control" asp-for="AccountPaymentViewModelsObj.EmailAddress" placeholder="Enter your email address">
+                                            <label>Email Address:<span style="color:red"> *</span></label>
+                                            <input type="email" id="txtEmail"class="form-control" asp-for="AccountPaymentViewModelsObj.EmailAddress" placeholder="Enter your email address">
                                         </div>
                                         <div class="form-group">
-                                            <label>Amount:</label>
-                                            <input type="number" class="form-control" asp-for="AccountPaymentViewModelsObj.Amount" placeholder="Enter Amount" id="PaymentAmount">
+                                            <label>Amount:<span style="color:red"> *</span></label>
+                                            <input type="number" class="form-control" asp-for="AccountPaymentViewModelsObj.Amount" placeholder="Enter Amount" id="PaymentAmount" disabled>
                                         </div>
                                         <div class="form-group">
                                             <input type="hidden" asp-for="AccountNumber" />
@@ -370,35 +371,65 @@
                     "autoWidth": false
                 });
 
+                let Email = document.querySelector('#txtEmail');
+                Email.addEventListener('change', function () {
+
+                    document.getElementById('PaymentErrorDivModal').innerHTML = '';
+
+                    var EmailVal = this.value;
+
+                    if (EmailVal != '') {
+                        document.getElementById("PaymentAmount").disabled = false;
+                    } 
+                });
+
+
                 let Amount = document.querySelector('#PaymentAmount');
-                let Reference = document.querySelector('#Reference');
-               // let result = document.querySelector('#result');
+                let ReferenceSelector = document.querySelector('#Reference');
+
+
                 Amount.addEventListener('change', function () {
+                    document.getElementById("BtnPayment").disabled = true;
+
+                    document.getElementById('PaymentErrorDivModal').innerHTML = '';
                     var AmountVal = this.value;
-                    var RefNum = Reference.value;
+                    var RefNum = ReferenceSelector.options[ReferenceSelector.selectedIndex].value;
 
-                    var url = window.location.pathname.replace("AvailableStatements", "AccountLookup");
-                    $.ajax({
-                        type: "GET",
-                        url: url,
-                        data: { 'referenceNumber': RefNum, 'Amount': AmountVal },
-                        traditional: true,
-                        dataType: 'json',
-                        success: function (data) {
-                            if (data.error.length > 0) {
-                                document.getElementById('PaymentErrorDivModal').innerHTML = '<div class="alert alert-warning alert-dismissable"> <h4><i class="icon fa fa-warning"></i> Error</h4> An error occured please contact system adinistrator. </div>'
-                            }
+                    var Email = document.getElementById('txtEmail').value;
 
-                            if (parseInt(data.convenienceFee) > 0) {
-                                Amount.value = parseInt(data.convenienceFee) + parseInt(AmountVal)
-                                document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + data.convenienceFee + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
-                                document.getElementById("BtnPayment").disabled = false;
-                            }
-                        },
-                        error: function () {
-                            var x = 0;
+                    if (Email != '') {
+                        if (AmountVal.replaceAll(" ", "") != '') {
+                            var url = window.location.pathname.replace("AvailableStatements", "AccountLookup");
+                            $.ajax({
+                                type: "GET",
+                                url: url,
+                                data: { 'referenceNumber': RefNum, 'Amount': AmountVal },
+                                traditional: true,
+                                dataType: 'json',
+                                success: function (data) {
+                                    if (data.error.length > 0) {
+                                        document.getElementById('PaymentErrorDivModal').innerHTML = '<div class="alert alert-warning alert-dismissable"> <h4><i class="icon fa fa-warning"></i> Error</h4> An error occured please contact system adinistrator. </div>'
+                                    }
+
+                                    if (parseInt(data.convenienceFee) > 0) {
+                                        Amount.value = parseFloat(data.convenienceFee) + parseFloat(AmountVal)
+                                        document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + data.convenienceFee + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
+                                        document.getElementById("BtnPayment").disabled = false;
+                                    }
+                                },
+                                error: function (e) {
+                                    document.getElementById('PaymentErrorDivModal').innerHTML = '<div class="alert alert-warning alert-dismissable"> <h4><i class="icon fa fa-warning"></i> Error</h4> ' + e.responseJSON.errorMessage  + '. </div>'
+                                }
+                            })
                         }
-                    })
+                        else {
+                            document.getElementById('PaymentErrorDivModal').innerHTML = '<div class="alert alert-warning alert-dismissable"> <h4><i class="icon fa fa-warning"></i> Error</h4> The Amount field is required. </div>'
+                        }
+                    }
+                    else{
+                        document.getElementById('PaymentErrorDivModal').innerHTML = '<div class="alert alert-warning alert-dismissable"> <h4><i class="icon fa fa-warning"></i> Error</h4> The Email Address field is required. </div>'
+                    }
+                    
                 });
 
             /*Chart Start*/

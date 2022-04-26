@@ -20,6 +20,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Mime;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -421,11 +422,6 @@ namespace CitizenPortal.Controllers
 
                     string notifyUrl = _configuration.GetSection("Utilipay").GetSection("AccountNotifyUrl").Value,
                     retrunUrl = _configuration.GetSection("Utilipay").GetSection("AccountReturnUrl").Value;
-
-                    _logger.LogInformation($"Notify Url: {notifyUrl}");
-                    _logger.LogInformation($"Return Url: {retrunUrl}");
-
-
 
                     VM.ValueCollection = WebPayment_Call(await PayGate_AccountPaymentInsertAsync(Model), notifyUrl, retrunUrl);
                     VM._Url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
@@ -1264,48 +1260,73 @@ namespace CitizenPortal.Controllers
         [HttpGet]
         public async Task<JsonResult> AccountLookup(string referenceNumber, string Amount)
         {
-            var luhn = Luhn.CalculateCheckDigit(referenceNumber);
-
-            var securityToken = await GetAPIToken();
-            var distributorId = 10003;
-            var productTypeId = 2;
-            var Data = new
+            try
             {
-                distributorId = distributorId,
-                productTypeId = productTypeId,
-                parameter1 =$"1002{referenceNumber}",
-                parameter2 = "",
-                Amount = Amount,
-            };
+                var luhn = Luhn.CalculateCheckDigit(referenceNumber);
+                if (String.IsNullOrEmpty(referenceNumber))   
+                {
+                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    return Json(new { errorMessage = "The reference number field is required." });
+                }
 
-            string jsonData = JsonConvert.SerializeObject(Data);
+                if (String.IsNullOrEmpty(Amount)) 
+                {
+                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    return Json(new { errorMessage = "The Amount field is required." });
+                }
 
-            var client = new RestClient("http://utiliswitch-dev-api.azurewebsites.net/api/product/lookup");
-            client.Timeout = -1;
-            var request = new RestRequest(Method.POST);
-            request.AddHeader("Authorization", "Bearer " + securityToken);
-            request.AddHeader("Content-Type", "application/json");
-            request.AddParameter("application/json", jsonData, ParameterType.RequestBody);
+                if (!CommonMethods.CheckIfNumeric(Amount))
+                {
+                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    return Json(new { errorMessage = "The Amount field is requires a numerical value." });
+                }
 
-            IRestResponse response = client.Execute(request);
+                var securityToken = await GetAPIToken();
+                var distributorId = 10003;
+                var productTypeId = 2;
+                var Data = new
+                {
+                    distributorId = distributorId,
+                    productTypeId = productTypeId,
+                    parameter1 = $"1002{referenceNumber.TrimStart(new Char[] { '0' })}{Luhn.CalculateCheckDigit(referenceNumber)}",
+                    parameter2 = "",
+                    Amount = Amount,
+                };
 
-            var results = new JavaScriptSerializer().Deserialize<AccountLookupResponse>(response.Content);
+                string jsonData = JsonConvert.SerializeObject(Data);
 
+                var client = new RestClient("http://utiliswitch-dev-api.azurewebsites.net/api/product/lookup");
+                client.Timeout = -1;
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("Authorization", "Bearer " + securityToken);
+                request.AddHeader("Content-Type", "application/json");
+                request.AddParameter("application/json", jsonData, ParameterType.RequestBody);
 
-            return Json(new AccountLookupResponse()
+                IRestResponse response = client.Execute(request);
+
+                var results = new JavaScriptSerializer().Deserialize<AccountLookupResponse>(response.Content);
+
+                return Json(new AccountLookupResponse()
+                {
+                    ReferenceNo = results.ReferenceNo,
+                    extReferenceNo = results.extReferenceNo,
+                    entity = results.entity,
+                    convenienceFee = results.convenienceFee,
+                    productName = results.productName,
+                    parameter1 = results.parameter1,
+                    parameter2 = results.parameter2,
+                    error = results.error,
+                    receipt = results.receipt,
+                    dateTime = results.dateTime,
+                });
+            }
+            catch (Exception Ex)
             {
-                ReferenceNo = results.ReferenceNo,
-                extReferenceNo = results.extReferenceNo,
-                entity = results.entity,
-                convenienceFee = results.convenienceFee,
-                productName = results.productName,
-                parameter1 = results.parameter1,
-                parameter2 = results.parameter2,
-                error = results.error,
-                receipt = results.receipt,
-                dateTime = results.dateTime,
-            });
+                _logger.LogError($"Method [AccountLookup] -- Controller [Accounts] --- Error : {Ex.Message}");
 
+                Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                return Json(new { errorMessage = "An error occurred please contact system administrator." });
+            }
         }
         #endregion AccountLookup
 
