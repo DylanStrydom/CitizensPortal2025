@@ -165,10 +165,10 @@
                                                                 @Model.lstStatements[i].DueDate
                                                             </td>
                                                             <td>
-                                                                <a class="btn btn-default" target="_blank" style="width:120px;" href="@Url.Action("ViewStatementFile", "Accounts")">
+                                                                <a class="btn btn-default" target="_blank" style="width:120px;" href="@Url.Action("ViewStatementFile", "Accounts",new { AccountID = Model.AccountNumber,BillPeriod = Model.lstStatements[i].BillingPeriodID})">
                                                                     <i class="fa fa-eye" aria-hidden="true"></i> View
                                                                 </a>
-                                                                <button type="button" class="btn btn-default" style="width:120px;" onclick="location.href='@Url.Action("DownloadStatement", "Accounts")'">
+                                                                <button type="button" class="btn btn-default" style="width:120px;" onclick="location.href='@Url.Action("DownloadStatement", "Accounts",new { AccountID = Model.AccountNumber,BillPeriod = Model.lstStatements[i].BillingPeriodID})'">
                                                                     <i class="fa fa-download" aria-hidden="true"></i> Download
                                                                 </button>
                                                             </td>

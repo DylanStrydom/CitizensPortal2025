@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -378,7 +379,7 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A completed result set of the AvailableStatements model based on the parameters provided.</returns>
         [HttpGet]
         [Route("GetDetailedTransactionListData")]
-        public async Task<IActionResult> GetDetailedTransactionListData([FromHeader, Required] string AccountNumber,[FromHeader, Required] string FinYear)
+        public async Task<IActionResult> GetDetailedTransactionListData([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinYear)
         {
 
             List<DetailedTransactions> LstAccountInquiryData = new List<DetailedTransactions>();
@@ -541,7 +542,7 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                          ID  = Reader["ID"].ToString();
+                            ID = Reader["ID"].ToString();
                         }
                     }
 
@@ -556,7 +557,7 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
-           return await Task.FromResult(ID);
+            return await Task.FromResult(ID);
         }
         #endregion SavePaymentDetails
 
@@ -604,7 +605,7 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("Detail", Model.Detail);
                     cmd.Parameters.AddWithValue("DateTime", Model.DateTime);
                     cmd.Parameters.AddWithValue("TransactionType", Model.TransactionType);
-                    cmd.Parameters.AddWithValue("TransactionEmailAddress",email);
+                    cmd.Parameters.AddWithValue("TransactionEmailAddress", email);
 
                     connection.Open();
 
@@ -682,6 +683,344 @@ namespace BE_API_CitizenPortal.Controllers
             return await Task.FromResult(AccountPaymentOb);
         }
         #endregion GetPaymentDetails
+
+        #region GetBillingPeriod
+        /// <summary>This method is used to get all the billing periods for a Financial Year.</summary>
+        /// <param name="FinYear">The financial Year for the Client.</param>
+        /// <returns>A completed result set of the BillingPeriods model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetBillingPeriod")]
+        public async Task<List<BillingPeriods>> GetBillingPeriod([FromHeader, Required] string FinYear)
+        {
+            FinYear = FinYear ?? throw new NullReferenceException("The Fin Year field is required");
+
+            List<BillingPeriods> lstBillingPeriods = new List<BillingPeriods>();
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @"   SELECT     [Period_ID] " +
+                                     @"             ,[PeriodInFinancialYear] " +
+                                     @"             ,[FinancialYear] " +
+                                     @"             ,[ProcessingMonth] " +
+                                     @"   FROM Billing_Period " +
+                                     @"   WHERE FinancialYear = '" + FinYear + "'";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            BillingPeriods BillingPeriodsObj = new BillingPeriods();
+                            BillingPeriodsObj.PeriodID = int.Parse(Reader["Period_ID"].ToString());
+                            BillingPeriodsObj.PeriodInFinancialYear = int.Parse(Reader["PeriodInFinancialYear"].ToString());
+                            BillingPeriodsObj.FinancialYear = Reader["FinancialYear"].ToString();
+                            BillingPeriodsObj.ProcessingMonth = Reader["ProcessingMonth"].ToString();
+
+                            lstBillingPeriods.Add(BillingPeriodsObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetBillingPeriod] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(lstBillingPeriods);
+        }
+        #endregion GetBillingPeriod
+
+        #region GetMunicipalityDetails
+        /// <summary>This method is used to get all the billing periods for a Financial Year.</summary>
+        /// <returns>A completed result set of the BillingPeriods model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetMunicipalityDetails")]
+        public async Task<MunicipalityDetails> GetMunicipalityDetails()
+        {
+            MunicipalityDetails MunicipalityDetailsObj = new MunicipalityDetails();
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @"  SELECT TOP (1) [Municipality_ID] " +
+                                     @"                ,[MunicipalityNo] " +
+                                     @"                ,[MunicipalityName] " +
+                                     @"FROM Payroll_Municipality";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            MunicipalityDetailsObj.MunicipalityID = int.Parse(Reader["Municipality_ID"].ToString());
+                            MunicipalityDetailsObj.MunicipalityNo = Reader["MunicipalityNo"].ToString();
+                            MunicipalityDetailsObj.MunicipalityName = Reader["MunicipalityName"].ToString();
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetMunicipalityDetails] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(MunicipalityDetailsObj);
+        }
+        #endregion GetMunicipalityDetails
+
+        #region GetAccountStatementsGeneralSettings
+        /// <summary></summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetAccountStatementsGeneralSettings")]
+        public async Task<AccountStatementsGeneralSettings> GetAccountStatementsGeneralSettings([FromHeader, Required] string MunicipalityID)
+        {
+            MunicipalityID = MunicipalityID ?? throw new NullReferenceException("The Municipality ID is required");
+
+            AccountStatementsGeneralSettings GeneralSettingsObj = new AccountStatementsGeneralSettings();
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                string Result = null;
+
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT KeyValue " +
+                                     @" FROM Billing_AccountStatementSettings  " +
+                                     $" WHERE KeyName = 'General' AND MunicipalityId = {MunicipalityID}";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Result = Reader["KeyValue"].ToString();
+                        }
+                    }
+
+                    if (Result != null)
+                    {
+                        GeneralSettingsObj =  JsonConvert.DeserializeObject<AccountStatementsGeneralSettings>(Result);
+                    }
+                    else 
+                    {
+                        GeneralSettingsObj.AccountStatement = 1;
+                        GeneralSettingsObj.BulkGenerationStatement = 1;
+                        GeneralSettingsObj.DetailedAccountStatement = 1;
+                        GeneralSettingsObj.FileLocation = string.Empty;
+                        GeneralSettingsObj.FileNamePreFix = string.Empty;
+                        GeneralSettingsObj.IsPrintMailerPage = false;
+                        GeneralSettingsObj.MaximumDetailTransactionCount = 0;
+                        GeneralSettingsObj.NumberOfStatementsPerFile = 0;
+                        GeneralSettingsObj.NumberOfStatementsPagePerFile = 1;
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAccountStatementsGeneralSettings] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(GeneralSettingsObj);
+        }
+        #endregion GetAccountStatementsGeneralSettings
+
+        #region GetBillingTemplateSys
+        /// <summary></summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetBillingTemplateSys")]
+        public async Task<List<Const_BillingTemplate_sys>> GetBillingTemplateSys()
+        {
+            List<Const_BillingTemplate_sys> LstBillingTemplate = new List<Const_BillingTemplate_sys>();
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT           BillingTemplate_ID, " +
+                                     @"                  BillingTemplate,  " +
+                                     @"                  Enabled,  " +
+                                     @"                  DateCaptured, " +
+                                     @"                  CapturerID, " +
+                                     @"                  DateModified, " +
+                                     @"                  ModifierID, " +
+                                     @"                  UsedBy, " +
+                                     @"                  ReportFileName " +
+                                     @" FROM Const_BillingTemplate_sys " +
+                                     @" WHERE [Enabled] = 1";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Const_BillingTemplate_sys BillingtempObj = new Const_BillingTemplate_sys();
+
+                            BillingtempObj.BillingTemplate_ID = int.Parse(Reader["BillingTemplate_ID"].ToString());
+                            BillingtempObj.BillingTemplate = Reader["BillingTemplate"].ToString();
+                            BillingtempObj.Enabled = bool.Parse(Reader["Enabled"].ToString());
+                            BillingtempObj.UsedBy = Reader["UsedBy"].ToString();
+                            BillingtempObj.ReportFileName = Reader["ReportFileName"].ToString();
+
+                            LstBillingTemplate.Add(BillingtempObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetBillingTemplateSys] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(LstBillingTemplate);
+        }
+        #endregion GetBillingTemplateSys
+
+        #region GetFinYearByBillPeriod
+        /// <summary></summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetFinYearByBillPeriod")]
+        public async Task<string> GetFinYearByBillPeriod([FromHeader, Required] string BillPeriodID)
+        {
+            BillPeriodID = BillPeriodID ?? throw new NullReferenceException("The bill period ID is required");
+
+            string Result = null;
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT     FinancialYear " +
+                                     @" FROM Billing_Period " +
+                                     $" WHERE Period_ID = {BillPeriodID} ";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Result = Reader["FinancialYear"].ToString();
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetFinYearByBillPeriod] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(Result);
+        }
+        #endregion GetFinYearByBillPeriod
+
+        #region GetSetting
+        /// <summary></summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetSetting")]
+        public async Task<string> GetSetting([FromHeader, Required] string KeyName)
+        {
+            KeyName = KeyName ?? throw new NullReferenceException("The KeyName is required");
+
+            string Result = null;
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT  TOP(1)   KeyValue " +
+                                     @" FROM AAAA_ConfigSettings " +
+                                     $" WHERE KeyName = '{KeyName}' ";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Result = Reader["KeyValue"].ToString();
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetSetting] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(Result);
+        }
+        #endregion GetSetting
 
         #endregion Api Methods
 

@@ -1,8 +1,8 @@
 ﻿using CitizenPortal.Data;
 using CitizenPortal.Models.Common;
 using CitizenPortal.Models.Statement;
+using CitizenPortal.SSRS;
 using LuhnNet;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Nancy.Json;
 using Newtonsoft.Json;
+using ReportExecutionService;
 using RestSharp;
 using System;
 using System.Collections.Generic;
@@ -20,7 +21,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Net.Mime;
+using System.ServiceModel;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -806,6 +807,188 @@ namespace CitizenPortal.Controllers
 
             return await Task.FromResult(siteDetailsObj);
         }
+
+        public async Task<MunicipalityDetails> GetMunicipalityDetails()
+        {
+            MunicipalityDetails MunicipalityDetailsObj = new MunicipalityDetails();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/Statement/GetMunicipalityDetails");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    MunicipalityDetailsObj = JsonConvert.DeserializeObject<MunicipalityDetails>(result);
+                }
+                else
+                {
+                    _logger.LogError($"Method [GetMunicipalityDetails] -- Controller [Accounts] --- Error : : {response.ErrorException}");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetMunicipalityDetails] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(MunicipalityDetailsObj);
+        }
+
+        public async Task<AccountStatementsGeneralSettings> GetAccountStatementsGeneralSettings(string MunicipalityID)
+        {
+            AccountStatementsGeneralSettings AccountStatementsGeneralSettingsObj = new AccountStatementsGeneralSettings();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/Statement/GetAccountStatementsGeneralSettings");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("MunicipalityID", MunicipalityID);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    AccountStatementsGeneralSettingsObj = JsonConvert.DeserializeObject<AccountStatementsGeneralSettings>(result);
+                }
+                else
+                {
+                    _logger.LogError($"Method [GetAccountStatementsGeneralSettings] -- Controller [Accounts] --- Error :  {response.ErrorException}");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAccountStatementsGeneralSettings] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(AccountStatementsGeneralSettingsObj);
+        }
+
+        public async Task<List<Const_BillingTemplate_sys>> GetBillingTemplateSys()
+        {
+            List<Const_BillingTemplate_sys> LstBilling = new List<Const_BillingTemplate_sys>();
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/Statement/GetBillingTemplateSys");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    LstBilling = JsonConvert.DeserializeObject<List<Const_BillingTemplate_sys>>(result);
+                }
+                else
+                {
+                    _logger.LogError($"Method [GetBillingTemplateSys] -- Controller [Accounts] --- Error : : {response.ErrorException}");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetBillingTemplateSys] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(LstBilling);
+        }
+
+        public async Task<string> GetFinYearByBillPeriod(string BillPeriod)
+        {
+            string Result = null;
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/Statement/GetFinYearByBillPeriod");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("BillPeriodID", BillPeriod);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    Result = (result);
+                }
+                else
+                {
+                    _logger.LogError($"Method [GetFinYearByBillPeriod] -- Controller [Accounts] --- Error :  {response.ErrorException}");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetFinYearByBillPeriod] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(Result);
+        }
+
+        public async Task<string> GetSettings(string KeyName)
+        {
+            string Result = null;
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/Statement/GetSetting");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("KeyName", KeyName);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    Result = JsonConvert.DeserializeObject<string>(result);
+                }
+                else
+                {
+                    _logger.LogError($"Method [GetSettings] -- Controller [Accounts] --- Error :  {response.ErrorException}");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetSettings] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(Result);
+        }
         #endregion API Calls
 
         #region UtiliPayment
@@ -1263,13 +1446,13 @@ namespace CitizenPortal.Controllers
             try
             {
                 var luhn = Luhn.CalculateCheckDigit(referenceNumber);
-                if (String.IsNullOrEmpty(referenceNumber))   
+                if (String.IsNullOrEmpty(referenceNumber))
                 {
                     Response.StatusCode = (int)HttpStatusCode.BadRequest;
                     return Json(new { errorMessage = "The reference number field is required." });
                 }
 
-                if (String.IsNullOrEmpty(Amount)) 
+                if (String.IsNullOrEmpty(Amount))
                 {
                     Response.StatusCode = (int)HttpStatusCode.BadRequest;
                     return Json(new { errorMessage = "The Amount field is required." });
@@ -1338,7 +1521,7 @@ namespace CitizenPortal.Controllers
             try
             {
                 var response = Request;
-                _logger.LogError($"Response Body : {response.Body}");
+
                 if (response.Body != null)
                 {
                     using (var receiveStream = response.Body)
@@ -1360,7 +1543,7 @@ namespace CitizenPortal.Controllers
                             };
 
                             var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
-                            _logger.LogError($"Reference : {PayGate_Response.Reference}");
+
                             AccountPayment p = await GetPaymentDetails(PayGate_Response.Reference.ToString());
 
                             PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
@@ -1386,22 +1569,13 @@ namespace CitizenPortal.Controllers
                             pgt.TransactionType = PayGate_Response.TransactionType;
                             pgt.TransactionEmailAddress = p.Emailaddress;
 
-                            _logger.LogError($"1");
-
                             bool status = await SavePayGatePaymentDetails(pgt);
 
-                            _logger.LogError($"2");
-
-
-
                             AccountNumber = p.AccountNumber;
-                            _logger.LogError($"Account Number : {AccountNumber}");
 
                             if (TransactionStatus == 1)
                             {
                                 HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
-                                _logger.LogError($"Transaction 1");
-
 
                                 var swData = await PostToSwitch(p);
                                 var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
@@ -1447,8 +1621,6 @@ namespace CitizenPortal.Controllers
             catch (Exception exc)
             {
                 _logger.LogError($"--- Error : {exc.Message}");
-                _logger.LogInformation($" --- Error : {exc.Message}");
-
                 HttpContext.Session.SetString("PaymentProgress", "FAIL");
                 HttpContext.Session.SetString("PaymentRedirect", "TRUE");
                 HttpContext.Session.SetString("AccountNumberAS", AccountNumber);
@@ -1458,7 +1630,7 @@ namespace CitizenPortal.Controllers
                 //return RedirectToAction("BuyPrepaid");
             }
 
-           return RedirectToAction("AvailableStatements");
+            return RedirectToAction("AvailableStatements");
         }
         #endregion AccountReturn
 
@@ -1623,6 +1795,185 @@ namespace CitizenPortal.Controllers
 
         #endregion UtiliPayment
 
+        #region GenerateStatement
+        public async Task<byte[]> GenerateStatement(string AccountID, string PeriodID)
+        {
+            string SSRSUsername = await GetSettings("ReportUserId");
+            string SSRSPassword = await GetSettings("ReportPassWord");
+            string SSRSReportExecutionUrl = $"http://{await GetSettings("ReportDomain")}/ReportServer/ReportExecution2005.asmx?wsdl";
+            string SSRSFolderPath = await GetSettings("ReportLocation");
+            string ReportName = null;
+            byte[] byteResults = null;
+
+            try
+            {
+                var Municipality = await GetMunicipalityDetails();
+
+                var objMunicConfig = await GetAccountStatementsGeneralSettings(Municipality.MunicipalityID.ToString());
+
+                List<Const_BillingTemplate_sys> lstBillingTemplate = await GetBillingTemplateSys();
+
+                Const_BillingTemplate_sys BillingTemplate = lstBillingTemplate.Where(x => x.BillingTemplate_ID == objMunicConfig.AccountStatement).FirstOrDefault();
+
+                var finYear = HttpContext.Session.GetString("ActiveFinYear");
+
+                var pagesPerFile = objMunicConfig.NumberOfStatementsPagePerFile.ToString(); //iConsbill.GetAccountStatementsGeneralSettings().NumberOfStatementsPagePerFile.ToString();
+
+                ReportName = BillingTemplate.ReportFileName;
+
+                var binding = new BasicHttpBinding(BasicHttpSecurityMode.TransportCredentialOnly);
+                binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Ntlm;
+                binding.MaxReceivedMessageSize = 10485760; //10MB limit
+
+                //Create the execution service SOAP Client
+                var rsExec = new ReportExecutionServiceSoapClient(binding, new EndpointAddress(SSRSReportExecutionUrl));
+
+                //Setup access credentials.
+                var clientCredentials = new NetworkCredential(SSRSUsername, SSRSPassword, ".");
+                if (rsExec.ClientCredentials != null)
+                {
+                    rsExec.ClientCredentials.Windows.AllowedImpersonationLevel =
+                        System.Security.Principal.TokenImpersonationLevel.Impersonation;
+                    rsExec.ClientCredentials.Windows.ClientCredential = clientCredentials;
+                }
+
+                //This handles the problem of "Missing session identifier"
+                rsExec.Endpoint.EndpointBehaviors.Add(new ReportingServicesEndpointBehavior());
+
+                await rsExec.LoadReportAsync(null, SSRSFolderPath + ReportName, null);
+
+                //TODO: determine parameters
+                //Set the parameters asked for by the report
+
+                if (BillingTemplate.ReportFileName == "BillingAccStmtGenericSinglePage")
+                {
+                    //ReportParameter[] rptParams = new ReportParameter[5];
+                    //rptParams[0] = new ReportParameter("AccountId", AccountID);
+                    //rptParams[1] = new ReportParameter("PeriodId", PeriodId);
+                    //rptParams[2] = new ReportParameter("username", "admin admin");
+                    //rptParams[3] = new ReportParameter("PrintLastPage", objMunicConfig.IsPrintMailerPage ? "1" : "0");
+                    //rptParams[4] = new ReportParameter("MunicipalityId", "1");
+                    //FileData = await Generate(new ReportViewer(), rptParams, BillingTemplate.ReportFileName, false, "BillingAccStmtGenericSinglePage", "", "", false, false);
+
+                    ReportExecutionService.ParameterValue[] reportParam = new ReportExecutionService.ParameterValue[5];
+
+                    reportParam[0] = new ReportExecutionService.ParameterValue();
+                    reportParam[0].Name = "AccountId";
+                    reportParam[0].Value = AccountID;
+                    reportParam[1] = new ReportExecutionService.ParameterValue();
+                    reportParam[1].Name = "PeriodId";
+                    reportParam[1].Value = PeriodID;
+                    reportParam[2] = new ReportExecutionService.ParameterValue();
+                    reportParam[2].Name = "username";
+                    reportParam[2].Value = "admin admin";
+                    reportParam[3] = new ReportExecutionService.ParameterValue();
+                    reportParam[3].Name = "PrintLastPage";
+                    reportParam[3].Value = objMunicConfig.IsPrintMailerPage ? "1" : "0";
+                    reportParam[4] = new ReportExecutionService.ParameterValue();
+                    reportParam[4].Name = "MunicipalityId";
+                    reportParam[4].Value = "1";
+
+                    await rsExec.SetExecutionParametersAsync(null, null, reportParam, "en-us");
+                }
+                else if (BillingTemplate.ReportFileName == "BillingAccStmtGenericSinglePageFullAge")
+                {
+                    //ReportParameter[] rptParams = new ReportParameter[5];
+                    //rptParams[0] = new ReportParameter("AccountId", AccountID);
+                    //rptParams[1] = new ReportParameter("PeriodId", PeriodID);
+                    //rptParams[2] = new ReportParameter("username", "admin admin");
+                    //rptParams[3] = new ReportParameter("PrintLastPage", objMunicConfig.IsPrintMailerPage ? "1" : "0");
+                    //rptParams[4] = new ReportParameter("MunicipalityId", "1");
+                    //FileData = await Generate(new ReportViewer(), rptParams, BillingTemplate.ReportFileName, false, "BillingAccStmtGenericSinglePageFullAge", "", "", false, false);
+                    ReportExecutionService.ParameterValue[] reportParam = new ReportExecutionService.ParameterValue[5];
+
+                    reportParam[0] = new ReportExecutionService.ParameterValue();
+                    reportParam[0].Name = "AccountId";
+                    reportParam[0].Value = AccountID;
+                    reportParam[1] = new ReportExecutionService.ParameterValue();
+                    reportParam[1].Name = "PeriodId";
+                    reportParam[1].Value = PeriodID;
+                    reportParam[2] = new ReportExecutionService.ParameterValue();
+                    reportParam[2].Name = "username";
+                    reportParam[2].Value = "admin admin";
+                    reportParam[3] = new ReportExecutionService.ParameterValue();
+                    reportParam[3].Name = "PrintLastPage";
+                    reportParam[3].Value = objMunicConfig.IsPrintMailerPage ? "1" : "0";
+                    reportParam[4] = new ReportExecutionService.ParameterValue();
+                    reportParam[4].Name = "MunicipalityId";
+                    reportParam[4].Value = "1";
+
+                    await rsExec.SetExecutionParametersAsync(null, null, reportParam, "en-us");
+                }
+                else if (BillingTemplate.ReportFileName == "SebataCondensedDetailAccountStatement")
+                {
+                    //ReportParameter[] rptParams = new ReportParameter[3];
+                    //rptParams[0] = new ReportParameter("AccountId", AccountID);
+                    //rptParams[1] = new ReportParameter("PeriodId", PeriodID);
+                    //rptParams[2] = new ReportParameter("PrintLastPage", "1");
+                    //FileData = await Generate(new ReportViewer(), rptParams, BillingTemplate.ReportFileName, false, "SebataCondensedDetailAccountStatement", "", "", false, false);
+                    ReportExecutionService.ParameterValue[] reportParam = new ReportExecutionService.ParameterValue[3];
+
+                    reportParam[0] = new ReportExecutionService.ParameterValue();
+                    reportParam[0].Name = "AccountId";
+                    reportParam[0].Value = AccountID;
+                    reportParam[1] = new ReportExecutionService.ParameterValue();
+                    reportParam[1].Name = "PeriodId";
+                    reportParam[1].Value = PeriodID;
+                    reportParam[2] = new ReportExecutionService.ParameterValue();
+                    reportParam[2].Name = "PrintLastPage";
+                    reportParam[2].Value = "1";
+
+                    await rsExec.SetExecutionParametersAsync(null, null, reportParam, "en-us");
+                }
+                else
+                {
+                    string reportFinYear = await GetFinYearByBillPeriod(PeriodID);
+                    //ReportParameter[] rptParams = new ReportParameter[4];
+                    //rptParams[0] = new ReportParameter("AccountId", AccountID);
+                    //rptParams[1] = new ReportParameter("PeriodId", PeriodID);
+                    //rptParams[2] = new ReportParameter("PrintLastPage", "1");
+                    //rptParams[3] = new ReportParameter("FinancialYear", reportFinYear);
+                    //FileData = await Generate(new ReportViewer(), rptParams, BillingTemplate.ReportFileName, false, "BillingAccountStatement", "", "", false, false);
+                    ReportExecutionService.ParameterValue[] reportParam = new ReportExecutionService.ParameterValue[4];
+
+                    reportParam[0] = new ReportExecutionService.ParameterValue();
+                    reportParam[0].Name = "AccountId";
+                    reportParam[0].Value = AccountID;
+                    reportParam[1] = new ReportExecutionService.ParameterValue();
+                    reportParam[1].Name = "PeriodId";
+                    reportParam[1].Value = PeriodID;
+                    reportParam[2] = new ReportExecutionService.ParameterValue();
+                    reportParam[2].Name = "PrintLastPage";
+                    reportParam[2].Value = "1";
+                    reportParam[3] = new ReportExecutionService.ParameterValue();
+                    reportParam[3].Name = "FinancialYear";
+                    reportParam[3].Value = reportFinYear;
+
+                    await rsExec.SetExecutionParametersAsync(null, null, reportParam, "en-us");
+                }
+
+                //await rsExec.SetExecutionParametersAsync(null, null, reportParam, "en-us");
+
+                //run the report
+                const string deviceInfo = @"<DeviceInfo><Toolbar>False</Toolbar></DeviceInfo>";
+                var response = await rsExec.RenderAsync(new RenderRequest(null, null, "PDF", deviceInfo));
+
+                //spit out the result
+                byteResults = response.Result;
+            }
+            catch (Exception Ex)
+            {
+                _logger.LogError($"Method [GenerateStatement] -- Controller [Accounts] --- Error : {Ex.Message}");
+
+                string pathToTheFile = $"{_hostingEnvironment.WebRootPath}\\StatementFile\\Test.pdf";
+                byteResults = System.IO.File.ReadAllBytes(pathToTheFile);
+            }
+
+            return byteResults;
+        }
+
+        #endregion GenerateStatement
+
         #endregion AvailableStatements
 
         #region PayAccount
@@ -1641,40 +1992,45 @@ namespace CitizenPortal.Controllers
         /// <summary></summary>
         /// <returns>/returns>
         [HttpGet]
-        public async Task<IActionResult> ViewStatementFile()
+        public async Task<IActionResult> ViewStatementFile(string AccountID, string BillPeriod)
         {
-            var pathToTheFile = "";
-            FileStream fileStream = null;
+            MemoryStream pdfStream = new MemoryStream();
 
             try
             {
-                //Model.FileData = System.IO.File.ReadAllBytes(@"C:\Roles Diagram.pdf");
+                byte[] file = await GenerateStatement(AccountID, BillPeriod);
 
-                pathToTheFile = $"{_hostingEnvironment.WebRootPath}\\StatementFile\\Test.pdf";
-                fileStream = new FileStream(pathToTheFile, FileMode.Open, FileAccess.Read);
+                pdfStream.Write(file, 0, file.Length);
+                pdfStream.Position = 0;
             }
             catch (Exception ex)
             {
-
+                _logger.LogError($"Method [ViewStatementFile] -- Controller [Accounts] --- Error : {ex.Message}");
             }
 
-            return new FileStreamResult(fileStream, "application/pdf");
+            return new FileStreamResult(pdfStream, "application/pdf");
         }
         #endregion ViewStatementFile
 
         #region DownloadStatement
         /// <summary></summary>
         /// <returns>/returns>
-        public async Task<IActionResult> DownloadStatement()
+        public async Task<IActionResult> DownloadStatement(string AccountID, string BillPeriod)
         {
-            string pathToTheFile = $"{_hostingEnvironment.WebRootPath}\\StatementFile\\Test.pdf";
-            byte[] file = System.IO.File.ReadAllBytes(pathToTheFile);
+            byte[] file = null;
+            string mimeType = null;
 
-            FileInfo fileInfo = new FileInfo(pathToTheFile);
+            try
+            {
+                 file = await GenerateStatement(AccountID, BillPeriod);
+                 mimeType = "application/pdf";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [DownloadStatement] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
 
-            string mimeType = CommonMethods.GetMimeType(fileInfo.Extension);
-
-            return File(file, mimeType, "Test.pdf");
+            return File(file, mimeType, "BillingAccountStatement.pdf");
         }
         #endregion DownloadStatement
 
