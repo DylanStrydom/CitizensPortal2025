@@ -10,6 +10,7 @@ namespace CitizenPortal.Models.Statement
         public string AccountNumber { get; set; }
         public string WaterReading { get; set; }
         public string ElectricityReading { get; set; }
+        public string ReadingDate { get; set; }
 
     }
 }

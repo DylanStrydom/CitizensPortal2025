@@ -2022,8 +2022,8 @@ namespace CitizenPortal.Controllers
 
             try
             {
-                 file = await GenerateStatement(AccountID, BillPeriod);
-                 mimeType = "application/pdf";
+                file = await GenerateStatement(AccountID, BillPeriod);
+                mimeType = "application/pdf";
             }
             catch (Exception ex)
             {
@@ -2063,7 +2063,7 @@ namespace CitizenPortal.Controllers
         /// <summary>This method is used for the post back made by the user wanting to capture meter readings </summary>
         /// <returns>A fully loaded page with required elements,work flow determined by processes undertaken within the method.</returns>
         [HttpPost]
-        public async Task<IActionResult> CaptureMeterReadings(CaptureMeterReadingsViewModel Model)
+        public async Task<IActionResult> CaptureMeterReadings(CaptureMeterReadingsViewModel Model, List<IFormFile> file)
         {
             var Validate = await ValidateMeterReading(Model);
 
@@ -2073,7 +2073,12 @@ namespace CitizenPortal.Controllers
             {
                 try
                 {
-                    bool status = await LogMeterReadings(Model, user.UserName);
+                    int ID = await LogMeterReadings(Model, user.UserName);
+
+                    if (ID > 0)
+                    {
+                        var Files = await SaveFiles(file, ID);
+                    }
 
                     ViewBag.Flow = "Result";
                 }
@@ -2154,7 +2159,52 @@ namespace CitizenPortal.Controllers
             return await Task.FromResult(ErrorObj);
         }
 
+        /// <summary>This method is used to save the files uploaded by the user.</summary>
+        /// <param name="File">IFormFile instance used to collect the files uploaded by the user .</param>
+        ///<param name="requestID">The ID of the entry of the complaint/Query inserted into the DB</param>
+        /// <returns>An Error objected:
+        /// --If object is empty,it means the files have been uploaded successfully.
+        /// --If object is not empty,it means the files have been uploaded unsuccessfully.
+        /// </returns>
+        public async Task<Error> SaveFiles(List<IFormFile> File, int ReadingID)
+        {
+            Error ErrorObj = new Error();
+
+            try
+            {
+                foreach (var formFile in File)
+                {
+                    if (formFile.Length > 0)
+                    {
+                        string FileName = formFile.FileName;
+                        await using var memoryStream = new MemoryStream();
+                        await formFile.CopyToAsync(memoryStream);
+                        var Data = memoryStream.ToArray();
+
+                        MeterReadingFile FileObj = new MeterReadingFile
+                        {
+                            FileData = Data,
+                            FileMimeType = CommonMethods.GetMimeType(Path.GetExtension(FileName)),
+                            ReadingID = ReadingID
+                        };
+
+                        var CreateDbEntry = await SaveMeterReadingFiles(FileObj);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
+                ErrorObj.ErrorDescription = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
+
+                _logger.LogError($"Method [SaveFiles] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(ErrorObj);
+        }
+
         #region API Calls
+
         /// <summary>This method is used to make a call to the back end API to create a meter reading entry into the database.</summary>
         /// <param name="Model">The CaptureMeterReadingsViewModel containing the relevant data to be created</param>
         /// <param name="UserID">This parameter is the userID of the logged in user.</param>
@@ -2163,9 +2213,9 @@ namespace CitizenPortal.Controllers
         /// >TRUE = Successful
         /// >FALSE = Unsuccessful
         /// </returns>
-        public async Task<bool> LogMeterReadings(CaptureMeterReadingsViewModel Model, string UserID)
+        public async Task<int> LogMeterReadings(CaptureMeterReadingsViewModel Model, string UserID)
         {
-            bool status = false;
+            int RequestID = 0;
 
             try
             {
@@ -2191,7 +2241,7 @@ namespace CitizenPortal.Controllers
 
                         if (result.IsSuccessStatusCode)
                         {
-                            status = true;
+                            RequestID = int.Parse(await result.Content.ReadAsStringAsync());
                         }
                         else
                         {
@@ -2205,6 +2255,59 @@ namespace CitizenPortal.Controllers
                 ViewBag.Error = "An error occurred, please contact the system administrator.";
 
                 _logger.LogError($"Method [LogMeterReadings] -- Controller [Accounts] --- Error : {ex.Message}");
+            }
+
+            return await Task.FromResult(RequestID);
+        }
+
+        /// <summary>This method is used to make a call to the back end API to create a meter reading entry into the database for the uploaded Files.</summary>
+        /// <param name="Model">The MeterReadingFile containing the relevant data to be created</param>
+        /// <returns>
+        /// The boolean value representing the outcome of the process:
+        /// >TRUE = Successful
+        /// >FALSE = Unsuccessful
+        /// </returns>
+        public async Task<bool> SaveMeterReadingFiles(MeterReadingFile Model)
+        {
+            bool status = false;
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                using (var httpClientHandler = new HttpClientHandler())
+                {
+                    httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+
+                    using (var client = new HttpClient(httpClientHandler))
+                    {
+                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                        client.BaseAddress = new Uri($"{ApiUrl}/");
+                        client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+
+                        var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                        var result = await client.PostAsync("Statement/SaveMeterReadingFile", content);
+
+                        if (result.IsSuccessStatusCode)
+                        {
+                            status = true;
+                        }
+                        else
+                        {
+                            ViewBag.Error = "An error occurred, please contact the system administrator.";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [SaveMeterReadingFiles] -- Controller [Accounts] --- Error : {ex.Message}");
             }
 
             return await Task.FromResult(status);

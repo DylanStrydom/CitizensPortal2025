@@ -19,6 +19,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Log Request</title>
     <script src="~/js/Common/CommonValidation.js"></script>
+    <script src="~/js/Plugin/flatpickr.min.js"></script>
     <script>
         function SetErrormessage(ErrorMessage) {
             $("#ErrorMessageBoxValidation").html("<div class='box-primary' style='border-top: 1px solid #e0e0e0 !important;'><div class='callout callout-warning'><p>" + ErrorMessage + " </p></div></div> ");
@@ -161,6 +162,38 @@
                                         </tr>
                                         <tr style="height:10px !important;"></tr>
                                         <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Reading Date : :</label>
+                                                        </span>
+                                                        <input asp-for="ReadingDate" type="datetime-local" id="txt_ReadingDate" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:180px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Attach Supporting Document(s) :</label>
+                                                        </span>
+                                                        <input type="file" multiple class="form-control" name="file" />
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                            <td>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr>
                                             <td align="left">
                                                 <button type="submit" class="btn btn-primary" onclick="return Validate();">Submit</button>
                                             </td>
@@ -192,7 +225,11 @@
                             }
                         </div>
                     }
-
+                    <script>
+                        $(function () {
+                            const fp = flatpickr("#txt_ReadingDate", {});
+                        }
+                    </script>
                     <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
                         <table width="100%">
                             <tbody>

@@ -457,7 +457,7 @@ namespace BE_API_CitizenPortal.Controllers
 
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
-            bool status = false;
+            int RequestID = 0;
             try
             {
                 using (SqlConnection connection = new SqlConnection(connectionString))
@@ -467,12 +467,15 @@ namespace BE_API_CitizenPortal.Controllers
                                      @"                      [AccountNumber]," +
                                      @"                      [WaterReading]," +
                                      @"                      [ElectricityReading]," +
+                                     @"                      [ReadingDate]," +
                                      @"                      [CapturedBy]," +
                                      @"                      [CapturedDate]" +
                                      @"                    )" +
+                                     @"      OUTPUT Inserted.ReadingID " + 
                                      @"      SELECT           @AccountNumber," +
                                      @"                       @WaterReading," +
                                      @"                       @ElectricityReading," +
+                                     @"                       @ReadingDate," +
                                      @"                       @CapturedBy," +
                                      @"                       GETDATE()";
 
@@ -481,13 +484,20 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("AccountNumber", Model.AccountNumber);
                     cmd.Parameters.AddWithValue("WaterReading", Model.WaterReading);
                     cmd.Parameters.AddWithValue("ElectricityReading", Model.ElectricityReading);
+                    cmd.Parameters.AddWithValue("ReadingDate", DateTime.Parse(Model.ReadingDate).ToString("MM/dd/yyyy HH:mm:ss"));
                     cmd.Parameters.AddWithValue("CapturedBy", UserID);
-
 
                     connection.Open();
 
-                    int process = await cmd.ExecuteNonQueryAsync();
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
 
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            RequestID = int.Parse(Reader["ReadingID"].ToString());
+                        }
+                    }
 
                     connection.Close();
                     connection.Dispose();
@@ -500,9 +510,65 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            return Ok(status);
+            return Ok(RequestID);
         }
         #endregion LogMeterReadingByUser
+
+        #region SaveMeterReadingFile
+        /// <summary>This API Method is used to insert the files from the meter reading upload.</summary>
+        /// <param name="Model">The MeterReadingFile class containing all data needed to be inserted.</param>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("SaveMeterReadingFile")]
+        public async Task<IActionResult> SaveMeterReadingFile([FromBody, Required] MeterReadingFile Model)
+        {
+            Model = Model ?? throw new NullReferenceException("The MeterReadingFile is empty.");
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            bool status = false;
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @"       INSERT INTO CP_Accounts_MeterReadingFiles " +
+                                     @"  ( " +
+                                     @"       [ReadingID] " +
+                                     @"      ,[FileData] " +
+                                     @"      ,[FileMimeType] " +
+                                     @"      ,[UploadDate]   " +
+                                     @"  ) " +
+                                     @"  SELECT         @ReadingID " +
+                                     @"                ,@FileData " +
+                                     @"                ,@FileMimeType " +
+                                     @"                ,GETDATE()";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    cmd.Parameters.AddWithValue("ReadingID", Model.ReadingID);
+                    cmd.Parameters.AddWithValue("FileData", Model.FileData);
+                    cmd.Parameters.AddWithValue("FileMimeType", Model.FileMimeType);
+
+                    connection.Open();
+
+                    int process = await cmd.ExecuteNonQueryAsync();
+
+                    status = true;
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [SaveMeterReadingFile] -- Controller [Statement] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(status);
+        }
+        #endregion SaveMeterReadingFile
 
         #region SavePaymentDetails
         /// <summary>This method is used insert the transaction about to be process into the CP_AccountPayment table.</summary>
