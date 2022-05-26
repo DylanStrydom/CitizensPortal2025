@@ -809,6 +809,77 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion GetBillingPeriod
 
+        #region GetBillingOutstandingBalances
+        /// <summary></summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetBillingOutstandingBalances")]
+        public async Task<decimal> GetBillingOutstandingBalances([FromHeader, Required] string AccountID)
+        {
+            AccountID = AccountID ?? throw new NullReferenceException("The Account ID is required");
+
+            decimal Result = 0;
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @"   IF OBJECT_ID('tempdb..#tmpAccBalances') IS NOT NULL DROP TABLE #tmpAccBalances " +
+                                     @"   " +
+                                     @"  CREATE TABLE #tmpAccBalances (		 " +
+                                     @"		TransType int NOT NULL, " +
+                                     @"		ServiceTypeId int NOT NULL, " +
+                                     @"		ServiceDesc nvarchar(200) NOT NULL, " +
+                                     @"		TotalOutstanding decimal(18, 2) NOT NULL, " +
+                                     @"		NewCharge decimal(18, 2) NOT NULL, " +
+                                     @"		[Current] decimal(18, 2) NOT NULL, " +
+                                     @"		Days30 decimal(18, 2) NOT NULL, " +
+                                     @"		Days60 decimal(18, 2) NOT NULL, " +
+                                     @"		Days90 decimal(18, 2) NOT NULL, " +
+                                     @"		Days120 decimal(18, 2) NOT NULL, " +
+                                     @"		Days150 decimal(18, 2) NOT NULL, " +
+                                     @"		Days180Plus decimal(18, 2) NOT NULL, " +
+                                     @"		Id nvarchar(200) NOT NULL, " +
+                                     @"		Deposit decimal(18, 2) NOT NULL, " +
+                                     @"		CuurentAccount varchar(100) NOT NULL " +
+                                     @"		PRIMARY KEY CLUSTERED (TransType, ServiceTypeId) " +
+                                     @"	) " +
+                                     @" " +
+                                     @"  INSERT INTO #tmpAccBalances " +
+                                     $"  EXEC Billing_TotalBalanceDebtInquiry {AccountID},0 " +
+                                     @"   " +
+                                     @"  SELECT ISNULL(SUM(ISNULL(TotalOutstanding,0)),0) AS TotalOutstanding FROM #tmpAccBalances ";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Result = Decimal.Parse(Reader["TotalOutstanding"].ToString());
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetBillingOutstandingBalances] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(Result);
+        }
+        #endregion GetBillingOutstandingBalances
+
         #region GetMunicipalityDetails
         /// <summary>This method is used to get all the billing periods for a Financial Year.</summary>
         /// <returns>A completed result set of the BillingPeriods model based on the parameters provided.</returns>

@@ -91,8 +91,6 @@ C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.MvcApplicationPartsAssemblyInfo.cache
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\staticwebassets\BE-API-CitizenPortal.StaticWebAssets.Manifest.cache
-C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\staticwebassets\BE-API-CitizenPortal.StaticWebAssets.xml
-C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\scopedcss\bundle\BE-API-CitizenPortal.styles.css
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.RazorTargetAssemblyInfo.cache
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.csproj.CopyComplete
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal\obj\Debug\netcoreapp3.1\BE-API-CitizenPortal.dll

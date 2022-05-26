@@ -16,6 +16,7 @@ using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -992,7 +993,7 @@ namespace CitizenPortal.Controllers
         #endregion API Calls
 
         #region UtiliPayment
-        public NameValueCollection WebPayment_Call(WebPayment_Parameters Params, string notifyUrl, string returnUrl)
+        public  NameValueCollection WebPayment_Call(WebPayment_Parameters Params, string notifyUrl, string returnUrl)
         {
             var _url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
             var _action = "";
@@ -1240,7 +1241,7 @@ namespace CitizenPortal.Controllers
         #endregion Get_Param_Response
 
         #region PayGate_AccountPaymentInsert
-        private async Task<WebPayment_Parameters> PayGate_AccountPaymentInsertAsync(AvailableStatementsViewModel model)
+        public async Task<WebPayment_Parameters> PayGate_AccountPaymentInsertAsync(AvailableStatementsViewModel model)
         {
             try
             {
@@ -1445,6 +1446,8 @@ namespace CitizenPortal.Controllers
         {
             try
             {
+                double d;
+
                 var luhn = Luhn.CalculateCheckDigit(referenceNumber);
                 if (String.IsNullOrEmpty(referenceNumber))
                 {
@@ -1458,7 +1461,7 @@ namespace CitizenPortal.Controllers
                     return Json(new { errorMessage = "The Amount field is required." });
                 }
 
-                if (!CommonMethods.CheckIfNumeric(Amount))
+                if (!double.TryParse(Amount, NumberStyles.Currency, CultureInfo.GetCultureInfo("en-US"), out d))
                 {
                     Response.StatusCode = (int)HttpStatusCode.BadRequest;
                     return Json(new { errorMessage = "The Amount field is requires a numerical value." });

@@ -32,7 +32,7 @@ namespace CitizenPortal.Controllers
         #endregion Declarations
 
         #region Constructor
-        public QueriesAndComplaints(ILogger<QueriesAndComplaints> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig,IWebHostEnvironment env)
+        public QueriesAndComplaints(ILogger<QueriesAndComplaints> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig, IWebHostEnvironment env)
         {
             _logger = logger;
             _userManager = userManager;
@@ -417,7 +417,7 @@ namespace CitizenPortal.Controllers
                             ViewBag.Error = "An error occurred, please contact the system administrator.";
                         }
                     }
-                }                
+                }
             }
             catch (Exception ex)
             {
@@ -551,11 +551,14 @@ namespace CitizenPortal.Controllers
         #region Dashboard
         /// <summary></summary>
         /// <returns></returns>
-        [Authorize(Roles="Clark")]
+        [Authorize(Roles = "Clark,Administrator")]
         [HttpGet]
         public async Task<IActionResult> Dashboard()
         {
             QueriesDashboardViewModel Model = new QueriesDashboardViewModel();
+            var dep = await GetDepartments();
+            var DepartmentsDDL = (from tbl1 in dep select new { DepartmentName = tbl1.DepartmentName, IDValue = tbl1.DepartmentID }).ToList();
+            ViewBag.DepartmentsDDL = DepartmentsDDL;
 
             Model.lstQueries = await GetAllQueriesAndComplaints();
 
@@ -565,10 +568,8 @@ namespace CitizenPortal.Controllers
         /// <summary></summary>
         /// <returns></returns> 
         [HttpPost]
-        public async Task<IActionResult> Dashboard(IFormCollection colForm)
+        public async Task<IActionResult> Dashboard(QueriesDashboardViewModel Model,IFormCollection colForm)
         {
-            QueriesDashboardViewModel Model = new QueriesDashboardViewModel();
-
             if (!String.IsNullOrEmpty(colForm["BtnInProgress"]))
             {
                 string RequestID = colForm["BtnInProgress"];
@@ -590,6 +591,19 @@ namespace CitizenPortal.Controllers
                     ViewBag.Success = $"The Query/Complaint with Reference number : {RequestID} has been successfully updated";
                 }
             }
+            else if (!String.IsNullOrEmpty(colForm["BtnAction"]))
+            {
+                int Res = await UpdateQueryComplaint(Model.Reason,Model.DepartmentID,Model.Status,Model.ReferenceNumber);
+
+                if (Res > 0)
+                {
+                    ViewBag.Success = $"The Query/Complaint with Reference number : {Model.ReferenceNumber} has been successfully updated";
+                }
+            }
+
+            var dep = await GetDepartments();
+            var DepartmentsDDL = (from tbl1 in dep select new { DepartmentName = tbl1.DepartmentName, IDValue = tbl1.DepartmentID }).ToList();
+            ViewBag.DepartmentsDDL = DepartmentsDDL;
 
             Model.lstQueries = await GetAllQueriesAndComplaints();
 
@@ -597,6 +611,45 @@ namespace CitizenPortal.Controllers
         }
 
         #region API Calls
+        public async Task<List<Departments>> GetDepartments()
+        {
+            List<Departments> DepartmentsObj = new List<Departments>();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetDepartments");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    DepartmentsObj = JsonConvert.DeserializeObject<List<Departments>>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetDepartments] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(DepartmentsObj);
+        }
+
         /// <summary>This method is used to make a call GetAllQueriesAndComplaints API method .</summary>
         /// <returns> A list of queries made by the all users.</returns>
         public async Task<List<UserQueriesAndComplaints>> GetAllQueriesAndComplaints()
@@ -724,6 +777,53 @@ namespace CitizenPortal.Controllers
             }
 
             return await Task.FromResult(true);
+        }
+
+        /// <summary></summary>
+        public async Task<int> UpdateQueryComplaint(string Reason, string DepartmentID, string Status, string ReferenceNumber)
+        {
+            int Result = 0;
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/UpdateQueryAndComplaint");
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("UserID", user.UserName);
+                request.AddHeader("Reason", Reason);
+                request.AddHeader("DepartmentID", DepartmentID);
+                request.AddHeader("Status", Status);
+                request.AddHeader("ReferenceNumber", ReferenceNumber);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (!response.IsSuccessful)
+                {
+                    ViewBag.ErrorUpdate = "Your request has not been processed, please contact the system administrator.";
+                    return await Task.FromResult(0);
+                }
+                else
+                {
+                    Result = JsonConvert.DeserializeObject<int>(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.ErrorUpdate = "Your request has not been processed, please contact the system administrator.";
+
+                _logger.LogError($"Method [UpdateQueryComplaint] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return await Task.FromResult(0);
+            }
+
+            return await Task.FromResult(Result);
         }
         #endregion API Calls
 

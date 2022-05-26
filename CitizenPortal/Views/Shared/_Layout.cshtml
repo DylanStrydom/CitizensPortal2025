@@ -121,7 +121,11 @@
                             <i class="fa fa-users"></i> <span>Settings</span> <i class="fa fa-angle-left pull-right"></i>
                         </a>
                         <ul class="treeview-menu">
-                            <li><a asp-action="AddLatestNews" asp-controller="Settings"><i class="fa fa-circle-o"></i> Add News Article</a></li>
+                             @if (roles.Contains("Administrator"))
+                            {
+                              <li><a asp-action="AddLatestNews" asp-controller="Settings"><i class="fa fa-circle-o"></i> Add News Article</a></li>
+                              <li><a asp-action="AddDepartment" asp-controller="Settings"><i class="fa fa-circle-o"></i> Add Department</a></li>
+                            }
                         </ul>
                     </li>
                     <button type="submit" class="btn btn-primary" style="width:80%;margin:15px;" onclick="location.href='@Url.Action("SignOut", "Profile")'">Log Out</button>

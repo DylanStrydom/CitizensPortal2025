@@ -1,4 +1,5 @@
 ﻿using BE_API_CitizenPortal.Models.Common;
+using BE_API_CitizenPortal.Models.Statement;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Data;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
 using static BE_API_CitizenPortal.Models.Common.Common;
@@ -228,6 +230,102 @@ namespace BE_API_CitizenPortal.Controllers
             return Ok(NewsID);
         }
         #endregion CaptureLatestNews
+
+        #region GetUsers
+        /// <summary>This Method is used to retrieve the details of users.</summary>
+        /// <returns>An OkResult instance(Status 200) with the SiteDetails Model data.</returns>
+        [HttpGet]
+        [Route("GetUsers")]
+        public async Task<IActionResult> GetUsers()
+        {
+
+            List<Users> LstUsers = new List<Users>();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT Name +' ' + Surname AS FullName, " +
+                                     @"        Id " +
+                                     @" FROM AspNetUsers";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Users UsersObj = new Users();
+                            UsersObj.FullName = Reader["FullName"].ToString();
+                            UsersObj.UserID = Reader["Id"].ToString();
+
+                            LstUsers.Add(UsersObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetUsers] -- Controller [Common] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(LstUsers);
+        }
+        #endregion GetUsers
+
+        #region  AddDepartment
+        /// <summary></summary>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("AddDepartment")]
+        public async Task<int> UpdateQueryAndComplaint([FromBody, Required] Departments Model)
+        {
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            int res = 0;
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("QueriesAndComplaints_AddDepartments", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("DepartmentCode", Model.DepartmentCode);
+                    cmd.Parameters.AddWithValue("DepartmentName", Model.DepartmentName);
+                    cmd.Parameters.AddWithValue("DepartmentDescription", Model.DepartmentDescription);
+                    cmd.Parameters.AddWithValue("UserID", Model.DepartmentAdminUsername);
+
+                    connection.Open();
+
+                    res = cmd.ExecuteNonQuery();
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [AddDepartment] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                throw ex;
+            }
+
+            return await Task.FromResult(res);
+        }
+        #endregion AddDepartment
 
         #endregion API Calls
     }

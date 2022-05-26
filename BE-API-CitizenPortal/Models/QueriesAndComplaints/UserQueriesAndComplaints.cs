@@ -14,5 +14,6 @@ namespace BE_API_CitizenPortal.Models.QueriesAndComplaints
         public string RequestedDate { get; set; }
         public string LastModifiedBy { get; set; }
         public string LastModifiedDate { get; set; }
+        public string DepartmentName{get;set;}
     }
 }

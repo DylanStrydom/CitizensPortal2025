@@ -146,7 +146,6 @@ C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcor
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\CitizenPortal.RazorAssemblyInfo.cs
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\staticwebassets\CitizenPortal.StaticWebAssets.Manifest.cache
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\staticwebassets\CitizenPortal.StaticWebAssets.xml
-C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\scopedcss\bundle\CitizenPortal.styles.css
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\CitizenPortal.TagHelpers.input.cache
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\CitizenPortal.TagHelpers.output.cache
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\CitizenPortal.RazorCoreGenerate.cache
@@ -496,3 +495,5 @@ C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcor
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\runtimes\unix\lib\netcoreapp2.1\System.Security.Principal.Windows.dll
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\runtimes\win\lib\netcoreapp2.1\System.Security.Principal.Windows.dll
 C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\bin\Debug\netcoreapp3.1\runtimes\win\lib\netcoreapp3.0\System.Windows.Extensions.dll
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\Razor\Views\Home\PayAccount.cshtml.g.cs
+C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\CitizenPortal\obj\Debug\netcoreapp3.1\Razor\Views\Settings\AddDepartment.cshtml.g.cs

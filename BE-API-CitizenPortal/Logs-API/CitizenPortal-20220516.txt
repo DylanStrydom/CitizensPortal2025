@@ -1,0 +1,6 @@
+2022-05-16T11:16:41.3947097+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-05-16T11:16:41.4250687+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-05-16T11:16:41.4293651+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal" (b5d60022)
+2022-05-16T11:34:01.0513699+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-05-16T11:34:01.0644135+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-05-16T11:34:01.0676047+02:00  [INF] Content root path: "C:\Users\Jaryd.Naicker\source\repos\CustomerPotal\BE-API-CitizenPortal" (b5d60022)

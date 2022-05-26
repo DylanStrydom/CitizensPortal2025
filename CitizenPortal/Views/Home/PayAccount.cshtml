@@ -1,0 +1,38 @@
+﻿<!-- ***************************************************************************************************************   -->
+<!-- Module Name : ../Views/Home/PayAccount.cshtml                                                                -->
+<!-- Created By : Jaryd Naicker                                                                                        -->
+<!-- Date :                                                                                               -->
+<!-- Comment :                             -->
+<!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
+<!--                  1.000                               Jaryd Naicker        Initial Version                         -->
+<!-- ****************************************************************************************************************  -->
+
+@using CitizenPortal.Models.Statement;
+@model PaymentViewModel;
+@{
+    ViewBag.Title = "Pay Account";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Pay Accounts</title>
+    <script>
+        function Process() {
+            document.getElementById("ProcessForm").submit();
+        }
+    </script>
+</head>
+<body onload="Process();">
+    <form name="ProcessForm" id="ProcessForm" action=@Model._Url method='post'>
+        @for (int i = 0; i < Model.ValueCollection.Count; i++)
+        {
+            string Key = Model.ValueCollection.GetKey(i);
+            string Value = Model.ValueCollection.Get(i);
+
+            <input type='hidden' name=@Key value=@Value />
+        }
+    </form>
+</body>
+</html>

@@ -1,0 +1,294 @@
+﻿@using CitizenPortal.Models.QueriesAndComplaints;
+@model Departments;
+@{
+    ViewBag.Title = "Add Department";
+}
+@{
+    List<SelectListItem> AccountType = new List<SelectListItem>();
+    AccountType.Add(new SelectListItem { Text = "Account Holder", Value = "Account Holder", Selected = true });
+    AccountType.Add(new SelectListItem { Text = "Non-Account Holder", Value = "Non-Account Holder" });
+
+
+    List<SelectListItem> CommunicationPreference = new List<SelectListItem>();
+    CommunicationPreference.Add(new SelectListItem { Text = "Email", Value = "Email", Selected = true });
+    CommunicationPreference.Add(new SelectListItem { Text = "Mobile Number", Value = "Mobile Number" });
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Add Department</title>
+    <script src="~/js/Common/CommonValidation.js"></script>
+    <script>
+        function SetErrormessage(ErrorMessage) {
+            $("#ErrorMessageBoxValidation").html("<div class='box-primary' style='border-top: 1px solid #e0e0e0 !important;'><div class='callout callout-warning'><p>" + ErrorMessage + " </p></div></div> ");
+        }
+
+        function Validate() {
+
+            var ddlCustomerType = document.getElementById("ddlCustomerType").value;
+            var ddlAvailableAccounts = document.getElementById("ddlAvailableAccounts").value;
+            var ddlCommunicationPreference = document.getElementById("ddlCommunicationPreference").value;
+            var ddlRequestType = document.getElementById("ddlRequestType").value;
+
+            var txtName_Surname = $("#txtName_Surname").val();
+            var txtID_PassportNumber = $("#txtID_PassportNumber").val();
+            var txtMobileNumber = $("#txtMobileNumber").val();
+            var txtEmail = $("#txtEmail").val();
+            var txtSelectedCommunicationPreference = $("#txtSelectedCommunicationPreference").val();
+            var txtDescription = $("#txtDescription").val();
+
+            var CustomerType = $("#ddlCustomerType");
+            var AvailableAccounts = $("#ddlAvailableAccounts");
+            var CommunicationPreference = $("#ddlCommunicationPreference");
+            var RequestType = $("#ddlRequestType");
+            var Name_Surname = $("#txtName_Surname");
+            var ID_PassportNumber = $("#txtID_PassportNumber");
+            var MobileNumber = $("#txtMobileNumber");
+            var Email = $("#txtEmail");
+            var SelectedCommunicationPreference = $("#txtSelectedCommunicationPreference");
+            var Description = $("#txtDescription");
+
+            $("#ErrorMessageBoxValidation").html(" ");
+
+            if (ddlCustomerType == "Account Holder") {
+
+                if (ddlAvailableAccounts == "") {
+                    var ErrorMessage = "Please select an account before clicking on the Submit button.";
+                    SetErrormessage(ErrorMessage);
+                    CustomerType.focus();
+
+                    return false;
+                }
+
+                if (ddlCommunicationPreference == "Email" && txtSelectedCommunicationPreference == "") {
+                    var ErrorMessage = "The Email field is required, please enter an email address.";
+                    SetErrormessage(ErrorMessage);
+                    SelectedCommunicationPreference.focus();
+
+                    return false;
+                }
+
+                if (ddlCommunicationPreference == "Mobile Number" && txtSelectedCommunicationPreference == "") {
+                    var ErrorMessage = "The Mobile Number field is required, please enter a mobile number.";
+                    SetErrormessage(ErrorMessage);
+                    SelectedCommunicationPreference.focus();
+
+                    return false;
+                }
+            }
+            else if (ddlCustomerType == "Non-Account Holder") {
+                if (txtName_Surname == "") {
+                    var ErrorMessage = "The Name and Surname field is required, please enter your name and surname.";
+                    SetErrormessage(ErrorMessage);
+                    Name_Surname.focus();
+
+                    return false;
+                }
+
+                if (txtID_PassportNumber == "") {
+                    var ErrorMessage = "The ID/Passport field is required, please enter your ID/Passport number.";
+                    SetErrormessage(ErrorMessage);
+                    ID_PassportNumber.focus();
+
+                    return false;
+                }
+
+                if (txtMobileNumber == "") {
+                    var ErrorMessage = "The Mobile Number field is required, please enter your mobile number.";
+                    SetErrormessage(ErrorMessage);
+                    MobileNumber.focus();
+
+                    return false;
+                }
+
+                if (txtEmail == "") {
+                    var ErrorMessage = "The Email Address field is required, please enter your email address.";
+                    SetErrormessage(ErrorMessage);
+                    Email.focus();
+
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    </script>
+</head>
+<body>
+    <!-- Main content- Filter Section -->
+    <section class="content">
+        <div class="row">
+            <div class="col-md-10">
+                <div class="box box-primary" style="border-top-color: #457EA5 !important;">
+                    <div class="box-header">
+                        <h3 class="box-title">Settings - Add Department</h3>
+                        <br />
+                    </div>
+                    @if (ViewBag.Flow == "AddDepartment")
+                    {
+                        <form role="form" asp-action="AddDepartment" method="post" enctype="multipart/form-data">
+                            @Html.AntiForgeryToken()
+                            <div class="box-body">
+                                <div id="ErrorMessageBoxValidation">
+                                    @if (!String.IsNullOrEmpty(ViewBag.Error))
+                                    {
+                                        <div class="alert alert-warning alert-dismissable">
+                                            <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                            @ViewBag.Error
+                                        </div>
+                                    }
+                                </div>
+                                <table width="100%">
+                                    <thead>
+                                        <tr>
+                                            <td width="400px"></td>
+                                            <td width="10px"></td>
+                                            <td></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr >
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Department Code :<span style="color:red"> *</span></label>
+                                                        </span>
+                                                        <input type="text" asp-for="DepartmentCode" id="txtDepartmentCode" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr >
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Department Name :<span style="color:red"> *</span></label>
+                                                        </span>
+                                                        <input type="text" asp-for="DepartmentName" id="txtDepartmentName" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr >
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Department Description :<span style="color:red"> *</span></label>
+                                                        </span>
+                                                        <input type="text" asp-for="DepartmentDescription" id="txtDepartmentDescription" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr style="height:10px !important;"></tr>
+                                        <tr >
+                                            <td>
+                                                <div>
+                                                    <div class="input-group" style="width:450px !important ">
+                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                            <label style="display: inherit!important">Department Admin :<span style="color:red"> *</span></label>
+                                                        </span>
+                                                        @Html.DropDownListFor(x => x.DepartmentAdminUsername, new SelectList(ViewBag.UserDDL, "IDValue", "Fullname"), new { @class = "form-control", @id = "ddlDepAdmin", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td align="left">
+                                                <button type="submit" class="btn btn-primary" onclick="return Validate();">Submit</button>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                    }
+                    else if (ViewBag.Flow == "Result")
+                    {
+                        <div class="box-body">
+                            @if (String.IsNullOrEmpty(ViewBag.Error))
+                            {
+                                <div class="alert alert-success alert-dismissable">
+                                    <h4>	<i class="icon fa fa-check"></i> Success</h4>
+                                    Your request has been successfully submitted
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning alert-dismissable">
+                                    <h4><i class="icon fa fa-warning"></i> Error</h4>
+                                    Your request has been unsuccessfully submitted, Please contact the system administrator.
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
+                        <table width="100%">
+                            <tbody>
+                                <tr>
+                                    <td></td>
+                                    <td style="width:122px !important;" valign="middle" align="right">
+                                        <button type="button" class="btn" style="width: 120px; background-color: #484848; color:#FFFFFF" onclick="location.href='@Url.Action("Dashboard", "Home")'">
+                                            Exit
+                                        </button>
+                                    </td>
+                            </tbody>
+                        </table>
+                    </div>
+                    <script>
+                        $(function () {
+                            var ddlCustomerType = $("#ddlCustomerType").val();
+
+                            if (ddlCustomerType == "Account Holder") {
+                                $(".NonAccH").hide();
+                                $(".AccH").show();
+                            }
+                            else {
+                                $(".NonAccH").show();
+                                $(".AccH").hide();
+                            }
+                        });
+
+                        $("#ddlCustomerType").change(function () {
+                            var selectedItem = $(this).val();
+
+                            if (selectedItem == "Account Holder") {
+                                $(".NonAccH").hide();
+                                $(".AccH").show();
+                            }
+                            else {
+                                $(".NonAccH").show();
+                                $(".AccH").hide();
+                            }
+                        });
+
+                        $("#ddlCommunicationPreference").change(function () {
+                            var selectedItem = $(this).val();
+
+                            if (selectedItem == "Email") {
+                                $("#lblComPreference").html("Email :");
+                            }
+                            else {
+                                $("#lblComPreference").html("Mobile Number :");
+                            }
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

@@ -1,4 +1,5 @@
 ﻿using BE_API_CitizenPortal.Models.QueriesAndComplaints;
+using BE_API_CitizenPortal.Models.Statement;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -404,6 +405,7 @@ namespace BE_API_CitizenPortal.Controllers
                             Queries.RequestedDate = Reader["RequestDate"].ToString();
                             Queries.LastModifiedBy = Reader["LastModifiedBy"].ToString();
                             Queries.LastModifiedDate = Reader["LastModifiedDate"].ToString();
+                            Queries.DepartmentName = Reader["DepartmentName"].ToString();
 
                             lstQueries.Add(Queries);
                         }
@@ -518,6 +520,111 @@ namespace BE_API_CitizenPortal.Controllers
             return Ok();
         }
         #endregion UpdateQueryAndComplaintStatusToResolved
+
+        #region GetDepartments
+        /// <summary></summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetDepartments")]
+        public async Task<List<Departments>> GetDepartments()
+        {
+            List<Departments> lstDepartments = new List<Departments>();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT a.DepartmentID " +
+                                     @"       ,a.DepartmentCode " +
+                                     @"       ,a.DepartmentName " +
+                                     @"       ,a.DepartmentDescription " +
+                                     @"       ,b.UserName " +
+                                     @"	      ,b.Email " +
+                                     @"  FROM CP_QueriesAndRequests_Departments a  " +
+                                     @"  INNER JOIN AspNetUsers b ON a.DepartmentAdminID = b.Id";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Departments DepartmentsObj = new Departments();
+                            DepartmentsObj.DepartmentID = int.Parse(Reader["DepartmentID"].ToString());
+                            DepartmentsObj.DepartmentCode = Reader["DepartmentCode"].ToString();
+                            DepartmentsObj.DepartmentName = Reader["DepartmentName"].ToString();
+                            DepartmentsObj.DepartmentDescription = Reader["DepartmentDescription"].ToString();
+                            DepartmentsObj.DepartmentAdminUsername = Reader["UserName"].ToString();
+                            DepartmentsObj.DepartmentAdminEmail = Reader["Email"].ToString();
+
+                            lstDepartments.Add(DepartmentsObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetDepartments] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(lstDepartments);
+        }
+        #endregion GetDepartments
+
+        #region  UpdateQueryAndComplaint
+        /// <summary></summary>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("UpdateQueryAndComplaint")]
+        public async Task<int> UpdateQueryAndComplaint([FromHeader, Required] string UserID, [FromHeader, Required] string Reason, [FromHeader, Required] string DepartmentID, [FromHeader, Required] string Status, [FromHeader, Required] string ReferenceNumber)
+        {
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            int res = 0;
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("QueriesAndComplaints_UpdateQueryComplaint", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("DepartmentID", DepartmentID);
+                    cmd.Parameters.AddWithValue("Reason", Reason);
+                    cmd.Parameters.AddWithValue("Status", Status);
+                    cmd.Parameters.AddWithValue("ReferenceNumber", ReferenceNumber);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+
+                    connection.Open();
+
+                    res = cmd.ExecuteNonQuery();
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [ UpdateQueryAndComplaint] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                throw ex;
+            }
+
+            return await Task.FromResult(res);
+        }
+        #endregion UpdateQueryAndComplaint
+
         #endregion API Calls
     }
 }
