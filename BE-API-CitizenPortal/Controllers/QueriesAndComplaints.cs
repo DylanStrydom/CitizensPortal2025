@@ -9,8 +9,6 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.SqlClient;
-using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace BE_API_CitizenPortal.Controllers
@@ -624,6 +622,56 @@ namespace BE_API_CitizenPortal.Controllers
             return await Task.FromResult(res);
         }
         #endregion UpdateQueryAndComplaint
+
+        #region GetUserByReferenceID
+        /// <summary></summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetUserByReferenceID")]
+        public async Task<string> GetUserByReferenceID([FromHeader,Required] string ReferenceID)
+        {
+            ReferenceID = ReferenceID ?? throw new NullReferenceException("The ReferenceID parameter is required");
+
+            string User = null;
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT C.Email " +
+                                     @" FROM CP_QueriesAndRequests_Requests A LEFT JOIN CP_QueriesAndRequests_Departments B ON B.DepartmentID = A.DepartmentID " +
+                                     @" LEFT JOIN dbo.AspNetUsers C ON C.Id = B.DepartmentAdminID " +
+                                     $" WHERE A.RequestID = {ReferenceID} ";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            User = Reader["DepartmentCode"].ToString();
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetUserByReferenceID] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(User);
+        }
+        #endregion GetUserByReferenceID
 
         #endregion API Calls
     }

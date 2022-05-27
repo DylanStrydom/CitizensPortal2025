@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -29,15 +30,17 @@ namespace CitizenPortal.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private IConfiguration _configuration;
         private readonly IWebHostEnvironment _hostingEnvironment;
+        private readonly IEmailSender _emailSender;
         #endregion Declarations
 
         #region Constructor
-        public QueriesAndComplaints(ILogger<QueriesAndComplaints> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig, IWebHostEnvironment env)
+        public QueriesAndComplaints(ILogger<QueriesAndComplaints> logger, UserManager<ApplicationUser> userManager, IConfiguration iConfig, IWebHostEnvironment env, IEmailSender emailSender)
         {
             _logger = logger;
             _userManager = userManager;
             _configuration = iConfig;
             _hostingEnvironment = env;
+            _emailSender = emailSender;
         }
         #endregion Constructor
 
@@ -597,6 +600,15 @@ namespace CitizenPortal.Controllers
 
                 if (Res > 0)
                 {
+                    var Email = await GetUserByReferenceID(Model.ReferenceNumber);
+                    if (!String.IsNullOrEmpty(Email))
+                    {
+                        await _emailSender.SendEmailAsync(
+                                      Email,
+                                      $"Queries and Complaints - Reference Number : {Model.ReferenceNumber}",
+                                      $"Dear Department Administrator </br> Query,Complaint with Reference number : {Model.ReferenceNumber} is in status : {Model.Status}.Please give Attention.");
+                    }
+
                     ViewBag.Success = $"The Query/Complaint with Reference number : {Model.ReferenceNumber} has been successfully updated";
                 }
             }
@@ -648,6 +660,46 @@ namespace CitizenPortal.Controllers
             }
 
             return await Task.FromResult(DepartmentsObj);
+        }
+
+        public async Task<string> GetUserByReferenceID(string ReferenceNumber)
+        {
+            string Email = null;
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetUserByReferenceID");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("ReferenceID", ReferenceNumber);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    Email = JsonConvert.DeserializeObject<string>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetDepartments] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(Email);
         }
 
         /// <summary>This method is used to make a call GetAllQueriesAndComplaints API method .</summary>

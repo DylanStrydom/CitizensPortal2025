@@ -412,7 +412,7 @@
                                     }
 
                                     if (parseInt(data.convenienceFee) > 0) {
-                                        Amount.value = parseFloat(data.convenienceFee) + parseFloat(AmountVal)
+                                        Amount.value = parseFloat(AmountVal)
                                         document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + data.convenienceFee + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
                                         document.getElementById("BtnPayment").disabled = false;
                                     }
@@ -432,8 +432,8 @@
                     
                 });
 
-            /*Chart Start*/
-            @*var Month = @Html.Raw(Model.LabelsBilling) ;
+
+           @* var Month = @Html.Raw(Model.LabelsBilling) ;
               var Consumption = @Html.Raw( @Model.TotalBillAmount);
               var PaidAmount = @Html.Raw( @Model.PaidAmount);
               //var strMax = Consumption.length - 1;
@@ -487,9 +487,8 @@
                           { name: "Billing Amount", data: Consumption },
                           { name: "Paid Amount", data: PaidAmount }
                       ]
-              });*@
-            /*Chart End*/
-            });
+              });
+            });*@
 
 
         </script>

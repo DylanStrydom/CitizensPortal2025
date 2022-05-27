@@ -189,7 +189,7 @@
                                         }
 
                                         if (parseInt(data.convenienceFee) > 0) {
-                                            Amount.value = parseFloat(data.convenienceFee) + parseFloat(AmountVal)
+                                            Amount.value = parseFloat(AmountVal)
                                             document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + data.convenienceFee + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
                                             document.getElementById("BtnPayment").disabled = false;
                                         }
