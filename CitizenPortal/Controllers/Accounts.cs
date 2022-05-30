@@ -366,6 +366,7 @@ namespace CitizenPortal.Controllers
                 try
                 {
                     Model.AccountNumber = AccountNumber;
+                    _logger.LogError($"User ID : {user.Id}");
                     var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
                     var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
                     ViewBag.AvailableAccountsddl = AvailableAccountsddl;
@@ -377,7 +378,7 @@ namespace CitizenPortal.Controllers
                 {
                     ViewBag.Error = "An error occurred, please contact the system administrator.";
 
-                    _logger.LogError($"Method [AvailableStatements(POST)] -- Controller [Accounts] --- Error : {ex.Message}");
+                    _logger.LogError($"Method [AvailableStatements(GET)] -- Controller [Accounts] --- Error : {ex.Message}");
                 }
 
                 ViewBag.Response = "TRUE";
