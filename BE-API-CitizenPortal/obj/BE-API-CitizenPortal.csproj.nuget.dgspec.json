@@ -1,28 +1,31 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj": {}
+    "C:\\Data\\www\\GIT\\CustomerPortal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj": {
+    "C:\\Data\\www\\GIT\\CustomerPortal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj": {
       "version": "1.0.0.16",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
+        "projectUniqueName": "C:\\Data\\www\\GIT\\CustomerPortal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
         "projectName": "BE-API-CitizenPortal",
-        "projectPath": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
-        "packagesPath": "C:\\Users\\Jaryd.Naicker\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Jaryd.Naicker\\source\\repos\\CustomerPotal\\BE-API-CitizenPortal\\obj\\",
+        "projectPath": "C:\\Data\\www\\GIT\\CustomerPortal\\BE-API-CitizenPortal\\BE-API-CitizenPortal.csproj",
+        "packagesPath": "C:\\Users\\Chris.Moodley\\.nuget\\packages\\",
+        "outputPath": "C:\\Data\\www\\GIT\\CustomerPortal\\BE-API-CitizenPortal\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
         "configFilePaths": [
-          "C:\\Users\\Jaryd.Naicker\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Chris.Moodley\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "netcoreapp3.1"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "https://api.nuget.org/v3/index.json": {}
+          "https://api.nuget.org/v3/index.json": {},
+          "https://pkgs.dev.azure.com/Sebata-Dev/_packaging/EMSPackagesFeed/nuget/v3/index.json": {}
         },
         "frameworks": {
           "netcoreapp3.1": {
@@ -75,7 +78,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\6.0.300\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\5.0.405\\RuntimeIdentifierGraph.json"
         }
       }
     }
