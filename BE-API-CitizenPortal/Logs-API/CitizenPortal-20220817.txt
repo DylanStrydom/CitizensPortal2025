@@ -1,0 +1,6 @@
+2022-08-17T10:17:02.9381168+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-08-17T10:17:02.9492419+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-08-17T10:17:02.9517536+02:00  [INF] Content root path: "C:\Data\www\GIT\CustomerPortal\BE-API-CitizenPortal" (b5d60022)
+2022-08-17T10:58:29.1443173+02:00  [INF] Application started. Press Ctrl+C to shut down. (dcaefe54)
+2022-08-17T10:58:29.1726182+02:00  [INF] Hosting environment: "Development" (c3307c92)
+2022-08-17T10:58:29.1791639+02:00  [INF] Content root path: "C:\Data\www\GIT\CustomerPortal\BE-API-CitizenPortal" (b5d60022)
