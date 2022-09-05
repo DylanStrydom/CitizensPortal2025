@@ -11,6 +11,9 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
 using static BE_API_CitizenPortal.Models.Common.Common;
+using System.Text.RegularExpressions;
+using System.Collections.Specialized;
+using System.Text;
 
 namespace BE_API_CitizenPortal.Controllers
 {
@@ -327,6 +330,107 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion AddDepartment
 
+        #region ValidateLogin
+        /// <summary>This Method is used to validate Login.</summary>
+        /// <returns>An OkResult instance(Status 200) with the SiteDetails Model data.</returns>
+        [HttpPost]
+        [Route("ValidateLogin")]
+        public async Task<IActionResult> ValidateLogin([FromHeader, Required] string UserName, [FromHeader, Required] string Password)
+        {
+
+            List<Users> LstUsers = new List<Users>();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = $" SELECT Id, Name + ' ' + Surname AS FullName FROM AspNetUsers where UserName = '{UserName}' AND NormalizedPassword = '{CommonTasks.EncodeString(Password)}'";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Users UsersObj = new Users();
+                            UsersObj.FullName = Reader["FullName"].ToString();
+                            UsersObj.UserID = Reader["Id"].ToString();
+
+                            LstUsers.Add(UsersObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [ValidateLogin] -- Controller [Common] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(LstUsers);
+        }
+        #endregion ValidateLogin
+
         #endregion API Calls
     }
+
+    #region "Encrypt and Decrypt"
+
+    public class CommonTasks
+    {
+        public static string EncodeString(string toEncode)
+        {
+            var toEncodeAsBytes = Encoding.ASCII.GetBytes(toEncode);
+            var returnValue = Convert.ToBase64String(toEncodeAsBytes);
+            return returnValue;
+        }
+
+        public static string DecodeString(string encodeData)
+        {
+            string returnValue;
+            if (IsBase64String(encodeData))
+            {
+                var encodeDataAsBytes = Convert.FromBase64String(encodeData);
+                returnValue = Encoding.ASCII.GetString(encodeDataAsBytes);
+            }
+            else
+            {
+                returnValue = encodeData;
+            }
+
+            return returnValue;
+        }
+
+        public static bool IsBase64String(string s)
+        {
+            s = s.Trim();
+            return (s.Length % 4 == 0) && Regex.IsMatch(s, @"^[a-zA-Z0-9\+/]*={0,3}$", RegexOptions.None);
+
+        }
+
+        public static NameValueCollection ConvertQueryString(string queryString)
+        {
+            NameValueCollection kv = new NameValueCollection();
+            string[] pairs = queryString.Split('&');
+            foreach (string pair in pairs)
+            {
+                string[] kvPair = pair.Split('=');
+                if (kvPair.Length > 1)
+                    kv.Add(kvPair[0], kvPair[1]);
+            }
+            return kv;
+        }
+    }
+
+    #endregion
 }

@@ -814,11 +814,12 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetBillingOutstandingBalances")]
-        public async Task<decimal> GetBillingOutstandingBalances([FromHeader, Required] string AccountID)
+        public async Task<IActionResult> GetBillingOutstandingBalances([FromHeader, Required] string AccountID)
         {
             AccountID = AccountID ?? throw new NullReferenceException("The Account ID is required");
 
-            decimal Result = 0;
+            List<OutstandingBalance> LstOutstandingBalance = new List<OutstandingBalance>();
+            OutstandingBalance OutstandingBalancesObj = new OutstandingBalance();
 
             string connectionString = _configuration.GetConnectionString("EMSDatabase");
 
@@ -862,7 +863,8 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                            Result = Decimal.Parse(Reader["TotalOutstanding"].ToString());
+                            OutstandingBalancesObj.TotalOutstanding = Decimal.Parse(Reader["TotalOutstanding"].ToString());
+                            LstOutstandingBalance.Add(OutstandingBalancesObj);
                         }
                     }
 
@@ -876,7 +878,7 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
-            return await Task.FromResult(Result);
+            return Ok(LstOutstandingBalance);
         }
         #endregion GetBillingOutstandingBalances
 

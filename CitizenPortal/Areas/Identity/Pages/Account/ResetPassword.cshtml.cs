@@ -75,6 +75,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
                 return RedirectToPage("./ResetPasswordConfirmation");
             }
 
+            user.NormalizedPassword = CommonTasks.EncodeString(Input.Password);
             var result = await _userManager.ResetPasswordAsync(user, Input.Code, Input.Password);
             if (result.Succeeded)
             {

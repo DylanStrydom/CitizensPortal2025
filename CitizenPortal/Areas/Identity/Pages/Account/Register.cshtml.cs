@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Text.Encodings.Web;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using CitizenPortal.Data;
 using Microsoft.AspNetCore.Authentication;
@@ -104,7 +106,8 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
                     Surname = Input.Surname,
                     IdentificationType = Input.IdentificationType,
                     ID_PassportNumber = Input.ID_PassportNumber,
-                    MobileNumber = Input.MobileNumber
+                    MobileNumber = Input.MobileNumber,
+                    NormalizedPassword = CommonTasks.EncodeString(Input.Password)
                 };
                 var result = await _userManager.CreateAsync(user, Input.Password);
                 if (result.Succeeded)
@@ -144,4 +147,54 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
             return Page();
         }
     }
+
+    #region "Encrypt and Decrypt"
+    
+    public class CommonTasks
+    {
+        public static string EncodeString(string toEncode)
+        {
+            var toEncodeAsBytes = Encoding.ASCII.GetBytes(toEncode);
+            var returnValue = Convert.ToBase64String(toEncodeAsBytes);
+            return returnValue;
+        }
+
+        public static string DecodeString(string encodeData)
+        {
+            string returnValue;
+            if (IsBase64String(encodeData))
+            {
+                var encodeDataAsBytes = Convert.FromBase64String(encodeData);
+                returnValue = Encoding.ASCII.GetString(encodeDataAsBytes);
+            }
+            else
+            {
+                returnValue = encodeData;
+            }
+
+            return returnValue;
+        }
+
+        public static bool IsBase64String(string s)
+        {
+            s = s.Trim();
+            return (s.Length % 4 == 0) && Regex.IsMatch(s, @"^[a-zA-Z0-9\+/]*={0,3}$", RegexOptions.None);
+
+        }
+
+        public static NameValueCollection ConvertQueryString(string queryString)
+        {
+            NameValueCollection kv = new NameValueCollection();
+            string[] pairs = queryString.Split('&');
+            foreach (string pair in pairs)
+            {
+                string[] kvPair = pair.Split('=');
+                if (kvPair.Length > 1)
+                    kv.Add(kvPair[0], kvPair[1]);
+            }
+            return kv;
+        }
+    }
+
+    #endregion
 }
