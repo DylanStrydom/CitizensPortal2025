@@ -14,6 +14,7 @@ using static BE_API_CitizenPortal.Models.Common.Common;
 using System.Text.RegularExpressions;
 using System.Collections.Specialized;
 using System.Text;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BE_API_CitizenPortal.Controllers
 {
@@ -102,7 +103,8 @@ namespace BE_API_CitizenPortal.Controllers
         {
 
             List<LatestNews> LstLatestNews = new List<LatestNews>();
-
+            var appSettings = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+            var portalUrl = appSettings.GetValue<string>("PortalUrl");
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
             try
@@ -134,7 +136,7 @@ namespace BE_API_CitizenPortal.Controllers
                             LatestNewsObj.NewsID = int.Parse(Reader["NewsID"].ToString());
                             LatestNewsObj.Description = Reader["Description"].ToString();
                             LatestNewsObj.Message = Reader["Message"].ToString();
-                            LatestNewsObj.ImagePath = Reader["ImagePath"].ToString();
+                            LatestNewsObj.ImagePath = portalUrl + Reader["ImagePath"].ToString().Replace("..", "");
                             LatestNewsObj.IsLatest = bool.Parse(Reader["Islatest"].ToString());
                             LatestNewsObj.UploadDate = Reader["UploadDate"].ToString();
                             LatestNewsObj.UploadBy = Reader["UploadedBy"].ToString();
@@ -377,7 +379,10 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            return Ok(LstUsers);
+            if (LstUsers != null && LstUsers.Count > 0)
+                return Ok(LstUsers);
+            else
+                return StatusCode(StatusCodes.Status404NotFound, "Please enter valid login detail.");
         }
         #endregion ValidateLogin
 

@@ -13,6 +13,7 @@ namespace BE_API_CitizenPortal.Models.Statement
         public string StatementDate { get; set; }
         public string DueDate { get; set; }
         public string FilePath { get; set; }
+        public string FileUrl { get; set; }
         public string Month { get; set; }
     }
 }

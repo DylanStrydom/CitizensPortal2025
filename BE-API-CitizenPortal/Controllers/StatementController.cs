@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
@@ -259,7 +260,9 @@ namespace BE_API_CitizenPortal.Controllers
             AccountID = AccountID ?? throw new NullReferenceException("The AccountID parameter is required");
 
             List<AvailableAccountStatements> lstAvailableStatements = new List<AvailableAccountStatements>();
-
+            var appSettings = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+            var portalUrl = appSettings.GetValue<string>("PortalUrl");
+            var portalVirtualDirectory = appSettings.GetValue<string>("PortalVirtualDirectory");
             string connectionString = _configuration.GetConnectionString("EMSDatabase");
 
             try
@@ -279,6 +282,9 @@ namespace BE_API_CitizenPortal.Controllers
                                      @"                           CASE WHEN RequestType='P' THEN  @Root+'\'+Replace(BAS.Financialyear,'/',' ')+@PrintPath+convert(VARCHAR(4),BAS.BillPeriodID)+'\'+FileLocatation+'.pdf'" +
                                      @"                           WHEN RequestType='E' THEN @Root+'\'+Replace(BAS.Financialyear,'/',' ')+@EmailPath+convert(VARCHAR(4),BAS.BillPeriodID)+'\'+FileLocatation+'.pdf'" +
                                      @"                           ELSE '' END  AS 'FilePath'," +
+                                     @"                           CASE WHEN RequestType='P' THEN  +Replace(BAS.Financialyear,'/',' ')+Replace(@PrintPath,'\','/')+CONVERT(VARCHAR(4),BAS.BillPeriodID)+'/'+FileLocatation+'.pdf'" +
+                                     @"                           WHEN RequestType='E' THEN +Replace(BAS.Financialyear,'/',' ')+Replace(@EmailPath,'\','/')+CONVERT(VARCHAR(4),BAS.BillPeriodID)+'/'+FileLocatation+'.pdf'" +
+                                     @"                           ELSE '' END  AS 'FileUrl'," +
                                      @" 				          CP.ProcessingMonth 'Month'" +
                                      @" FROM Billing_AccountStatement BAS" +
                                      @" INNER JOIN Billing_CyclePeriod CP ON CP.BillPeriodID=BAS.BillPeriodID" +
@@ -302,6 +308,7 @@ namespace BE_API_CitizenPortal.Controllers
                             Statements.StatementDate = Reader["StatementDate"].ToString();
                             Statements.DueDate = Reader["DueDate"].ToString();
                             Statements.FilePath = Reader["FilePath"].ToString();
+                            Statements.FileUrl = portalUrl + portalVirtualDirectory + Reader["FileUrl"].ToString();
                             Statements.Month = Reader["Month"].ToString();
 
                             lstAvailableStatements.Add(Statements);
@@ -471,7 +478,7 @@ namespace BE_API_CitizenPortal.Controllers
                                      @"                      [CapturedBy]," +
                                      @"                      [CapturedDate]" +
                                      @"                    )" +
-                                     @"      OUTPUT Inserted.ReadingID " + 
+                                     @"      OUTPUT Inserted.ReadingID " +
                                      @"      SELECT           @AccountNumber," +
                                      @"                       @WaterReading," +
                                      @"                       @ElectricityReading," +
@@ -971,9 +978,9 @@ namespace BE_API_CitizenPortal.Controllers
 
                     if (Result != null)
                     {
-                        GeneralSettingsObj =  JsonConvert.DeserializeObject<AccountStatementsGeneralSettings>(Result);
+                        GeneralSettingsObj = JsonConvert.DeserializeObject<AccountStatementsGeneralSettings>(Result);
                     }
-                    else 
+                    else
                     {
                         GeneralSettingsObj.AccountStatement = 1;
                         GeneralSettingsObj.BulkGenerationStatement = 1;
