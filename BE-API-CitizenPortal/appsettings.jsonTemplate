@@ -8,6 +8,8 @@
   },
   "AllowedHosts": "*",
   "ApiKey": "#APIKEY#",
+  "PortalUrl": "#CPUrl#",
+  "PortalVirtualDirectory": "/#CPVIRDIR#/",
   "ConnectionStrings": {
     "EMSDatabase": "Data Source=#DBSERVER#;Initial Catalog=#DBNAME#;User Id=#DBUSER#;Password=#DBPASS#;Integrated Security=false;",
     "CitizenPortalDatabase": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;Trusted_Connection=false;MultipleActiveResultSets=true"
