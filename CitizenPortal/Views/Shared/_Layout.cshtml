@@ -12,7 +12,7 @@
     ApplicationUser currentUser = await UserManager.GetUserAsync(User);
     currentUser = currentUser == null ? new ApplicationUser() : currentUser;
 
-   var roles = await UserManager.GetRolesAsync(currentUser);
+    var roles = await UserManager.GetRolesAsync(currentUser);
 
 }
 <!DOCTYPE html>
@@ -38,6 +38,8 @@
 <body class="hold-transition skin-blue fixed sidebar-mini">
     <!-- Site wrapper -->
     <div class="wrapper" style="height: auto; min-height: 100%;">
+        @if(string.IsNullOrEmpty(Context.Request.Query["Reference"]))
+        {
         <header class="main-header">
             <!-- Logo -->
             <a onclick="location.href='@Url.Action("Dashboard", "Home")'" class="logo" style="cursor:pointer">
@@ -132,7 +134,7 @@
                 </ul>
             </section>
         </aside>
-
+        }
         <!-- jQuery 2.1.4 -->
         <script src="~/js/jQuery/jQuery-2.1.4.min.js"></script>
         <!-- Bootstrap 3.3.5 -->

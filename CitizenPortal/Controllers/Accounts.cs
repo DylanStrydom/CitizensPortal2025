@@ -1361,12 +1361,12 @@ namespace CitizenPortal.Controllers
         #region GetAPIToken
         private async Task<string> GetAPIToken()
         {
-            var userName = "accountpayments@utilipay.co.za";
-            var password = "Password1!";
+            var userName = _configuration.GetSection("Utilipay").GetSection("API_UserName").Value;
+            var password = _configuration.GetSection("Utilipay").GetSection("API_Password").Value;
             using (var client = new HttpClient())
             {
                 //setup client
-                client.BaseAddress = new Uri("http://utiliswitch-dev-api.azurewebsites.net/");
+                client.BaseAddress = new Uri(_configuration.GetSection("Utilipay").GetSection("API_BaseAddress").Value);
                 client.DefaultRequestHeaders.Accept.Clear();
                 client.Timeout = new TimeSpan(0, 0, 10);
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
@@ -1445,67 +1445,34 @@ namespace CitizenPortal.Controllers
         [HttpGet]
         public async Task<JsonResult> AccountLookup(string referenceNumber, string Amount)
         {
+            AccountLookupResponse accountLookupResponse = new AccountLookupResponse();
+
             try
             {
-                double d;
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
-                var luhn = Luhn.CalculateCheckDigit(referenceNumber);
-                if (String.IsNullOrEmpty(referenceNumber))
-                {
-                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    return Json(new { errorMessage = "The reference number field is required." });
-                }
-
-                if (String.IsNullOrEmpty(Amount))
-                {
-                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    return Json(new { errorMessage = "The Amount field is required." });
-                }
-
-                if (!double.TryParse(Amount, NumberStyles.Currency, CultureInfo.GetCultureInfo("en-US"), out d))
-                {
-                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    return Json(new { errorMessage = "The Amount field is requires a numerical value." });
-                }
-
-                var securityToken = await GetAPIToken();
-                var distributorId = 10003;
-                var productTypeId = 2;
-                var Data = new
-                {
-                    distributorId = distributorId,
-                    productTypeId = productTypeId,
-                    parameter1 = $"1002{referenceNumber.TrimStart(new Char[] { '0' })}{Luhn.CalculateCheckDigit(referenceNumber)}",
-                    parameter2 = "",
-                    Amount = Amount,
-                };
-
-                string jsonData = JsonConvert.SerializeObject(Data);
-
-                var client = new RestClient("http://utiliswitch-dev-api.azurewebsites.net/api/product/lookup");
-                client.Timeout = -1;
+                var client = new RestClient($"{ApiUrl}/Common/AccountLookup");
                 var request = new RestRequest(Method.POST);
-                request.AddHeader("Authorization", "Bearer " + securityToken);
-                request.AddHeader("Content-Type", "application/json");
-                request.AddParameter("application/json", jsonData, ParameterType.RequestBody);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("referenceNumber", referenceNumber);
+                request.AddHeader("amount", Amount);
 
                 IRestResponse response = client.Execute(request);
 
-                var results = new JavaScriptSerializer().Deserialize<AccountLookupResponse>(response.Content);
+                var result = response.Content;
 
-                return Json(new AccountLookupResponse()
+                if (response.IsSuccessful)
                 {
-                    ReferenceNo = results.ReferenceNo,
-                    extReferenceNo = results.extReferenceNo,
-                    entity = results.entity,
-                    convenienceFee = results.convenienceFee,
-                    productName = results.productName,
-                    parameter1 = results.parameter1,
-                    parameter2 = results.parameter2,
-                    error = results.error,
-                    receipt = results.receipt,
-                    dateTime = results.dateTime,
-                });
+                    accountLookupResponse = JsonConvert.DeserializeObject<AccountLookupResponse>(result);
+                }
+                else
+                {
+                    _logger.LogError($"Method [AccountLookup] -- Controller [Accounts] --- Error : {response.ErrorMessage}");
+                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    return Json(new { errorMessage = "An error occurred please contact system administrator." });
+                }
             }
             catch (Exception Ex)
             {
@@ -1514,6 +1481,20 @@ namespace CitizenPortal.Controllers
                 Response.StatusCode = (int)HttpStatusCode.BadRequest;
                 return Json(new { errorMessage = "An error occurred please contact system administrator." });
             }
+
+            return Json(new AccountLookupResponse()
+            {
+                ReferenceNo = accountLookupResponse.ReferenceNo,
+                extReferenceNo = accountLookupResponse.extReferenceNo,
+                entity = accountLookupResponse.entity,
+                convenienceFee = accountLookupResponse.convenienceFee,
+                productName = accountLookupResponse.productName,
+                parameter1 = accountLookupResponse.parameter1,
+                parameter2 = accountLookupResponse.parameter2,
+                error = accountLookupResponse.error,
+                receipt = accountLookupResponse.receipt,
+                dateTime = accountLookupResponse.dateTime,
+            });
         }
         #endregion AccountLookup
 
@@ -1794,6 +1775,11 @@ namespace CitizenPortal.Controllers
             public string error { get; set; }
             public string receipt { get; set; }
             public DateTime dateTime { get; set; }
+        }
+
+        public class RequestedId
+        {
+            public int ID { get; set; }
         }
         #endregion Classes
 
@@ -2245,7 +2231,7 @@ namespace CitizenPortal.Controllers
 
                         if (result.IsSuccessStatusCode)
                         {
-                            RequestID = int.Parse(await result.Content.ReadAsStringAsync());
+                            RequestID = JsonConvert.DeserializeObject<RequestedId>(result.Content.ReadAsStringAsync().Result).ID;
                         }
                         else
                         {

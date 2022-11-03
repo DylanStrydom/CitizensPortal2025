@@ -145,7 +145,7 @@
                                             document.getElementById('PaymentErrorDivModal').innerHTML = '<div class="alert alert-warning alert-dismissable"> <h4><i class="icon fa fa-warning"></i> Error</h4> An error occured please contact system adinistrator. </div>'
                                         }
 
-                                        if (parseInt(data.convenienceFee) > 0) {
+                                        if (parseFloat(data.convenienceFee) > 0) {
                                             Amount.value = parseFloat(AmountVal)
                                             document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + data.convenienceFee + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
                                             document.getElementById("BtnPayment").disabled = false;
@@ -189,7 +189,7 @@
                                             document.getElementById('PaymentErrorDivModal').innerHTML = '<div class="alert alert-warning alert-dismissable"> <h4><i class="icon fa fa-warning"></i> Error</h4> An error occured please contact system adinistrator. </div>'
                                         }
 
-                                        if (parseInt(data.convenienceFee) > 0) {
+                                        if (parseFloat(data.convenienceFee) > 0) {
                                             Amount.value = parseFloat(AmountVal)
                                             document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + data.convenienceFee + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
                                             document.getElementById("BtnPayment").disabled = false;

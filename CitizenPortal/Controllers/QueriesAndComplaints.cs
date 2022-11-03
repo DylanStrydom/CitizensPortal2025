@@ -20,6 +20,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using static CitizenPortal.Controllers.Accounts;
 
 namespace CitizenPortal.Controllers
 {
@@ -362,7 +363,7 @@ namespace CitizenPortal.Controllers
 
                         if (result.IsSuccessStatusCode)
                         {
-                            RequestID = int.Parse(await result.Content.ReadAsStringAsync());
+                            RequestID = JsonConvert.DeserializeObject<RequestedId>(result.Content.ReadAsStringAsync().Result).ID;
                         }
                         else
                         {
@@ -413,7 +414,7 @@ namespace CitizenPortal.Controllers
 
                         if (result.IsSuccessStatusCode)
                         {
-                            RequestID = int.Parse(await result.Content.ReadAsStringAsync());
+                            RequestID = JsonConvert.DeserializeObject<RequestedId>(result.Content.ReadAsStringAsync().Result).ID;
                         }
                         else
                         {

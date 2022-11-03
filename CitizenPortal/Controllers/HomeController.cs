@@ -71,7 +71,7 @@ namespace CitizenPortal.Controllers
 
                 Model.LstAccountOutstandingAmounts = new List<AccountOutstandingAmounts>();
 
-                foreach (var item in lstAvailableAccounts) 
+                foreach (var item in lstAvailableAccounts)
                 {
                     AccountOutstandingAmounts Data = new AccountOutstandingAmounts();
                     Data.Balance = await GetOutstandingBalances(item.AccountNumber);
@@ -119,7 +119,7 @@ namespace CitizenPortal.Controllers
                         var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
                         var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
                         ViewBag.AvailableAccountsddl = AvailableAccountsddl;
-
+                        Model.LstAccountOutstandingAmounts = new List<AccountOutstandingAmounts>();
                         foreach (var item in lstAvailableAccounts)
                         {
                             AccountOutstandingAmounts Data = new AccountOutstandingAmounts();
@@ -165,6 +165,38 @@ namespace CitizenPortal.Controllers
             }
 
             return View(Model);
+        }
+
+        public async Task<IActionResult> PayAccountApp()
+        {
+            DashboardViewModel model = new DashboardViewModel();
+            try
+            {
+                var reference = (!string.IsNullOrEmpty(Request.Query["Reference"])) ? Request.Query["Reference"].ToString() : string.Empty;
+                var emailAddress = (!string.IsNullOrEmpty(Request.Query["EmailAddress"])) ? Request.Query["EmailAddress"].ToString() : string.Empty;
+                var amount = (!string.IsNullOrEmpty(Request.Query["Amount"])) ? Request.Query["Amount"].ToString() : string.Empty;
+                model.AccountPaymentViewModelsObj = new AccountPaymentViewModels();
+                model.AccountPaymentViewModelsObj.Reference = reference;
+                model.AccountPaymentViewModelsObj.EmailAddress = emailAddress;
+                model.AccountPaymentViewModelsObj.Amount = Convert.ToDouble(amount);
+                PaymentViewModel VM = new PaymentViewModel();
+
+                string notifyUrl = _configuration.GetSection("Utilipay").GetSection("AccountNotifyUrl").Value,
+                retrunUrl = _configuration.GetSection("Utilipay").GetSection("AccountReturnUrl").Value;
+
+                VM.ValueCollection = WebPayment_Call(await PayGate_AccountPaymentInsertAsync(model), notifyUrl, retrunUrl);
+                VM._Url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
+
+                return View("PayAccount", VM);
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [Dashboard] -- Controller [Home] --- Error : {ex.Message}");
+            }
+
+            return View(model);
         }
 
         #region API Calls
@@ -385,6 +417,14 @@ namespace CitizenPortal.Controllers
 
                 return nvc;
             }
+
+            //NameValueCollection nvc = new NameValueCollection();
+            //nvc.Add("PAYGATE_ID", "10011072130");
+            //nvc.Add("PAY_REQUEST_ID", "B6D845E7-0AE3-493C-84A1-ED0ACCC84555");
+            //nvc.Add("REFERENCE", "77");
+            //nvc.Add("CHECKSUM", "29226361f9474edcc39a04701569f06e");
+
+            //return nvc;
         }
 
         #region InsertSoapEnvelopeIntoWebRequest

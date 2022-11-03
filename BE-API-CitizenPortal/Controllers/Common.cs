@@ -15,6 +15,15 @@ using System.Text.RegularExpressions;
 using System.Collections.Specialized;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
+using LuhnNet;
+using Newtonsoft.Json;
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http;
+using RestSharp;
+using Nancy.Json;
+using Microsoft.AspNetCore.Identity;
 
 namespace BE_API_CitizenPortal.Controllers
 {
@@ -348,7 +357,17 @@ namespace BE_API_CitizenPortal.Controllers
             {
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
-                    string SQLText = $" SELECT Id, Name + ' ' + Surname AS FullName FROM AspNetUsers where UserName = '{UserName}' AND NormalizedPassword = '{CommonTasks.EncodeString(Password)}'";
+                    string SQLText = @" SELECT Id, Name + ' ' + Surname AS FullName, Username, " +
+                                     @" Title, Initials, [Name], Surname, IdentificationType, ID_PassportNumber, " +
+                                     @" ISNULL(HomeNumber, '') HomeNumber, ISNULL(WorkNumber, '') WorkNumber, " +
+                                     @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email, " +
+                                     @" ISNULL(NonStandAddLine1, '') NonStandAddLine1, ISNULL(NonStandAddLine2, '') NonStandAddLine2, " +
+                                     @" ISNULL(NonStandAddLine3, '') NonStandAddLine3, ISNULL(DeliverySuburb, '') DeliverySuburb, " +
+                                     @" ISNULL(DeliveryTown, '') DeliveryTown, ISNULL(DeliveryPostalCode, '') DeliveryPostalCode, " +
+                                     @" ISNULL(PO_ADDNonStandAddLine1, '') PO_ADDNonStandAddLine1, ISNULL(PO_ADDNonStandAddLine2, '') PO_ADDNonStandAddLine2, " +
+                                     @" ISNULL(PO_ADDNonStandAddLine3, '') PO_ADDNonStandAddLine3, ISNULL(PO_ADDDeliverySuburb, '') PO_ADDDeliverySuburb, " +
+                                     @" ISNULL(PO_ADDDeliveryTown , '') PO_ADDDeliveryTown , ISNULL(PO_ADDDeliveryPostalCode , '') PO_ADDDeliveryPostalCode " +
+                                     $" FROM AspNetUsers where UserName = '{UserName}' AND NormalizedPassword = '{CommonTasks.EncodeString(Password)}'";
 
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
@@ -360,9 +379,35 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                            Users UsersObj = new Users();
-                            UsersObj.FullName = Reader["FullName"].ToString();
-                            UsersObj.UserID = Reader["Id"].ToString();
+                            Users UsersObj = new Users
+                            {
+                                FullName = Reader["FullName"].ToString(),
+                                UserID = Reader["Id"].ToString(),
+                                Username = Reader["Username"].ToString(),
+                                Title = Reader["Title"].ToString(),
+                                Initials = Reader["Initials"].ToString(),
+                                Name = Reader["Name"].ToString(),
+                                Surname = Reader["Surname"].ToString(),
+                                IdentificationType = Reader["IdentificationType"].ToString(),
+                                ID_PassportNumber = Reader["ID_PassportNumber"].ToString(),
+                                HomeNumber = Reader["HomeNumber"].ToString(),
+                                WorkNumber = Reader["WorkNumber"].ToString(),
+                                MobileNumber = Reader["MobileNumber"].ToString(),
+                                Email = Reader["Email"].ToString(),
+                                NonStandAddLine1 = Reader["NonStandAddLine1"].ToString(),
+                                NonStandAddLine2 = Reader["NonStandAddLine2"].ToString(),
+                                NonStandAddLine3 = Reader["NonStandAddLine3"].ToString(),
+                                DeliverySuburb = Reader["DeliverySuburb"].ToString(),
+                                DeliveryTown = Reader["DeliveryTown"].ToString(),
+                                DeliveryPostalCode = Reader["DeliveryPostalCode"].ToString(),
+                                PO_ADDNonStandAddLine1 = Reader["PO_ADDNonStandAddLine1"].ToString(),
+                                PO_ADDNonStandAddLine2 = Reader["PO_ADDNonStandAddLine2"].ToString(),
+                                PO_ADDNonStandAddLine3 = Reader["PO_ADDNonStandAddLine3"].ToString(),
+                                PO_ADDDeliverySuburb = Reader["PO_ADDDeliverySuburb"].ToString(),
+                                PO_ADDDeliveryTown = Reader["PO_ADDDeliveryTown"].ToString(),
+                                PO_ADDDeliveryPostalCode = Reader["PO_ADDDeliveryPostalCode"].ToString(),
+                                ErrorMessage = string.Empty
+                            };
 
                             LstUsers.Add(UsersObj);
                         }
@@ -382,9 +427,241 @@ namespace BE_API_CitizenPortal.Controllers
             if (LstUsers != null && LstUsers.Count > 0)
                 return Ok(LstUsers);
             else
-                return StatusCode(StatusCodes.Status404NotFound, "Please enter valid login detail.");
+            {
+                Users UsersObj = new Users
+                {
+                    FullName = string.Empty,
+                    UserID = string.Empty,
+                    Username = UserName,
+                    Title = string.Empty,
+                    Initials = string.Empty,
+                    Name = string.Empty,
+                    Surname = string.Empty,
+                    IdentificationType = string.Empty,
+                    ID_PassportNumber = string.Empty,
+                    HomeNumber = string.Empty,
+                    WorkNumber = string.Empty,
+                    MobileNumber = string.Empty,
+                    Email = string.Empty,
+                    NonStandAddLine1 = string.Empty,
+                    NonStandAddLine2 = string.Empty,
+                    NonStandAddLine3 = string.Empty,
+                    DeliverySuburb = string.Empty,
+                    DeliveryTown = string.Empty,
+                    DeliveryPostalCode = string.Empty,
+                    PO_ADDNonStandAddLine1 = string.Empty,
+                    PO_ADDNonStandAddLine2 = string.Empty,
+                    PO_ADDNonStandAddLine3 = string.Empty,
+                    PO_ADDDeliverySuburb = string.Empty,
+                    PO_ADDDeliveryTown = string.Empty,
+                    PO_ADDDeliveryPostalCode = string.Empty,
+                    ErrorMessage = "Please enter valid login detail"
+                };
+
+                return BadRequest(UsersObj);
+            }
         }
         #endregion ValidateLogin
+
+        #region GetUserProfile
+        /// <summary>This Method is used to retrieve the details of users.</summary>
+        /// <returns>An OkResult instance(Status 200) with the SiteDetails Model data.</returns>
+        [HttpGet]
+        [Route("GetUserProfile")]
+        public async Task<IActionResult> GetUserProfile([FromHeader, Required] string UserName)
+        {
+
+            List<Users> LstUsers = new List<Users>();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT Id, Name + ' ' + Surname AS FullName, Username, " +
+                                     @" Title, Initials, [Name], Surname, IdentificationType, ID_PassportNumber, " +
+                                     @" ISNULL(HomeNumber, '') HomeNumber, ISNULL(WorkNumber, '') WorkNumber, " +
+                                     @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email, " +
+                                     @" ISNULL(NonStandAddLine1, '') NonStandAddLine1, ISNULL(NonStandAddLine2, '') NonStandAddLine2, " +
+                                     @" ISNULL(NonStandAddLine3, '') NonStandAddLine3, ISNULL(DeliverySuburb, '') DeliverySuburb, " +
+                                     @" ISNULL(DeliveryTown, '') DeliveryTown, ISNULL(DeliveryPostalCode, '') DeliveryPostalCode, " +
+                                     @" ISNULL(PO_ADDNonStandAddLine1, '') PO_ADDNonStandAddLine1, ISNULL(PO_ADDNonStandAddLine2, '') PO_ADDNonStandAddLine2, " +
+                                     @" ISNULL(PO_ADDNonStandAddLine3, '') PO_ADDNonStandAddLine3, ISNULL(PO_ADDDeliverySuburb, '') PO_ADDDeliverySuburb, " +
+                                     @" ISNULL(PO_ADDDeliveryTown , '') PO_ADDDeliveryTown , ISNULL(PO_ADDDeliveryPostalCode , '') PO_ADDDeliveryPostalCode " +
+                                     $" FROM AspNetUsers where UserName = '{UserName}'";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            Users UsersObj = new Users();
+                            UsersObj.FullName = Reader["FullName"].ToString();
+                            UsersObj.UserID = Reader["Id"].ToString();
+                            UsersObj.Username = Reader["Username"].ToString();
+                            UsersObj.Title = Reader["Title"].ToString();
+                            UsersObj.Initials = Reader["Initials"].ToString();
+                            UsersObj.Name = Reader["Name"].ToString();
+                            UsersObj.Surname = Reader["Surname"].ToString();
+                            UsersObj.IdentificationType = Reader["IdentificationType"].ToString();
+                            UsersObj.ID_PassportNumber = Reader["ID_PassportNumber"].ToString();
+                            UsersObj.HomeNumber = Reader["HomeNumber"].ToString();
+                            UsersObj.WorkNumber = Reader["WorkNumber"].ToString();
+                            UsersObj.MobileNumber = Reader["MobileNumber"].ToString();
+                            UsersObj.Email = Reader["Email"].ToString();
+                            UsersObj.NonStandAddLine1 = Reader["NonStandAddLine1"].ToString();
+                            UsersObj.NonStandAddLine2 = Reader["NonStandAddLine2"].ToString();
+                            UsersObj.NonStandAddLine3 = Reader["NonStandAddLine3"].ToString();
+                            UsersObj.DeliverySuburb = Reader["DeliverySuburb"].ToString();
+                            UsersObj.DeliveryTown = Reader["DeliveryTown"].ToString();
+                            UsersObj.DeliveryPostalCode = Reader["DeliveryPostalCode"].ToString();
+                            UsersObj.PO_ADDNonStandAddLine1 = Reader["PO_ADDNonStandAddLine1"].ToString();
+                            UsersObj.PO_ADDNonStandAddLine2 = Reader["PO_ADDNonStandAddLine2"].ToString();
+                            UsersObj.PO_ADDNonStandAddLine3 = Reader["PO_ADDNonStandAddLine3"].ToString();
+                            UsersObj.PO_ADDDeliverySuburb = Reader["PO_ADDDeliverySuburb"].ToString();
+                            UsersObj.PO_ADDDeliveryTown = Reader["PO_ADDDeliveryTown"].ToString();
+                            UsersObj.PO_ADDDeliveryPostalCode = Reader["PO_ADDDeliveryPostalCode"].ToString();
+                            UsersObj.ErrorMessage = string.Empty;
+
+                            LstUsers.Add(UsersObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetUsers] -- Controller [Common] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(LstUsers);
+        }
+        #endregion GetUserProfile
+
+        #region AccountLookup
+        [HttpPost]
+        [Route("AccountLookup")]
+        public async Task<JsonResult> AccountLookup([FromHeader, Required] string referenceNumber, [FromHeader, Required] string amount)
+        {
+            try
+            {
+                double d;
+
+                var luhn = Luhn.CalculateCheckDigit(referenceNumber);
+                if (String.IsNullOrEmpty(referenceNumber))
+                {
+                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    return Json(new { errorMessage = "The reference number field is required." });
+                }
+
+                if (String.IsNullOrEmpty(amount))
+                {
+                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    return Json(new { errorMessage = "The Amount field is required." });
+                }
+
+                if (!double.TryParse(amount, NumberStyles.Currency, CultureInfo.GetCultureInfo("en-US"), out d))
+                {
+                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    return Json(new { errorMessage = "The Amount field is requires a numerical value." });
+                }
+
+                var securityToken = await GetAPIToken();
+                var distributorId = Convert.ToInt32(_configuration.GetSection("DistributorId").Value);
+                var productTypeId = Convert.ToInt32(_configuration.GetSection("ProductTypeId").Value);
+                var Data = new
+                {
+                    distributorId = distributorId,
+                    productTypeId = productTypeId,
+                    parameter1 = $"{_configuration.GetSection("MunicipalityReference ").Value}{referenceNumber.TrimStart(new Char[] { '0' })}{Luhn.CalculateCheckDigit(referenceNumber)}",
+                    parameter2 = "",
+                    Amount = amount,
+                };
+
+                string jsonData = JsonConvert.SerializeObject(Data);
+
+                var client = new RestClient(_configuration.GetSection("Utilipay").GetSection("API_BaseAddress").Value + "api/product/lookup");
+                client.Timeout = -1;
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("Authorization", "Bearer " + securityToken);
+                request.AddHeader("Content-Type", "application/json");
+                request.AddParameter("application/json", jsonData, ParameterType.RequestBody);
+
+                IRestResponse response = client.Execute(request);
+
+                var results = new JavaScriptSerializer().Deserialize<AccountLookupResponse>(response.Content);
+
+                return Json(new AccountLookupResponse()
+                {
+                    ReferenceNo = results.ReferenceNo,
+                    extReferenceNo = results.extReferenceNo,
+                    entity = results.entity,
+                    convenienceFee = results.convenienceFee,
+                    productName = results.productName,
+                    parameter1 = results.parameter1,
+                    parameter2 = results.parameter2,
+                    error = results.error,
+                    receipt = results.receipt,
+                    dateTime = results.dateTime,
+                });
+            }
+            catch (Exception Ex)
+            {
+                _logger.LogError($"Method [AccountLookup] -- Controller [Common] --- Error : {Ex.Message}");
+
+                Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                return Json(new { errorMessage = "An error occurred please contact system administrator." });
+            }
+        }
+        #endregion AccountLookup
+
+        #region GetAPIToken
+        private async Task<string> GetAPIToken()
+        {
+            var userName = _configuration.GetSection("Utilipay").GetSection("API_UserName").Value;
+            var password = _configuration.GetSection("Utilipay").GetSection("API_Password").Value;
+            using (var client = new HttpClient())
+            {
+                //setup client
+                client.BaseAddress = new Uri(_configuration.GetSection("Utilipay").GetSection("API_BaseAddress").Value);
+                client.DefaultRequestHeaders.Accept.Clear();
+                client.Timeout = new TimeSpan(0, 0, 10);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                //setup login data
+                var formContent = new FormUrlEncodedContent(new[]
+                {
+                         new KeyValuePair<string, string>("grant_type", "password"),
+                         new KeyValuePair<string, string>("username", userName),
+                         new KeyValuePair<string, string>("password", password),
+                });
+                try
+                {
+                    //send request
+                    HttpResponseMessage responseMessage = await client.GetAsync("/api/Authorisation?username=" + userName + "&password=" + password);
+
+                    //get access token from response body
+                    var responseJson = await responseMessage.Content.ReadAsStringAsync();
+
+                    return responseJson.Substring(1, responseJson.Length - 2);
+                }
+                catch (Exception ex)
+                {
+                    return "An Error occurred, Please try again";
+                }
+            }
+        }
+        #endregion GetAPIToken
 
         #endregion API Calls
     }

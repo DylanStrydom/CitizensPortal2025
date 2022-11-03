@@ -10,6 +10,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
+using static BE_API_CitizenPortal.Models.Common.Common;
 
 namespace BE_API_CitizenPortal.Controllers
 {
@@ -127,7 +128,12 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            return Ok(RequestID);
+            RequestedId request = new RequestedId
+            {
+                ID = RequestID
+            };
+
+            return Ok(request);
         }
         #endregion CreateLogRequestAccountHolder
 
@@ -223,7 +229,12 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            return Ok(RequestID);
+            RequestedId request = new RequestedId
+            {
+                ID = RequestID
+            };
+
+            return Ok(request);
         }
         #endregion CreateLogRequestNonAccountHolder
 
@@ -353,7 +364,12 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            return Ok();
+            Success success = new Success
+            {
+                Stauts = "Success"
+            };
+
+            return StatusCode(StatusCodes.Status200OK, success);
         }
         #endregion CreateLogRequestFiles
 

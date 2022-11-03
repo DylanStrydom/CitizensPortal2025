@@ -11,6 +11,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.SqlClient;
 using System.Threading.Tasks;
+using static BE_API_CitizenPortal.Models.Common.Common;
 
 namespace BE_API_CitizenPortal.Controllers
 {
@@ -375,7 +376,12 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
-            return StatusCode(200);
+            Success success = new Success
+            {
+                Stauts = "Success"
+            };
+
+            return StatusCode(StatusCodes.Status200OK, success);
         }
         #endregion CreateAccountLink
 
@@ -517,7 +523,12 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            return Ok(RequestID);
+            RequestedId request = new RequestedId
+            {
+                ID = RequestID
+            };
+
+            return Ok(request);
         }
         #endregion LogMeterReadingByUser
 
@@ -532,8 +543,6 @@ namespace BE_API_CitizenPortal.Controllers
             Model = Model ?? throw new NullReferenceException("The MeterReadingFile is empty.");
 
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
-
-            bool status = false;
             try
             {
                 using (SqlConnection connection = new SqlConnection(connectionString))
@@ -560,8 +569,6 @@ namespace BE_API_CitizenPortal.Controllers
 
                     int process = await cmd.ExecuteNonQueryAsync();
 
-                    status = true;
-
                     connection.Close();
                     connection.Dispose();
                 }
@@ -573,7 +580,12 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            return Ok(status);
+            Success success = new Success
+            {
+                Stauts = "Success"
+            };
+
+            return StatusCode(StatusCodes.Status200OK, success);
         }
         #endregion SaveMeterReadingFile
 
