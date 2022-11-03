@@ -21,7 +21,7 @@
   },
   "AllowedHosts": "*",
   "ApiKey": "#APIKEY#",
-  "PortalUrl": "#CPUrl#",
+  "PortalUrl": "https://#APPSERVER#/demo_CitizenPortal",
   "PortalVirtualDirectory": "/#CPVIRDIR#/",
   "DistributorId": "10003",
   "ProductTypeId": "2",
