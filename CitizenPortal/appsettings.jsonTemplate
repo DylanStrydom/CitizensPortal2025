@@ -10,7 +10,7 @@
     "DefaultConnection": "Server=#DBSERVER#;Database=#DBNAME#;User Id=#DBUSER#;Password=#DBPASS#;"
   },
   "Utilipay": {
-    "API_BaseAddress": "http://#UPAPI#/",
+    "API_BaseAddress": "#UPAPI",
     "API_UserName": "#UPAPIUSER#",
     "API_Password": "#UPAPIPASSWORD#",
     "PayGateUser": "#UPPAYGATEUSER#",
