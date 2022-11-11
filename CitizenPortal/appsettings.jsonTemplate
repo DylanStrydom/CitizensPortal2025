@@ -7,7 +7,7 @@
     "FileLocation": "C:\\Log Request"
   },
   "ConnectionStrings": {
-    "DefaultConnection": "Server=#DBSERVER#;Database=#DBNAME#;User Id=#DBUSER#;Password=#DBPASS#;"
+    "DefaultConnection": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;"
   },
   "Utilipay": {
     "API_BaseAddress": "#UPAPI#",
