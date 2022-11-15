@@ -143,10 +143,10 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>An OkResult instance(Status 200) if successful.</returns>
         [HttpPost]
         [Route("CreateLogRequestNonAccountHolder")]
-        public async Task<IActionResult> CreateLogRequestNonAccountHolder([FromBody, Required] LogRequestViewModel Model, [FromHeader, Required] string UserID)
+        public async Task<IActionResult> CreateLogRequestNonAccountHolder([FromBody, Required] LogRequestViewModel Model, [FromHeader, Required] string Username)
         {
             Model = Model ?? throw new NullReferenceException("The LogRequestViewModel is empty.");
-            UserID = UserID ?? throw new NullReferenceException("The UserID is a required field.");
+            Username = Username ?? throw new NullReferenceException("The Username is a required field.");
 
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
@@ -203,7 +203,7 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("Type_Details", Model.TypeOfRequest);
                     cmd.Parameters.AddWithValue("CommunicationPreference", Model.CommunicationPreference);
                     cmd.Parameters.AddWithValue("Description", Model.Description);
-                    cmd.Parameters.AddWithValue("RequestedBy", UserID);
+                    cmd.Parameters.AddWithValue("RequestedBy", Username);
 
 
                     connection.Open();
@@ -240,13 +240,13 @@ namespace BE_API_CitizenPortal.Controllers
 
         #region GetQueriesAndComplaints
         /// <summary>This method is used to retrieve the all the queries and complaints logged by a user.</summary>
-        /// <param name="UserID">The userID of the logged in user of the Citizen Portal.</param>
+        /// <param name="Username">The Username of the logged in user of the Citizen Portal.</param>
         /// <returns>A list of the UserQueriesAndComplaints model data.</returns>
         [HttpGet]
         [Route("GetQueriesAndComplaints")]
-        public async Task<IActionResult> GetQueriesAndComplaints([FromHeader, Required] string UserID)
+        public async Task<IActionResult> GetQueriesAndComplaints([FromHeader, Required] string Username)
         {
-            UserID = UserID ?? throw new NullReferenceException("The UserID parameter is required");
+            Username = Username ?? throw new NullReferenceException("The Username parameter is required");
 
             List<UserQueriesAndComplaints> lstQueries = new List<UserQueriesAndComplaints>();
 
@@ -261,7 +261,7 @@ namespace BE_API_CitizenPortal.Controllers
                         CommandType = CommandType.StoredProcedure
                     };
 
-                    cmd.Parameters.AddWithValue("User", UserID);
+                    cmd.Parameters.AddWithValue("User", Username);
 
                     connection.Open();
 

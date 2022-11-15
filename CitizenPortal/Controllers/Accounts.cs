@@ -2203,7 +2203,7 @@ namespace CitizenPortal.Controllers
         /// >TRUE = Successful
         /// >FALSE = Unsuccessful
         /// </returns>
-        public async Task<int> LogMeterReadings(CaptureMeterReadingsViewModel Model, string UserID)
+        public async Task<int> LogMeterReadings(CaptureMeterReadingsViewModel Model, string Username)
         {
             int RequestID = 0;
 
@@ -2223,7 +2223,7 @@ namespace CitizenPortal.Controllers
 
                         client.BaseAddress = new Uri($"{ApiUrl}/");
                         client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
-                        client.DefaultRequestHeaders.Add("UserID", UserID);
+                        client.DefaultRequestHeaders.Add("Username", Username);
 
                         var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
 

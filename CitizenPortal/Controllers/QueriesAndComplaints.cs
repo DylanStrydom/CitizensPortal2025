@@ -386,7 +386,7 @@ namespace CitizenPortal.Controllers
         /// <param name="Model">The LogRequestViewModel containing the relevant data to be created</param>
         /// <param name="UserID">This parameter is the userID of the logged in user.</param>
         /// <returns>The RequestID of the newly inserted record.</returns>
-        public async Task<int> CreateLogRequestNonAccountHolder(LogRequestViewModel Model, string UserID)
+        public async Task<int> CreateLogRequestNonAccountHolder(LogRequestViewModel Model, string Username)
         {
             int RequestID = 0;
 
@@ -406,7 +406,7 @@ namespace CitizenPortal.Controllers
 
                         client.BaseAddress = new Uri($"{ApiUrl}/");
                         client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
-                        client.DefaultRequestHeaders.Add("UserID", UserID);
+                        client.DefaultRequestHeaders.Add("Username", Username);
 
                         var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
 
@@ -462,7 +462,7 @@ namespace CitizenPortal.Controllers
         /// <summary>This method is used to make a call GetQueriesAndComplaints API method .</summary>
         /// <param name="UserID">This Parameter is the ID of the user to be used in the GetQueriesAndComplaints Api Method.</param>
         /// <returns> A list of queries made by the user provided</returns>
-        public async Task<List<UserQueriesAndComplaints>> GetQueriesAndComplaints(string UserID)
+        public async Task<List<UserQueriesAndComplaints>> GetQueriesAndComplaints(string Username)
         {
             List<UserQueriesAndComplaints> LstqueriesAndComplaints = new List<UserQueriesAndComplaints>();
 
@@ -476,7 +476,7 @@ namespace CitizenPortal.Controllers
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
-                request.AddHeader("UserID", UserID);
+                request.AddHeader("Username", Username);
 
                 IRestResponse response = client.Execute(request);
 

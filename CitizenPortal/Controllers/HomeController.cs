@@ -309,7 +309,7 @@ namespace CitizenPortal.Controllers
 
                 if (response.IsSuccessful)
                 {
-                    balance = JsonConvert.DeserializeObject<List<OutstandingBalance>>(result).FirstOrDefault().TotalOutstanding;
+                    balance = JsonConvert.DeserializeObject<OutstandingBalance>(result).TotalOutstanding;
                 }
                 else
                 {

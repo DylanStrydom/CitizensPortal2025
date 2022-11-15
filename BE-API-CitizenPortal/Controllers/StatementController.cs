@@ -460,11 +460,11 @@ namespace BE_API_CitizenPortal.Controllers
         #region LogMeterReadingByUser
         /// <summary>This API Method is used to insert a request made by an Account Holder.</summary>
         /// <param name="Model">The LogRequestViewModel class containing all data needed to be inserted.</param>
-        /// <param name="UserID">The UserID of the logged in user.</param>
+        /// <param name="Username">The Username of the logged in user.</param>
         /// <returns>An OkResult instance(Status 200)</returns>
         [HttpPost]
         [Route("LogMeterReadingByUser")]
-        public async Task<IActionResult> LogMeterReadingByUser([FromBody, Required] CaptureMeterReadingsViewModel Model, [FromHeader, Required] string UserID)
+        public async Task<IActionResult> LogMeterReadingByUser([FromBody, Required] CaptureMeterReadingsViewModel Model, [FromHeader, Required] string Username)
         {
             Model = Model ?? throw new NullReferenceException("The CaptureMeterReadingsViewModel is empty.");
 
@@ -498,7 +498,7 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("WaterReading", Model.WaterReading);
                     cmd.Parameters.AddWithValue("ElectricityReading", Model.ElectricityReading);
                     cmd.Parameters.AddWithValue("ReadingDate", DateTime.Parse(Model.ReadingDate).ToString("MM/dd/yyyy HH:mm:ss"));
-                    cmd.Parameters.AddWithValue("CapturedBy", UserID);
+                    cmd.Parameters.AddWithValue("CapturedBy", Username);
 
                     connection.Open();
 
@@ -837,7 +837,6 @@ namespace BE_API_CitizenPortal.Controllers
         {
             AccountID = AccountID ?? throw new NullReferenceException("The Account ID is required");
 
-            List<OutstandingBalance> LstOutstandingBalance = new List<OutstandingBalance>();
             OutstandingBalance OutstandingBalancesObj = new OutstandingBalance();
 
             string connectionString = _configuration.GetConnectionString("EMSDatabase");
@@ -883,7 +882,6 @@ namespace BE_API_CitizenPortal.Controllers
                         while (Reader.Read())
                         {
                             OutstandingBalancesObj.TotalOutstanding = Decimal.Parse(Reader["TotalOutstanding"].ToString());
-                            LstOutstandingBalance.Add(OutstandingBalancesObj);
                         }
                     }
 
@@ -897,7 +895,7 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
-            return Ok(LstOutstandingBalance);
+            return Ok(OutstandingBalancesObj);
         }
         #endregion GetBillingOutstandingBalances
 

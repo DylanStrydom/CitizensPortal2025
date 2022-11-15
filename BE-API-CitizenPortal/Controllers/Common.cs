@@ -23,7 +23,6 @@ using System.Net.Http.Headers;
 using System.Net.Http;
 using RestSharp;
 using Nancy.Json;
-using Microsoft.AspNetCore.Identity;
 
 namespace BE_API_CitizenPortal.Controllers
 {
@@ -34,7 +33,7 @@ namespace BE_API_CitizenPortal.Controllers
     {
         #region Declarations
         private readonly ILogger<Common> _logger;
-        private IConfiguration _configuration;
+        private readonly IConfiguration _configuration;
 
         #endregion Declarations
 
@@ -349,7 +348,7 @@ namespace BE_API_CitizenPortal.Controllers
         public async Task<IActionResult> ValidateLogin([FromHeader, Required] string UserName, [FromHeader, Required] string Password)
         {
 
-            List<Users> LstUsers = new List<Users>();
+            Users UsersObj = null;
 
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
@@ -379,7 +378,7 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                            Users UsersObj = new Users
+                            UsersObj = new Users
                             {
                                 FullName = Reader["FullName"].ToString(),
                                 UserID = Reader["Id"].ToString(),
@@ -408,8 +407,6 @@ namespace BE_API_CitizenPortal.Controllers
                                 PO_ADDDeliveryPostalCode = Reader["PO_ADDDeliveryPostalCode"].ToString(),
                                 ErrorMessage = string.Empty
                             };
-
-                            LstUsers.Add(UsersObj);
                         }
                     }
 
@@ -424,37 +421,12 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            if (LstUsers != null && LstUsers.Count > 0)
-                return Ok(LstUsers);
+            if (UsersObj != null)
+                return Ok(UsersObj);
             else
             {
-                Users UsersObj = new Users
+                UsersObj = new Users
                 {
-                    FullName = string.Empty,
-                    UserID = string.Empty,
-                    Username = UserName,
-                    Title = string.Empty,
-                    Initials = string.Empty,
-                    Name = string.Empty,
-                    Surname = string.Empty,
-                    IdentificationType = string.Empty,
-                    ID_PassportNumber = string.Empty,
-                    HomeNumber = string.Empty,
-                    WorkNumber = string.Empty,
-                    MobileNumber = string.Empty,
-                    Email = string.Empty,
-                    NonStandAddLine1 = string.Empty,
-                    NonStandAddLine2 = string.Empty,
-                    NonStandAddLine3 = string.Empty,
-                    DeliverySuburb = string.Empty,
-                    DeliveryTown = string.Empty,
-                    DeliveryPostalCode = string.Empty,
-                    PO_ADDNonStandAddLine1 = string.Empty,
-                    PO_ADDNonStandAddLine2 = string.Empty,
-                    PO_ADDNonStandAddLine3 = string.Empty,
-                    PO_ADDDeliverySuburb = string.Empty,
-                    PO_ADDDeliveryTown = string.Empty,
-                    PO_ADDDeliveryPostalCode = string.Empty,
                     ErrorMessage = "Please enter valid login detail"
                 };
 
@@ -470,8 +442,7 @@ namespace BE_API_CitizenPortal.Controllers
         [Route("GetUserProfile")]
         public async Task<IActionResult> GetUserProfile([FromHeader, Required] string UserName)
         {
-
-            List<Users> LstUsers = new List<Users>();
+            Users UsersObj = null;
 
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
@@ -501,35 +472,35 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                            Users UsersObj = new Users();
-                            UsersObj.FullName = Reader["FullName"].ToString();
-                            UsersObj.UserID = Reader["Id"].ToString();
-                            UsersObj.Username = Reader["Username"].ToString();
-                            UsersObj.Title = Reader["Title"].ToString();
-                            UsersObj.Initials = Reader["Initials"].ToString();
-                            UsersObj.Name = Reader["Name"].ToString();
-                            UsersObj.Surname = Reader["Surname"].ToString();
-                            UsersObj.IdentificationType = Reader["IdentificationType"].ToString();
-                            UsersObj.ID_PassportNumber = Reader["ID_PassportNumber"].ToString();
-                            UsersObj.HomeNumber = Reader["HomeNumber"].ToString();
-                            UsersObj.WorkNumber = Reader["WorkNumber"].ToString();
-                            UsersObj.MobileNumber = Reader["MobileNumber"].ToString();
-                            UsersObj.Email = Reader["Email"].ToString();
-                            UsersObj.NonStandAddLine1 = Reader["NonStandAddLine1"].ToString();
-                            UsersObj.NonStandAddLine2 = Reader["NonStandAddLine2"].ToString();
-                            UsersObj.NonStandAddLine3 = Reader["NonStandAddLine3"].ToString();
-                            UsersObj.DeliverySuburb = Reader["DeliverySuburb"].ToString();
-                            UsersObj.DeliveryTown = Reader["DeliveryTown"].ToString();
-                            UsersObj.DeliveryPostalCode = Reader["DeliveryPostalCode"].ToString();
-                            UsersObj.PO_ADDNonStandAddLine1 = Reader["PO_ADDNonStandAddLine1"].ToString();
-                            UsersObj.PO_ADDNonStandAddLine2 = Reader["PO_ADDNonStandAddLine2"].ToString();
-                            UsersObj.PO_ADDNonStandAddLine3 = Reader["PO_ADDNonStandAddLine3"].ToString();
-                            UsersObj.PO_ADDDeliverySuburb = Reader["PO_ADDDeliverySuburb"].ToString();
-                            UsersObj.PO_ADDDeliveryTown = Reader["PO_ADDDeliveryTown"].ToString();
-                            UsersObj.PO_ADDDeliveryPostalCode = Reader["PO_ADDDeliveryPostalCode"].ToString();
-                            UsersObj.ErrorMessage = string.Empty;
-
-                            LstUsers.Add(UsersObj);
+                            UsersObj = new Users
+                            {
+                                FullName = Reader["FullName"].ToString(),
+                                UserID = Reader["Id"].ToString(),
+                                Username = Reader["Username"].ToString(),
+                                Title = Reader["Title"].ToString(),
+                                Initials = Reader["Initials"].ToString(),
+                                Name = Reader["Name"].ToString(),
+                                Surname = Reader["Surname"].ToString(),
+                                IdentificationType = Reader["IdentificationType"].ToString(),
+                                ID_PassportNumber = Reader["ID_PassportNumber"].ToString(),
+                                HomeNumber = Reader["HomeNumber"].ToString(),
+                                WorkNumber = Reader["WorkNumber"].ToString(),
+                                MobileNumber = Reader["MobileNumber"].ToString(),
+                                Email = Reader["Email"].ToString(),
+                                NonStandAddLine1 = Reader["NonStandAddLine1"].ToString(),
+                                NonStandAddLine2 = Reader["NonStandAddLine2"].ToString(),
+                                NonStandAddLine3 = Reader["NonStandAddLine3"].ToString(),
+                                DeliverySuburb = Reader["DeliverySuburb"].ToString(),
+                                DeliveryTown = Reader["DeliveryTown"].ToString(),
+                                DeliveryPostalCode = Reader["DeliveryPostalCode"].ToString(),
+                                PO_ADDNonStandAddLine1 = Reader["PO_ADDNonStandAddLine1"].ToString(),
+                                PO_ADDNonStandAddLine2 = Reader["PO_ADDNonStandAddLine2"].ToString(),
+                                PO_ADDNonStandAddLine3 = Reader["PO_ADDNonStandAddLine3"].ToString(),
+                                PO_ADDDeliverySuburb = Reader["PO_ADDDeliverySuburb"].ToString(),
+                                PO_ADDDeliveryTown = Reader["PO_ADDDeliveryTown"].ToString(),
+                                PO_ADDDeliveryPostalCode = Reader["PO_ADDDeliveryPostalCode"].ToString(),
+                                ErrorMessage = string.Empty
+                            };
                         }
                     }
 
@@ -544,7 +515,17 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            return Ok(LstUsers);
+            if (UsersObj != null)
+                return Ok(UsersObj);
+            else
+            {
+                UsersObj = new Users
+                {
+                    ErrorMessage = "Please enter valid detail"
+                };
+
+                return BadRequest(UsersObj);
+            }
         }
         #endregion GetUserProfile
 
@@ -655,7 +636,7 @@ namespace BE_API_CitizenPortal.Controllers
 
                     return responseJson.Substring(1, responseJson.Length - 2);
                 }
-                catch (Exception ex)
+                catch
                 {
                     return "An Error occurred, Please try again";
                 }
