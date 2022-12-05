@@ -6,7 +6,6 @@
 <!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
 <!--                  1.000                  20210901     Jaryd Naicker        Initial Version                         -->
 <!-- ****************************************************************************************************************  -->
-
 @using CitizenPortal.Models.QueriesAndComplaints;
 @model LogRequestViewModel;
 @{
@@ -307,9 +306,9 @@
                                                 <div>
                                                     <div class="input-group" style="width:450px !important ">
                                                         <span style="width:180px;display:table-cell;vertical-align:middle;">
-                                                            <label style="display: inherit!important">Attach Supporting Document:</label>
+                                                            <label style="display: inherit!important">Attach Supporting Document(s) :</label>
                                                         </span>
-                                                        <input type="file" class="form-control" name="file" />
+                                                        <input type="file" multiple class="form-control" name="file" />
                                                     </div>
                                                 </div>
                                             </td>

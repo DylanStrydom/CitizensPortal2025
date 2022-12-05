@@ -2174,6 +2174,7 @@ namespace CitizenPortal.Controllers
                         MeterReadingFile FileObj = new MeterReadingFile
                         {
                             FileData = Data,
+                            FileName =  FileName,
                             FileMimeType = CommonMethods.GetMimeType(Path.GetExtension(FileName)),
                             ReadingID = ReadingID
                         };

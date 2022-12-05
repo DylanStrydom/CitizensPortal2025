@@ -1,16 +1,21 @@
 ﻿using BE_API_CitizenPortal.Models.Statement;
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+
 using Newtonsoft.Json;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
 using System.Threading.Tasks;
+
 using static BE_API_CitizenPortal.Models.Common.Common;
 
 namespace BE_API_CitizenPortal.Controllers
@@ -90,20 +95,22 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                            AvailableStatements Statement = new AvailableStatements();
-                            Statement.AccountID = Reader["AccountID"].ToString();
-                            Statement.AccountNumber = Reader["AccountNumber"].ToString();
-                            Statement.PropertyID = Reader["PropertyID"].ToString();
-                            Statement.Name = Reader["NAME"].ToString();
-                            Statement.Address = Reader["ADDRESS"].ToString();
-                            Statement.LocationAddress = Reader["LocationAddress"].ToString();
-                            Statement.SGNumber = Reader["SGNumber"].ToString();
-                            Statement.AccountStatus = Reader["AccountStatus"].ToString();
-                            Statement.OutstandingAmount = double.Parse(Reader["OutStandingAmount"].ToString());
-                            Statement.OldAccountCode = Reader["OldAccountCode"].ToString();
-                            Statement.AddName = Reader["addNAME"].ToString();
-                            Statement.ContactDetails = Reader["ContactDetails"].ToString();
-                            Statement.AccountType = Reader["AccountType"].ToString();
+                            AvailableStatements Statement = new AvailableStatements
+                            {
+                                AccountID = Reader["AccountID"].ToString(),
+                                AccountNumber = Reader["AccountNumber"].ToString(),
+                                PropertyID = Reader["PropertyID"].ToString(),
+                                Name = Reader["NAME"].ToString(),
+                                Address = Reader["ADDRESS"].ToString(),
+                                LocationAddress = Reader["LocationAddress"].ToString(),
+                                SGNumber = Reader["SGNumber"].ToString(),
+                                AccountStatus = Reader["AccountStatus"].ToString(),
+                                OutstandingAmount = double.Parse(Reader["OutStandingAmount"].ToString()),
+                                OldAccountCode = Reader["OldAccountCode"].ToString(),
+                                AddName = Reader["addNAME"].ToString(),
+                                ContactDetails = Reader["ContactDetails"].ToString(),
+                                AccountType = Reader["AccountType"].ToString()
+                            };
 
                             lstStatements.Add(Statement);
                         }
@@ -117,6 +124,30 @@ namespace BE_API_CitizenPortal.Controllers
             {
                 _logger.LogError($"Method [GetStatementDetails] -- Controller [Statement] --- Error : {ex.Message}");
                 throw ex;
+            }
+
+            if (lstStatements == null || lstStatements.Count == 0)
+            {
+                lstStatements = new List<AvailableStatements>();
+
+                AvailableStatements Statement = new AvailableStatements
+                {
+                    AccountID = "",
+                    AccountNumber = "",
+                    PropertyID = "",
+                    Name = "",
+                    Address = "",
+                    LocationAddress = "",
+                    SGNumber = "",
+                    AccountStatus = "",
+                    OutstandingAmount = 0,
+                    OldAccountCode = "",
+                    AddName = "",
+                    ContactDetails = "",
+                    AccountType = ""
+                };
+
+                lstStatements.Add(Statement);
             }
 
             return await Task.FromResult(lstStatements);
@@ -184,6 +215,25 @@ namespace BE_API_CitizenPortal.Controllers
                 throw new Exception("Error occurred, please contact the system administrator.");
             }
 
+            if (lstLinkedAccounts == null || lstLinkedAccounts.Count == 0)
+            {
+                lstLinkedAccounts = new List<LinkedAccounts>();
+
+                LinkedAccounts accounts = new LinkedAccounts
+                {
+                    ID = "",
+                    UserID = "",
+                    Username = "",
+                    AccountID = "",
+                    AccountNumber = "",
+                    PropertyID = "",
+                    Name = "",
+                    OldAccountCode = ""
+                };
+
+                lstLinkedAccounts.Add(accounts);
+            }
+
             return await Task.FromResult(lstLinkedAccounts);
         }
         #endregion GetLinkedAccounts
@@ -244,6 +294,25 @@ namespace BE_API_CitizenPortal.Controllers
                 _logger.LogError($"Method [GetAvailableLinkedAccounts] -- Controller [Statement] --- Error : {ex.Message}");
 
                 throw ex;
+            }
+
+            if (lstLinkedAccounts == null || lstLinkedAccounts.Count == 0)
+            {
+                lstLinkedAccounts = new List<LinkedAccounts>();
+
+                LinkedAccounts accounts = new LinkedAccounts
+                {
+                    ID = "",
+                    UserID = "",
+                    Username = "",
+                    AccountID = "",
+                    AccountNumber = "",
+                    PropertyID = "",
+                    Name = "",
+                    OldAccountCode = ""
+                };
+
+                lstLinkedAccounts.Add(accounts);
             }
 
             return await Task.FromResult(lstLinkedAccounts);
@@ -325,6 +394,25 @@ namespace BE_API_CitizenPortal.Controllers
                 _logger.LogError($"Method [GetAvailableStatements] -- Controller [Statement] --- Error : {ex.Message}");
 
                 throw ex;
+            }
+
+            if (lstAvailableStatements == null || lstAvailableStatements.Count == 0)
+            {
+                lstAvailableStatements = new List<AvailableAccountStatements>();
+
+                AvailableAccountStatements Statements = new AvailableAccountStatements
+                {
+                    AccountStatementID = 0,
+                    BillingPeriodID = 0,
+                    FinancialYear = "",
+                    StatementDate = "",
+                    DueDate = "",
+                    FilePath = "",
+                    FileUrl = "",
+                    Month = ""
+                };
+
+                lstAvailableStatements.Add(Statements);
             }
 
             return await Task.FromResult(lstAvailableStatements);
@@ -453,6 +541,34 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
+            if (LstAccountInquiryData == null || LstAccountInquiryData.Count == 0)
+            {
+                LstAccountInquiryData = new List<DetailedTransactions>();
+
+                DetailedTransactions AccountInquiryDataObj = new DetailedTransactions
+                {
+                    TransGroup = 0,
+                    TransType = 0,
+                    ServiceTypeId = 0,
+                    ServiceDescription = "",
+                    FinancialYear = "",
+                    July = 0,
+                    August = 0,
+                    September = 0,
+                    October = 0,
+                    November = 0,
+                    December = 0,
+                    January = 0,
+                    Febuary = 0,
+                    March = 0,
+                    April = 0,
+                    May = 0,
+                    June = 0
+                };
+
+                LstAccountInquiryData.Add(AccountInquiryDataObj);
+            }
+
             return Ok(LstAccountInquiryData);
         }
         #endregion GetDetailedTransactionListData
@@ -538,10 +654,12 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>An OkResult instance(Status 200)</returns>
         [HttpPost]
         [Route("SaveMeterReadingFile")]
-        public async Task<IActionResult> SaveMeterReadingFile([FromBody, Required] MeterReadingFile Model)
+        public async Task<IActionResult> SaveMeterReadingFile([FromHeader] string ReadingID, [FromHeader] string FileMimeType, [FromForm] UploadPhotoRequest file, [FromBody] MeterReadingFile Model)
         {
-            Model = Model ?? throw new NullReferenceException("The MeterReadingFile is empty.");
-
+            if (ReadingID == null && Model == null) throw new NullReferenceException("The Reading ID field is required");
+            if (FileMimeType == null && Model == null) throw new NullReferenceException("The File Mime Type field is required");
+            if (file == null && Model == null) throw new NullReferenceException("The Meter Reading File is required");
+            string FileName = "";
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
             try
             {
@@ -550,20 +668,41 @@ namespace BE_API_CitizenPortal.Controllers
                     string SQLText = @"       INSERT INTO CP_Accounts_MeterReadingFiles " +
                                      @"  ( " +
                                      @"       [ReadingID] " +
+                                     @"      ,[FileName] " +
                                      @"      ,[FileData] " +
                                      @"      ,[FileMimeType] " +
                                      @"      ,[UploadDate]   " +
                                      @"  ) " +
                                      @"  SELECT         @ReadingID " +
+                                     @"                ,@FileName " +
                                      @"                ,@FileData " +
                                      @"                ,@FileMimeType " +
                                      @"                ,GETDATE()";
 
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
-                    cmd.Parameters.AddWithValue("ReadingID", Model.ReadingID);
-                    cmd.Parameters.AddWithValue("FileData", Model.FileData);
-                    cmd.Parameters.AddWithValue("FileMimeType", Model.FileMimeType);
+                    byte[] fileBytes = null;
+                    if (Model == null)
+                    {
+                        FileName = file.FileName;
+                        using (var ms = new MemoryStream())
+                        {
+                            file.File.CopyTo(ms);
+                            fileBytes = ms.ToArray();
+                        }                        
+                    }
+                    else
+                    {
+                        ReadingID = Model.ReadingID.ToString();
+                        FileName = Model.FileName;
+                        fileBytes = Model.FileData;
+                        FileMimeType = Model.FileMimeType;
+                    }
+
+                    cmd.Parameters.AddWithValue("ReadingID", ReadingID);
+                    cmd.Parameters.AddWithValue("FileData", fileBytes);
+                    cmd.Parameters.AddWithValue("FileMimeType", FileMimeType);
+                    cmd.Parameters.AddWithValue("FileName", FileName);
 
                     connection.Open();
 
@@ -824,6 +963,21 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
+            if (lstBillingPeriods == null || lstBillingPeriods.Count == 0)
+            {
+                lstBillingPeriods = new List<BillingPeriods>();
+
+                BillingPeriods BillingPeriodsObj = new BillingPeriods
+                {
+                    PeriodID = 0,
+                    PeriodInFinancialYear = 0,
+                    FinancialYear = "",
+                    ProcessingMonth = ""
+                };
+
+                lstBillingPeriods.Add(BillingPeriodsObj);
+            }
+
             return await Task.FromResult(lstBillingPeriods);
         }
         #endregion GetBillingPeriod
@@ -1076,6 +1230,22 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
+            if (LstBillingTemplate == null || LstBillingTemplate.Count == 0)
+            {
+                LstBillingTemplate = new List<Const_BillingTemplate_sys>();
+
+                Const_BillingTemplate_sys BillingtempObj = new Const_BillingTemplate_sys
+                {
+                    BillingTemplate_ID = 0,
+                    BillingTemplate = "",
+                    Enabled = false,
+                    UsedBy = "",
+                    ReportFileName = ""
+                };
+
+                LstBillingTemplate.Add(BillingtempObj);
+            }
+
             return await Task.FromResult(LstBillingTemplate);
         }
         #endregion GetBillingTemplateSys
@@ -1180,5 +1350,13 @@ namespace BE_API_CitizenPortal.Controllers
 
         #endregion Api Methods
 
+    }
+
+    public class UploadPhotoRequest
+    {
+        public IFormFile File { get; set; }
+        public string Name { get; set; }
+
+        public string FileName { get; set; }
     }
 }

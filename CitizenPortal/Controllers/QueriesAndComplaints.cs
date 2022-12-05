@@ -259,22 +259,19 @@ namespace CitizenPortal.Controllers
                     if (formFile.Length > 0)
                     {
                         string FileName = formFile.FileName;
-                        string FileLocation = $"{_hostingEnvironment.WebRootPath}\\ComplaintsFiles";
-
-
-                        var FilePath = Path.Combine(FileLocation, FileName);
-
-                        if (!Directory.Exists(Path.GetDirectoryName(FilePath)))
+                        await using var memoryStream = new MemoryStream();
+                        await formFile.CopyToAsync(memoryStream);
+                        var Data = memoryStream.ToArray();
+                        var FileMimeType = CommonMethods.GetMimeType(Path.GetExtension(FileName));
+                        QueriesAndComplaintFile FileObj = new QueriesAndComplaintFile
                         {
-                            Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                        }
+                            FileData = Data,
+                            FileName = FileName,
+                            FileMimeType = CommonMethods.GetMimeType(Path.GetExtension(FileName)),
+                            RequestID = requestID
+                        };
 
-                        using (var stream = System.IO.File.Create(FilePath))
-                        {
-                            await formFile.CopyToAsync(stream);
-                        }
-
-                        var CreateDbEntry = SaveLogRequestFiles(requestID.ToString(), FileName, formFile.ContentType, FilePath);
+                        var CreateDbEntry = await SaveLogRequestFiles(FileObj);
                     }
                 }
             }
@@ -511,30 +508,40 @@ namespace CitizenPortal.Controllers
         /// True -- Process has succeeded
         /// false-- Process has failed
         /// </returns>
-        public async Task<bool> SaveLogRequestFiles(string RequestID, string FileName, string FileType, string FilePath)
+        public async Task<bool> SaveLogRequestFiles(QueriesAndComplaintFile Model)
         {
+            bool status = false;
+
             try
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
-
-                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/CreateLogRequestFiles");
-                var request = new RestRequest(Method.POST);
-                request.AddHeader("content-type", "application/x-www-form-urlencoded");
-                request.AddHeader("ApiKey", ApiKey);
-                request.AddHeader("RequestID", RequestID);
-                request.AddHeader("FileName", FileName);
-                request.AddHeader("FileType", FileType);
-                request.AddHeader("FilePath", FilePath);
-
-                IRestResponse response = client.Execute(request);
-
-                var result = response.Content;
-
-                if (!response.IsSuccessful)
+                using (var httpClientHandler = new HttpClientHandler())
                 {
-                    ViewBag.Error = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
+                    httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+
+                    using (var client = new HttpClient(httpClientHandler))
+                    {
+                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        string jsonString = System.Text.Json.JsonSerializer.Serialize(Model, options);
+
+                        client.BaseAddress = new Uri($"{ApiUrl}/");
+                        client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
+
+                        var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                        var result = await client.PostAsync("QueriesAndComplaints/CreateLogRequestFiles", content);
+
+                        if (result.IsSuccessStatusCode)
+                        {
+                            status = true;
+                        }
+                        else
+                        {
+                            ViewBag.Error = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -542,11 +549,9 @@ namespace CitizenPortal.Controllers
                 ViewBag.Error = "An error occurred,File(s) have not been uploaded successuflly.Please contact the system administrator.";
 
                 _logger.LogError($"Method [SaveLogRequestFiles] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
-
-                return await Task.FromResult(true);
             }
 
-            return await Task.FromResult(true);
+            return await Task.FromResult(status);
         }
         #endregion API Calls
 

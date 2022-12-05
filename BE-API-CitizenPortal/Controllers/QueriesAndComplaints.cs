@@ -1,15 +1,20 @@
 ﻿using BE_API_CitizenPortal.Models.QueriesAndComplaints;
 using BE_API_CitizenPortal.Models.Statement;
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
+using System.Reflection.PortableExecutable;
 using System.Threading.Tasks;
+
 using static BE_API_CitizenPortal.Models.Common.Common;
 
 namespace BE_API_CitizenPortal.Controllers
@@ -305,6 +310,34 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
+            if (lstQueries == null || lstQueries.Count == 0)
+            {
+                lstQueries = new List<UserQueriesAndComplaints>();
+
+                UserQueriesAndComplaints Queries = new UserQueriesAndComplaints
+                {
+                    RequestID = 0,
+                    CustomerType = "",
+                    AccountNumber = "",
+                    Name_Surname = "",
+                    ID_PassportNumber = "",
+                    MobileNumber = "",
+                    Email = "",
+                    TypeOfRequest = "",
+                    SelectedCommunicationPreference = "",
+                    CommunicationPreference = "",
+                    Description = "",
+                    FollowUpRequest = false,
+                    ProgressStatus = "",
+                    RequestedBy = "",
+                    RequestedDate = "",
+                    LastModifiedBy = "",
+                    LastModifiedDate = ""
+                };
+
+                lstQueries.Add(Queries);
+            }
+
             return Ok(lstQueries);
         }
         #endregion GetQueriesAndComplaints
@@ -318,12 +351,12 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("CreateLogRequestFiles")]
-        public async Task<IActionResult> CreateLogRequestFiles([FromHeader, Required] string RequestID, [FromHeader, Required] string FileName, [FromHeader, Required] string FileType, [FromHeader, Required] string FilePath)
+        public async Task<IActionResult> CreateLogRequestFiles([FromHeader] string RequestID, [FromHeader] string FileMimeType, [FromForm] UploadPhotoRequest file, [FromBody] QueriesAndComplaintFile Model)
         {
-            FileName = FileName ?? throw new NullReferenceException("The File Name is empty.");
-            FileType = FileType ?? throw new NullReferenceException("The File Type is empty.");
-            FilePath = FilePath ?? throw new NullReferenceException("The File Path is empty.");
-
+            if (RequestID == null && Model == null) throw new NullReferenceException("The Request ID field is required");
+            if (FileMimeType == null && Model == null) throw new NullReferenceException("The File Mime Type field is required");
+            if (file == null && Model == null) throw new NullReferenceException("The Queries and Complaints File is required");
+            string FileName = "";
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
             try
@@ -331,23 +364,43 @@ namespace BE_API_CitizenPortal.Controllers
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string SQLText = @"     INSERT INTO  CP_QueriesAndRequests_RequestsFiles" +
-                                     @"                   (" +
-                                     @"                        [RequestID]," +
-                                     @"                        [FileName], " +
-                                     @"                        [FileType], " +
-                                     @"                        [FilePath] " +
-                                     @"                    ) " +
-                                     @"      SELECT           @RequestID," +
-                                     @"                       @FileName," +
-                                     @"                       @FileType," +
-                                     @"                       @FilePath";
+                                     @"  ( " +
+                                     @"       [RequestID] " +
+                                     @"      ,[FileName] " +
+                                     @"      ,[FileData] " +
+                                     @"      ,[FileMimeType] " +
+                                     @"      ,[UploadDate]   " +
+                                     @"  ) " +
+                                     @"  SELECT         @RequestID " +
+                                     @"                ,@FileName " +
+                                     @"                ,@FileData " +
+                                     @"                ,@FileMimeType " +
+                                     @"                ,GETDATE()";
 
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
+                    byte[] fileBytes = null;
+                    if (Model == null)
+                    {
+                        FileName = file.FileName;
+                        using (var ms = new MemoryStream())
+                        {
+                            file.File.CopyTo(ms);
+                            fileBytes = ms.ToArray();
+                        }
+                    }
+                    else
+                    {
+                        RequestID = Model.RequestID.ToString();
+                        FileName = Model.FileName;
+                        fileBytes = Model.FileData;
+                        FileMimeType = Model.FileMimeType;
+                    }
+
                     cmd.Parameters.AddWithValue("RequestID", RequestID);
+                    cmd.Parameters.AddWithValue("FileData", fileBytes);
+                    cmd.Parameters.AddWithValue("FileMimeType", FileMimeType);
                     cmd.Parameters.AddWithValue("FileName", FileName);
-                    cmd.Parameters.AddWithValue("FileType", FileType);
-                    cmd.Parameters.AddWithValue("FilePath", FilePath);
 
                     connection.Open();
 
@@ -433,6 +486,35 @@ namespace BE_API_CitizenPortal.Controllers
             {
                 _logger.LogError($"Method [GetAllQueriesAndComplaints] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            if (lstQueries == null || lstQueries.Count == 0)
+            {
+                lstQueries = new List<UserQueriesAndComplaints>();
+
+                UserQueriesAndComplaints Queries = new UserQueriesAndComplaints
+                {
+                    RequestID = 0,
+                    CustomerType = "",
+                    AccountNumber = "",
+                    Name_Surname = "",
+                    ID_PassportNumber = "",
+                    MobileNumber = "",
+                    Email = "",
+                    TypeOfRequest = "",
+                    SelectedCommunicationPreference = "",
+                    CommunicationPreference = "",
+                    Description = "",
+                    FollowUpRequest = false,
+                    ProgressStatus = "",
+                    RequestedBy = "",
+                    RequestedDate = "",
+                    LastModifiedBy = "",
+                    LastModifiedDate = "",
+                    DepartmentName = ""
+                };
+
+                lstQueries.Add(Queries);
             }
 
             return Ok(lstQueries);
@@ -591,6 +673,23 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
+            if (lstDepartments == null || lstDepartments.Count == 0)
+            {
+                lstDepartments = new List<Departments>();
+
+                Departments DepartmentsObj = new Departments
+                {
+                    DepartmentID = 0,
+                    DepartmentCode = "",
+                    DepartmentName = "",
+                    DepartmentDescription = "",
+                    DepartmentAdminUsername = "",
+                    DepartmentAdminEmail = "",
+                };
+
+                lstDepartments.Add(DepartmentsObj);
+            }
+
             return await Task.FromResult(lstDepartments);
         }
         #endregion GetDepartments
@@ -644,7 +743,7 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetUserByReferenceID")]
-        public async Task<string> GetUserByReferenceID([FromHeader,Required] string ReferenceID)
+        public async Task<string> GetUserByReferenceID([FromHeader, Required] string ReferenceID)
         {
             ReferenceID = ReferenceID ?? throw new NullReferenceException("The ReferenceID parameter is required");
 
