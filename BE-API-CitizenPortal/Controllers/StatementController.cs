@@ -1,21 +1,18 @@
 ﻿using BE_API_CitizenPortal.Models.Statement;
-
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-
 using Newtonsoft.Json;
-
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
-
 using static BE_API_CitizenPortal.Models.Common.Common;
 
 namespace BE_API_CitizenPortal.Controllers
@@ -654,13 +651,79 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>An OkResult instance(Status 200)</returns>
         [HttpPost]
         [Route("SaveMeterReadingFile")]
-        public async Task<IActionResult> SaveMeterReadingFile([FromHeader] string ReadingID, [FromHeader] string FileMimeType, [FromForm] UploadPhotoRequest file, [FromBody] MeterReadingFile Model)
+        public async Task<IActionResult> SaveMeterReadingFile([FromBody] MeterReadingFile Model)
         {
-            if (ReadingID == null && Model == null) throw new NullReferenceException("The Reading ID field is required");
-            if (FileMimeType == null && Model == null) throw new NullReferenceException("The File Mime Type field is required");
-            if (file == null && Model == null) throw new NullReferenceException("The Meter Reading File is required");
-            string FileName = "";
+            Model = Model ?? throw new NullReferenceException("The Meter Reading File is empty.");
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @"       INSERT INTO CP_Accounts_MeterReadingFiles " +
+                                     @"  ( " +
+                                     @"       [ReadingID] " +
+                                     @"      ,[FileName] " +
+                                     @"      ,[FileData] " +
+                                     @"      ,[FileMimeType] " +
+                                     @"      ,[UploadDate]   " +
+                                     @"  ) " +
+                                     @"  SELECT         @ReadingID " +
+                                     @"                ,@FileName " +
+                                     @"                ,@FileData " +
+                                     @"                ,@FileMimeType " +
+                                     @"                ,GETDATE()";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    string ReadingID = Model.ReadingID.ToString();
+                    string FileName = Model.FileName;
+                    byte[] fileBytes = Model.FileData;
+                    string FileMimeType = Model.FileMimeType;
+
+                    cmd.Parameters.AddWithValue("ReadingID", ReadingID);
+                    cmd.Parameters.AddWithValue("FileData", fileBytes);
+                    cmd.Parameters.AddWithValue("FileMimeType", FileMimeType);
+                    cmd.Parameters.AddWithValue("FileName", FileName);
+
+                    connection.Open();
+
+                    int process = await cmd.ExecuteNonQueryAsync();
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [SaveMeterReadingFile] -- Controller [Statement] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            Success success = new Success
+            {
+                Stauts = "Success"
+            };
+
+            return StatusCode(StatusCodes.Status200OK, success);
+        }
+        #endregion SaveMeterReadingFile
+
+        #region SaveMeterReadingFileForMobile
+        /// <summary>This API Method is used to insert the files from the meter reading upload.</summary>
+        /// <param name="ReadingID">The RequestID of the entry in the database</param>
+        /// <param name="FileMimeType">The type of the file</param>
+        /// <param name="file">The path of the file where it resides</param>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("SaveMeterReadingFileForMobile")]
+        public async Task<IActionResult> SaveMeterReadingFileForMobile([FromForm] string ReadingID, [FromForm] UploadPhotoRequest file)
+        {
+            ReadingID = ReadingID ?? throw new NullReferenceException("The Reading ID field is required");
+            file = file ?? throw new NullReferenceException("The Meter Reading File is required");
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
             try
             {
                 using (SqlConnection connection = new SqlConnection(connectionString))
@@ -682,21 +745,12 @@ namespace BE_API_CitizenPortal.Controllers
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
                     byte[] fileBytes = null;
-                    if (Model == null)
+                    string FileName = file.File.FileName;
+                    string FileMimeType = file.File.ContentType;
+                    using (var ms = new MemoryStream())
                     {
-                        FileName = file.FileName;
-                        using (var ms = new MemoryStream())
-                        {
-                            file.File.CopyTo(ms);
-                            fileBytes = ms.ToArray();
-                        }                        
-                    }
-                    else
-                    {
-                        ReadingID = Model.ReadingID.ToString();
-                        FileName = Model.FileName;
-                        fileBytes = Model.FileData;
-                        FileMimeType = Model.FileMimeType;
+                        file.File.CopyTo(ms);
+                        fileBytes = ms.ToArray();
                     }
 
                     cmd.Parameters.AddWithValue("ReadingID", ReadingID);

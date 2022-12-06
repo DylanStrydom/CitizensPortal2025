@@ -1,20 +1,16 @@
 ﻿using BE_API_CitizenPortal.Models.QueriesAndComplaints;
 using BE_API_CitizenPortal.Models.Statement;
-
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
-using System.Reflection.PortableExecutable;
 using System.Threading.Tasks;
-
 using static BE_API_CitizenPortal.Models.Common.Common;
 
 namespace BE_API_CitizenPortal.Controllers
@@ -344,19 +340,81 @@ namespace BE_API_CitizenPortal.Controllers
 
         #region CreateLogRequestFiles
         /// <summary>This API method is used to store the details of the files uploaded to a logged request.</summary>
-        /// <param name="RequestID">The RequestID of the entry in the database</param>
-        /// <param name="FileName">The name of the file</param>
-        /// <param name="FileType">The type of the file</param>
-        /// <param name="FilePath">The path of the file where it resides</param>
-        /// <returns></returns>
+        /// <param name="Model">The MeterReadingFile class containing all data needed to be inserted.</param>
+        /// <returns>An OkResult instance(Status 200)</returns>
         [HttpPost]
         [Route("CreateLogRequestFiles")]
-        public async Task<IActionResult> CreateLogRequestFiles([FromHeader] string RequestID, [FromHeader] string FileMimeType, [FromForm] UploadPhotoRequest file, [FromBody] QueriesAndComplaintFile Model)
+        public async Task<IActionResult> CreateLogRequestFiles([FromBody] QueriesAndComplaintFile Model)
         {
-            if (RequestID == null && Model == null) throw new NullReferenceException("The Request ID field is required");
-            if (FileMimeType == null && Model == null) throw new NullReferenceException("The File Mime Type field is required");
-            if (file == null && Model == null) throw new NullReferenceException("The Queries and Complaints File is required");
-            string FileName = "";
+            Model = Model ?? throw new NullReferenceException("The Queries And Complaint File is empty.");
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @"     INSERT INTO  CP_QueriesAndRequests_RequestsFiles" +
+                                     @"  ( " +
+                                     @"       [RequestID] " +
+                                     @"      ,[FileName] " +
+                                     @"      ,[FileData] " +
+                                     @"      ,[FileMimeType] " +
+                                     @"      ,[UploadDate]   " +
+                                     @"  ) " +
+                                     @"  SELECT         @RequestID " +
+                                     @"                ,@FileName " +
+                                     @"                ,@FileData " +
+                                     @"                ,@FileMimeType " +
+                                     @"                ,GETDATE()";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    string RequestID = Model.RequestID.ToString();
+                    string FileName = Model.FileName;
+                    byte[] fileBytes = Model.FileData;
+                    string FileMimeType = Model.FileMimeType;
+
+                    cmd.Parameters.AddWithValue("RequestID", RequestID);
+                    cmd.Parameters.AddWithValue("FileData", fileBytes);
+                    cmd.Parameters.AddWithValue("FileMimeType", FileMimeType);
+                    cmd.Parameters.AddWithValue("FileName", FileName);
+
+                    connection.Open();
+
+                    int result = await cmd.ExecuteNonQueryAsync();
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [CreateLogRequestFiles] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            Success success = new Success
+            {
+                Stauts = "Success"
+            };
+
+            return StatusCode(StatusCodes.Status200OK, success);
+        }
+        #endregion CreateLogRequestFiles
+
+        #region CreateLogRequestFilesForMobile
+        /// <summary>This API method is used to store the details of the files uploaded to a logged request.</summary>
+        /// <param name="RequestID">The RequestID of the entry in the database</param>
+        /// <param name="FileMimeType">The type of the file</param>
+        /// <param name="file">The path of the file where it resides</param>
+        /// <returns>An OkResult instance(Status 200)</returns>
+        [HttpPost]
+        [Route("CreateLogRequestFilesForMobile")]
+        public async Task<IActionResult> CreateLogRequestFilesForMobile([FromForm] string RequestID, [FromForm] UploadPhotoRequest file)
+        {
+            RequestID = RequestID ?? throw new NullReferenceException("The Request ID field is required");
+            file = file ?? throw new NullReferenceException("The Queries and Complaints File is required");
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
             try
@@ -380,21 +438,12 @@ namespace BE_API_CitizenPortal.Controllers
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
                     byte[] fileBytes = null;
-                    if (Model == null)
+                    string FileName = file.File.FileName;
+                    string FileMimeType = file.File.ContentType;
+                    using (var ms = new MemoryStream())
                     {
-                        FileName = file.FileName;
-                        using (var ms = new MemoryStream())
-                        {
-                            file.File.CopyTo(ms);
-                            fileBytes = ms.ToArray();
-                        }
-                    }
-                    else
-                    {
-                        RequestID = Model.RequestID.ToString();
-                        FileName = Model.FileName;
-                        fileBytes = Model.FileData;
-                        FileMimeType = Model.FileMimeType;
+                        file.File.CopyTo(ms);
+                        fileBytes = ms.ToArray();
                     }
 
                     cmd.Parameters.AddWithValue("RequestID", RequestID);
