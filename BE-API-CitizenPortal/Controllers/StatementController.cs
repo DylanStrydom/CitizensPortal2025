@@ -212,25 +212,6 @@ namespace BE_API_CitizenPortal.Controllers
                 throw new Exception("Error occurred, please contact the system administrator.");
             }
 
-            if (lstLinkedAccounts == null || lstLinkedAccounts.Count == 0)
-            {
-                lstLinkedAccounts = new List<LinkedAccounts>();
-
-                LinkedAccounts accounts = new LinkedAccounts
-                {
-                    ID = "",
-                    UserID = "",
-                    Username = "",
-                    AccountID = "",
-                    AccountNumber = "",
-                    PropertyID = "",
-                    Name = "",
-                    OldAccountCode = ""
-                };
-
-                lstLinkedAccounts.Add(accounts);
-            }
-
             return await Task.FromResult(lstLinkedAccounts);
         }
         #endregion GetLinkedAccounts
