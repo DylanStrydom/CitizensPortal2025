@@ -819,7 +819,7 @@ namespace BE_API_CitizenPortal.Controllers
                     {
                         while (Reader.Read())
                         {
-                            User = Reader["DepartmentCode"].ToString();
+                            User = Reader["Email"].ToString();
                         }
                     }
 
