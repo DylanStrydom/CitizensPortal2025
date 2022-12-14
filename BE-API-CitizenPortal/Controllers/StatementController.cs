@@ -123,30 +123,6 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
-            if (lstStatements == null || lstStatements.Count == 0)
-            {
-                lstStatements = new List<AvailableStatements>();
-
-                AvailableStatements Statement = new AvailableStatements
-                {
-                    AccountID = "",
-                    AccountNumber = "",
-                    PropertyID = "",
-                    Name = "",
-                    Address = "",
-                    LocationAddress = "",
-                    SGNumber = "",
-                    AccountStatus = "",
-                    OutstandingAmount = 0,
-                    OldAccountCode = "",
-                    AddName = "",
-                    ContactDetails = "",
-                    AccountType = ""
-                };
-
-                lstStatements.Add(Statement);
-            }
-
             return await Task.FromResult(lstStatements);
         }
         #endregion GetAvailableAccounts
@@ -274,25 +250,6 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
-            if (lstLinkedAccounts == null || lstLinkedAccounts.Count == 0)
-            {
-                lstLinkedAccounts = new List<LinkedAccounts>();
-
-                LinkedAccounts accounts = new LinkedAccounts
-                {
-                    ID = "",
-                    UserID = "",
-                    Username = "",
-                    AccountID = "",
-                    AccountNumber = "",
-                    PropertyID = "",
-                    Name = "",
-                    OldAccountCode = ""
-                };
-
-                lstLinkedAccounts.Add(accounts);
-            }
-
             return await Task.FromResult(lstLinkedAccounts);
         }
         #endregion GetAvailableLinkedAccounts
@@ -372,25 +329,6 @@ namespace BE_API_CitizenPortal.Controllers
                 _logger.LogError($"Method [GetAvailableStatements] -- Controller [Statement] --- Error : {ex.Message}");
 
                 throw ex;
-            }
-
-            if (lstAvailableStatements == null || lstAvailableStatements.Count == 0)
-            {
-                lstAvailableStatements = new List<AvailableAccountStatements>();
-
-                AvailableAccountStatements Statements = new AvailableAccountStatements
-                {
-                    AccountStatementID = 0,
-                    BillingPeriodID = 0,
-                    FinancialYear = "",
-                    StatementDate = "",
-                    DueDate = "",
-                    FilePath = "",
-                    FileUrl = "",
-                    Month = ""
-                };
-
-                lstAvailableStatements.Add(Statements);
             }
 
             return await Task.FromResult(lstAvailableStatements);
@@ -517,34 +455,6 @@ namespace BE_API_CitizenPortal.Controllers
                 _logger.LogError($"Method [GetDetailedTransactionListData] -- Controller [Statement] --- Error : {ex.Message}");
 
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
-            }
-
-            if (LstAccountInquiryData == null || LstAccountInquiryData.Count == 0)
-            {
-                LstAccountInquiryData = new List<DetailedTransactions>();
-
-                DetailedTransactions AccountInquiryDataObj = new DetailedTransactions
-                {
-                    TransGroup = 0,
-                    TransType = 0,
-                    ServiceTypeId = 0,
-                    ServiceDescription = "",
-                    FinancialYear = "",
-                    July = 0,
-                    August = 0,
-                    September = 0,
-                    October = 0,
-                    November = 0,
-                    December = 0,
-                    January = 0,
-                    Febuary = 0,
-                    March = 0,
-                    April = 0,
-                    May = 0,
-                    June = 0
-                };
-
-                LstAccountInquiryData.Add(AccountInquiryDataObj);
             }
 
             return Ok(LstAccountInquiryData);
@@ -998,21 +908,6 @@ namespace BE_API_CitizenPortal.Controllers
                 throw ex;
             }
 
-            if (lstBillingPeriods == null || lstBillingPeriods.Count == 0)
-            {
-                lstBillingPeriods = new List<BillingPeriods>();
-
-                BillingPeriods BillingPeriodsObj = new BillingPeriods
-                {
-                    PeriodID = 0,
-                    PeriodInFinancialYear = 0,
-                    FinancialYear = "",
-                    ProcessingMonth = ""
-                };
-
-                lstBillingPeriods.Add(BillingPeriodsObj);
-            }
-
             return await Task.FromResult(lstBillingPeriods);
         }
         #endregion GetBillingPeriod
@@ -1263,22 +1158,6 @@ namespace BE_API_CitizenPortal.Controllers
             {
                 _logger.LogError($"Method [GetBillingTemplateSys] -- Controller [Statement] --- Error : {ex.Message}");
                 throw ex;
-            }
-
-            if (LstBillingTemplate == null || LstBillingTemplate.Count == 0)
-            {
-                LstBillingTemplate = new List<Const_BillingTemplate_sys>();
-
-                Const_BillingTemplate_sys BillingtempObj = new Const_BillingTemplate_sys
-                {
-                    BillingTemplate_ID = 0,
-                    BillingTemplate = "",
-                    Enabled = false,
-                    UsedBy = "",
-                    ReportFileName = ""
-                };
-
-                LstBillingTemplate.Add(BillingtempObj);
             }
 
             return await Task.FromResult(LstBillingTemplate);

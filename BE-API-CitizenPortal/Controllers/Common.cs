@@ -99,19 +99,6 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            if (LstsiteDetails == null || LstsiteDetails.Count == 0)
-            {
-                LstsiteDetails = new List<SiteDetails>();
-
-                SiteDetails siteDetailsObj = new SiteDetails
-                {
-                    KeyName = "",
-                    KeyValue = ""
-                };
-
-                LstsiteDetails.Add(siteDetailsObj);
-            }
-
             return Ok(LstsiteDetails);
         }
         #endregion GetSiteDetails
@@ -176,24 +163,6 @@ namespace BE_API_CitizenPortal.Controllers
                 _logger.LogError($"Method [GetAllLatestNews] -- Controller [Common] --- Error : {ex.Message}");
 
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
-            }
-
-            if (LstLatestNews == null || LstLatestNews.Count == 0)
-            {
-                LstLatestNews = new List<LatestNews>();
-
-                LatestNews LatestNewsObj = new LatestNews
-                {
-                    NewsID = 0,
-                    Description = "",
-                    Message = "",
-                    ImagePath = "",
-                    IsLatest = false,
-                    UploadDate = "",
-                    UploadBy = ""
-                };
-
-                LstLatestNews.Add(LatestNewsObj);
             }
 
             return Ok(LstLatestNews);
@@ -323,19 +292,6 @@ namespace BE_API_CitizenPortal.Controllers
                 _logger.LogError($"Method [GetUsers] -- Controller [Common] --- Error : {ex.Message}");
 
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
-            }
-
-            if (LstUsers == null || LstUsers.Count == 0)
-            {
-                LstUsers = new List<Users>();
-
-                Users UsersObj = new Users
-                {
-                    FullName = "",
-                    UserID = ""
-                };
-
-                LstUsers.Add(UsersObj);
             }
 
             return Ok(LstUsers);

@@ -306,34 +306,6 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            if (lstQueries == null || lstQueries.Count == 0)
-            {
-                lstQueries = new List<UserQueriesAndComplaints>();
-
-                UserQueriesAndComplaints Queries = new UserQueriesAndComplaints
-                {
-                    RequestID = 0,
-                    CustomerType = "",
-                    AccountNumber = "",
-                    Name_Surname = "",
-                    ID_PassportNumber = "",
-                    MobileNumber = "",
-                    Email = "",
-                    TypeOfRequest = "",
-                    SelectedCommunicationPreference = "",
-                    CommunicationPreference = "",
-                    Description = "",
-                    FollowUpRequest = false,
-                    ProgressStatus = "",
-                    RequestedBy = "",
-                    RequestedDate = "",
-                    LastModifiedBy = "",
-                    LastModifiedDate = ""
-                };
-
-                lstQueries.Add(Queries);
-            }
-
             return Ok(lstQueries);
         }
         #endregion GetQueriesAndComplaints
@@ -537,35 +509,6 @@ namespace BE_API_CitizenPortal.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
             }
 
-            if (lstQueries == null || lstQueries.Count == 0)
-            {
-                lstQueries = new List<UserQueriesAndComplaints>();
-
-                UserQueriesAndComplaints Queries = new UserQueriesAndComplaints
-                {
-                    RequestID = 0,
-                    CustomerType = "",
-                    AccountNumber = "",
-                    Name_Surname = "",
-                    ID_PassportNumber = "",
-                    MobileNumber = "",
-                    Email = "",
-                    TypeOfRequest = "",
-                    SelectedCommunicationPreference = "",
-                    CommunicationPreference = "",
-                    Description = "",
-                    FollowUpRequest = false,
-                    ProgressStatus = "",
-                    RequestedBy = "",
-                    RequestedDate = "",
-                    LastModifiedBy = "",
-                    LastModifiedDate = "",
-                    DepartmentName = ""
-                };
-
-                lstQueries.Add(Queries);
-            }
-
             return Ok(lstQueries);
         }
         #endregion GetAllQueriesAndComplaints
@@ -720,23 +663,6 @@ namespace BE_API_CitizenPortal.Controllers
             {
                 _logger.LogError($"Method [GetDepartments] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
                 throw ex;
-            }
-
-            if (lstDepartments == null || lstDepartments.Count == 0)
-            {
-                lstDepartments = new List<Departments>();
-
-                Departments DepartmentsObj = new Departments
-                {
-                    DepartmentID = 0,
-                    DepartmentCode = "",
-                    DepartmentName = "",
-                    DepartmentDescription = "",
-                    DepartmentAdminUsername = "",
-                    DepartmentAdminEmail = "",
-                };
-
-                lstDepartments.Add(DepartmentsObj);
             }
 
             return await Task.FromResult(lstDepartments);
