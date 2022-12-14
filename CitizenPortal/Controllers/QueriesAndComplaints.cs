@@ -381,7 +381,7 @@ namespace CitizenPortal.Controllers
 
         /// <summary>This method is used to make a call to the back end API to create a log request for a non account holder.</summary>
         /// <param name="Model">The LogRequestViewModel containing the relevant data to be created</param>
-        /// <param name="UserID">This parameter is the userID of the logged in user.</param>
+        /// <param name="Username">This parameter is the username of the logged in user.</param>
         /// <returns>The RequestID of the newly inserted record.</returns>
         public async Task<int> CreateLogRequestNonAccountHolder(LogRequestViewModel Model, string Username)
         {
@@ -457,7 +457,7 @@ namespace CitizenPortal.Controllers
 
         #region API Calls
         /// <summary>This method is used to make a call GetQueriesAndComplaints API method .</summary>
-        /// <param name="UserID">This Parameter is the ID of the user to be used in the GetQueriesAndComplaints Api Method.</param>
+        /// <param name="Username">This Parameter is the name of the user to be used in the GetQueriesAndComplaints Api Method.</param>
         /// <returns> A list of queries made by the user provided</returns>
         public async Task<List<UserQueriesAndComplaints>> GetQueriesAndComplaints(string Username)
         {
@@ -769,7 +769,7 @@ namespace CitizenPortal.Controllers
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("RequestID", RequestID);
-                request.AddHeader("UserID", user.UserName);
+                request.AddHeader("Username", user.UserName);
 
                 IRestResponse response = client.Execute(request);
 
@@ -813,7 +813,7 @@ namespace CitizenPortal.Controllers
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("RequestID", RequestID);
-                request.AddHeader("UserID", user.UserName);
+                request.AddHeader("Username", user.UserName);
 
                 IRestResponse response = client.Execute(request);
 
@@ -852,7 +852,7 @@ namespace CitizenPortal.Controllers
                 var request = new RestRequest(Method.POST);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
-                request.AddHeader("UserID", user.UserName);
+                request.AddHeader("Username", user.UserName);
                 request.AddHeader("Reason", Reason);
                 request.AddHeader("DepartmentID", DepartmentID);
                 request.AddHeader("Status", Status);

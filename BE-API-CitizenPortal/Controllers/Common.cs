@@ -203,11 +203,11 @@ namespace BE_API_CitizenPortal.Controllers
         #region CaptureLatestNews
         /// <summary>This API Method is used to insert a news article.</summary>
         /// <param name="Model">The LatestNews class containing all data needed to be inserted.</param>
-        /// <param name="UserID">The UserID of the logged in user.</param>
+        /// <param name="Username">The Username of the logged in user.</param>
         /// <returns>An OkResult instance(Status 200)</returns>
         [HttpPost]
         [Route("CaptureLatestNews")]
-        public async Task<IActionResult> CaptureLatestNews([FromBody, Required] LatestNews Model, [FromHeader, Required] string UserID)
+        public async Task<IActionResult> CaptureLatestNews([FromBody, Required] LatestNews Model, [FromHeader, Required] string Username)
         {
             Model = Model ?? throw new NullReferenceException("The LatestNews is empty.");
 
@@ -241,7 +241,7 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("Message", Model.Message);
                     cmd.Parameters.AddWithValue("ImagePath", " ");
                     cmd.Parameters.AddWithValue("Islatest", Model.IsLatest);
-                    cmd.Parameters.AddWithValue("UploadedBy", UserID);
+                    cmd.Parameters.AddWithValue("UploadedBy", Username);
 
 
                     connection.Open();
@@ -347,7 +347,7 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>An OkResult instance(Status 200)</returns>
         [HttpPost]
         [Route("AddDepartment")]
-        public async Task<int> UpdateQueryAndComplaint([FromBody, Required] Departments Model)
+        public async Task<int> AddDepartment([FromBody, Required] Departments Model)
         {
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 

@@ -573,11 +573,11 @@ namespace BE_API_CitizenPortal.Controllers
         #region UpdateQueryAndComplaintStatusToInProgress
         /// <summary>This method is used to Update the progress status of the record to IN PROGRESS</summary>
         /// <param name="RequestID">The RequestID of the entry in the CP_QueriesAndRequests_Requests table.</param>
-        /// <param name="UserID">The userID of the logged in user of the Citizen Portal.</param>
+        /// <param name="Username">The Username of the logged in user of the Citizen Portal.</param>
         /// <returns>An OkResult instance(Status 200) if successful.</returns>
         [HttpPost]
         [Route("UpdateQueryAndComplaintStatusToInProgress")]
-        public async Task<IActionResult> UpdateQueryAndComplaintStatusToInProgress([FromHeader, Required] string RequestID, [FromHeader, Required] string UserID)
+        public async Task<IActionResult> UpdateQueryAndComplaintStatusToInProgress([FromHeader, Required] string RequestID, [FromHeader, Required] string Username)
         {
             RequestID = RequestID ?? throw new NullReferenceException("The RequestID is a required fields.");
 
@@ -597,7 +597,7 @@ namespace BE_API_CitizenPortal.Controllers
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
                     cmd.Parameters.AddWithValue("RequestID", RequestID);
-                    cmd.Parameters.AddWithValue("LastModifiedBy", UserID);
+                    cmd.Parameters.AddWithValue("LastModifiedBy", Username);
 
                     connection.Open();
 
@@ -621,11 +621,11 @@ namespace BE_API_CitizenPortal.Controllers
         #region UpdateQueryAndComplaintStatusToResolved
         /// <summary>This method is used to Update the progress status of the record to RESOLVED.</summary>
         /// <param name="RequestID">The RequestID of the entry in the CP_QueriesAndRequests_Requests table.</param>
-        /// <param name="UserID">The userID of the logged in user of the Citizen Portal.</param>
+        /// <param name="Username">The Username of the logged in user of the Citizen Portal.</param>
         /// <returns>An OkResult instance(Status 200) if successful.</returns>
         [HttpPost]
         [Route("UpdateQueryAndComplaintStatusToResolved")]
-        public async Task<IActionResult> UpdateQueryAndComplaintStatusToResolved([FromHeader, Required] string RequestID, [FromHeader, Required] string UserID)
+        public async Task<IActionResult> UpdateQueryAndComplaintStatusToResolved([FromHeader, Required] string RequestID, [FromHeader, Required] string Username)
         {
             RequestID = RequestID ?? throw new NullReferenceException("The RequestID is a required fields.");
 
@@ -645,7 +645,7 @@ namespace BE_API_CitizenPortal.Controllers
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
                     cmd.Parameters.AddWithValue("RequestID", RequestID);
-                    cmd.Parameters.AddWithValue("LastModifiedBy", UserID);
+                    cmd.Parameters.AddWithValue("LastModifiedBy", Username);
 
                     connection.Open();
 
@@ -748,7 +748,7 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>An OkResult instance(Status 200)</returns>
         [HttpPost]
         [Route("UpdateQueryAndComplaint")]
-        public async Task<int> UpdateQueryAndComplaint([FromHeader, Required] string UserID, [FromHeader, Required] string Reason, [FromHeader, Required] string DepartmentID, [FromHeader, Required] string Status, [FromHeader, Required] string ReferenceNumber)
+        public async Task<int> UpdateQueryAndComplaint([FromHeader, Required] string Username, [FromHeader, Required] string Reason, [FromHeader, Required] string DepartmentID, [FromHeader, Required] string Status, [FromHeader, Required] string ReferenceNumber)
         {
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
@@ -766,7 +766,7 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("Reason", Reason);
                     cmd.Parameters.AddWithValue("Status", Status);
                     cmd.Parameters.AddWithValue("ReferenceNumber", ReferenceNumber);
-                    cmd.Parameters.AddWithValue("UserID", UserID);
+                    cmd.Parameters.AddWithValue("UserID", Username);
 
                     connection.Open();
 

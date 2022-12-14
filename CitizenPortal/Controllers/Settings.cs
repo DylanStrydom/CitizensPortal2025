@@ -146,13 +146,13 @@ namespace CitizenPortal.Controllers
         #region API Calls
         /// <summary>This method is used to make a call to the back end API to create a meter reading entry into the database.</summary>
         /// <param name="Model">The CaptureMeterReadingsViewModel containing the relevant data to be created</param>
-        /// <param name="UserID">This parameter is the userID of the logged in user.</param>
+        /// <param name="Username">This parameter is the Username of the logged in user.</param>
         /// <returns>
         /// The boolean value representing the outcome of the process:
         /// >TRUE = Successful
         /// >FALSE = Unsuccessful
         /// </returns>
-        public async Task<int> AddNewsArticle(LatestNews Model, string UserID)
+        public async Task<int> AddNewsArticle(LatestNews Model, string Username)
         {
             bool status = false;
 
@@ -174,7 +174,7 @@ namespace CitizenPortal.Controllers
 
                         client.BaseAddress = new Uri($"{ApiUrl}/");
                         client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
-                        client.DefaultRequestHeaders.Add("UserID", UserID);
+                        client.DefaultRequestHeaders.Add("Username", Username);
 
                         var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
 
