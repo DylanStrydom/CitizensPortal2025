@@ -6,6 +6,14 @@
   "Fe-CitizenPortal": {
     "FileLocation": "C:\\Log Request"
   },
+  "SMTP": {
+    "SMTP_Server": "#SMTPSERVER#",
+    "SMTP_Port": "#SMTPPORT#",
+    "SMTP_EnableSsl": "#SMTPSSL#",
+    "SMTP_Username": "#SMTPUSERNAME#",
+    "SMTP_Password": "#SMTPPASSWORD#",
+    "SMTP_FromEmail": "#SMTPFROMEMAIL#"
+  },
   "ConnectionStrings": {
     "DefaultConnection": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;"
   },

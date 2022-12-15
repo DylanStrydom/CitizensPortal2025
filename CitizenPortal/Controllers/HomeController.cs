@@ -792,8 +792,8 @@ namespace CitizenPortal.Controllers
         private async Task<AccountPaymentResponse> PostToSwitch(AccountPayment accountPayment)
         {
             var securityToken = await GetAPIToken();
-            var distributorId = 5;
-            var productTypeId = 2;
+            var distributorId = _configuration.GetSection("DistributorId").Value;
+            var productTypeId = _configuration.GetSection("ProductTypeId").Value;
             var Data = new
             {
                 distributorId = distributorId,
@@ -859,8 +859,8 @@ namespace CitizenPortal.Controllers
                 }
 
                 var securityToken = await GetAPIToken();
-                var distributorId = 10003;
-                var productTypeId = 2;
+                var distributorId = _configuration.GetSection("DistributorId").Value;
+                var productTypeId = _configuration.GetSection("ProductTypeId").Value;
                 var Data = new
                 {
                     distributorId = distributorId,

@@ -23,6 +23,7 @@ using System.Net.Http.Headers;
 using System.Net.Http;
 using RestSharp;
 using Nancy.Json;
+using BE_API_CitizenPortal.Models;
 using System.Security.Cryptography;
 
 namespace BE_API_CitizenPortal.Controllers
@@ -367,7 +368,7 @@ namespace BE_API_CitizenPortal.Controllers
                                      @" ISNULL(PO_ADDNonStandAddLine1, '') PO_ADDNonStandAddLine1, ISNULL(PO_ADDNonStandAddLine2, '') PO_ADDNonStandAddLine2, " +
                                      @" ISNULL(PO_ADDNonStandAddLine3, '') PO_ADDNonStandAddLine3, ISNULL(PO_ADDDeliverySuburb, '') PO_ADDDeliverySuburb, " +
                                      @" ISNULL(PO_ADDDeliveryTown , '') PO_ADDDeliveryTown , ISNULL(PO_ADDDeliveryPostalCode , '') PO_ADDDeliveryPostalCode " +
-                                     $" FROM AspNetUsers where UserName = '{UserName}' AND NormalizedPassword = '{CommonTasks.EncodeString(Password)}'";
+                                     $" FROM AspNetUsers where EmailConfirmed = 1 AND UserName = '{UserName}' AND NormalizedPassword = '{CommonTasks.EncodeString(Password)}'";
 
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
 
@@ -645,6 +646,318 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion GetAPIToken
 
+        #region RegisterUser
+        /// <summary>This Method is used to Register User.</summary>
+        /// <returns>An OkResult instance(Status 200) with the SiteDetails Model data.</returns>
+        [HttpPost]
+        [Route("RegisterUser")]
+        public async Task<IActionResult> RegisterUser([FromHeader, Required] string Title, [FromHeader, Required] string Initials, [FromHeader, Required] string Name, [FromHeader, Required] string Surname, [FromHeader, Required] string IdentificationType, [FromHeader, Required] string ID_PassportNumber, [FromHeader, Required] string MobileNumber, [FromHeader, Required] string Email, [FromHeader, Required] string Password)
+        {
+            Users UsersObj = null;
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT Id, Name + ' ' + Surname AS FullName, Username, " +
+                                     @" Title, Initials, [Name], Surname, IdentificationType, ID_PassportNumber, " +
+                                     @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email " +
+                                     $" FROM AspNetUsers where UserName = '{Email}'";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            UsersObj = new Users
+                            {
+                                FullName = Reader["FullName"].ToString(),
+                                UserID = Reader["Id"].ToString(),
+                                Username = Reader["Username"].ToString(),
+                                Title = Reader["Title"].ToString(),
+                                Initials = Reader["Initials"].ToString(),
+                                Name = Reader["Name"].ToString(),
+                                Surname = Reader["Surname"].ToString(),
+                                IdentificationType = Reader["IdentificationType"].ToString(),
+                                ID_PassportNumber = Reader["ID_PassportNumber"].ToString(),
+                                MobileNumber = Reader["MobileNumber"].ToString(),
+                                Email = Reader["Email"].ToString(),
+                                ErrorMessage = string.Empty
+                            };
+                        }
+                    }
+
+                    if (UsersObj != null)
+                    {
+                        UsersObj.ErrorMessage = "User already registered";
+                        return Ok(UsersObj);
+                    }
+
+                    SQLText = @"     INSERT INTO  AspNetUsers" +
+                                     @"                   (" +
+                                     @"                      [Id]," +
+                                     @"                      [Title]," +
+                                     @"                      [Initials]," +
+                                     @"                      [Name]," +
+                                     @"                      [Surname]," +
+                                     @"                      [IdentificationType]," +
+                                     @"                      [ID_PassportNumber]," +
+                                     @"                      [MobileNumber]," +
+                                     @"                      [Email]," +
+                                     @"                      [NormalizedPassword]," +
+                                     @"                      [UserName]," +
+                                     @"                      [NormalizedUserName]," +
+                                     @"                      [NormalizedEmail]," +
+                                     @"                      [EmailConfirmed]," +
+                                     @"                      [PasswordHash]," +
+                                     @"                      [SecurityStamp]," +
+                                     @"                      [ConcurrencyStamp]," +
+                                     @"                      [PhoneNumberConfirmed]," +
+                                     @"                      [TwoFactorEnabled]," +
+                                     @"                      [LockoutEnabled]," +
+                                     @"                      [AccessFailedCount]" +
+                                     @"                    )" +
+                                     @"      SELECT           @UserId," +
+                                     @"                       @Title," +
+                                     @"                       @Initials," +
+                                     @"                       @Name," +
+                                     @"                       @Surname," +
+                                     @"                       @IdentificationType," +
+                                     @"                       @ID_PassportNumber," +
+                                     @"                       @MobileNumber," +
+                                     @"                       @Email," +
+                                     @"                       @NormalizedPassword," +
+                                     @"                       @UserName," +
+                                     @"                       @NormalizedUserName," +
+                                     @"                       @NormalizedEmail," +
+                                     @"                       @EmailConfirmed," +
+                                     @"                       @PasswordHash," +
+                                     @"                       @SecurityStamp," +
+                                     @"                       @ConcurrencyStamp," +
+                                     @"                       @PhoneNumberConfirmed," +
+                                     @"                       @TwoFactorEnabled," +
+                                     @"                       @LockoutEnabled," +
+                                     @"                       @AccessFailedCount";
+
+                    cmd = new SqlCommand(SQLText, connection);
+
+                    Guid UserId = Guid.NewGuid();
+                    cmd.Parameters.AddWithValue("UserId", UserId);
+                    cmd.Parameters.AddWithValue("Title", Title);
+                    cmd.Parameters.AddWithValue("Initials", Initials);
+                    cmd.Parameters.AddWithValue("Name", Name);
+                    cmd.Parameters.AddWithValue("Surname", Surname);
+                    cmd.Parameters.AddWithValue("IdentificationType", IdentificationType);
+                    cmd.Parameters.AddWithValue("ID_PassportNumber", ID_PassportNumber);
+                    cmd.Parameters.AddWithValue("MobileNumber", MobileNumber);
+                    cmd.Parameters.AddWithValue("Email", Email);
+                    cmd.Parameters.AddWithValue("NormalizedPassword", CommonTasks.EncodeString(Password));
+                    cmd.Parameters.AddWithValue("UserName", Email);
+                    cmd.Parameters.AddWithValue("NormalizedUserName", Email.ToUpper());
+                    cmd.Parameters.AddWithValue("NormalizedEmail", Email.ToUpper());
+                    cmd.Parameters.AddWithValue("EmailConfirmed", 0);
+                    cmd.Parameters.AddWithValue("PasswordHash", CommonTasks.HashPassword(Password));
+                    cmd.Parameters.AddWithValue("ConcurrencyStamp", UserId);
+                    cmd.Parameters.AddWithValue("SecurityStamp", string.Concat(Array.ConvertAll(UserId.ToByteArray(), b => b.ToString("X2"))));
+                    cmd.Parameters.AddWithValue("PhoneNumberConfirmed", 0);
+                    cmd.Parameters.AddWithValue("TwoFactorEnabled", 0);
+                    cmd.Parameters.AddWithValue("LockoutEnabled", 1);
+                    cmd.Parameters.AddWithValue("AccessFailedCount", 0);
+
+                    await cmd.ExecuteNonQueryAsync();
+
+                    SQLText = @" SELECT Id, Name + ' ' + Surname AS FullName, Username, " +
+                              @" Title, Initials, [Name], Surname, IdentificationType, ID_PassportNumber, " +
+                              @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email " +
+                              $" FROM AspNetUsers where UserName = '{Email}'";
+
+                    cmd = new SqlCommand(SQLText, connection);
+
+                    Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            UsersObj = new Users
+                            {
+                                FullName = Reader["FullName"].ToString(),
+                                UserID = Reader["Id"].ToString(),
+                                Username = Reader["Username"].ToString(),
+                                Title = Reader["Title"].ToString(),
+                                Initials = Reader["Initials"].ToString(),
+                                Name = Reader["Name"].ToString(),
+                                Surname = Reader["Surname"].ToString(),
+                                IdentificationType = Reader["IdentificationType"].ToString(),
+                                ID_PassportNumber = Reader["ID_PassportNumber"].ToString(),
+                                MobileNumber = Reader["MobileNumber"].ToString(),
+                                Email = Reader["Email"].ToString(),
+                                ErrorMessage = "User registration successfull"
+                            };
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+
+                    var appSettings = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+                    var smtpServer = appSettings.GetValue<string>("SMTP_Server");
+                    var smtpPort = appSettings.GetValue<int>("SMTP_Port");
+                    var smtpEnableSsl = appSettings.GetValue<bool>("SMTP_EnableSsl");
+                    var smtpUsername = appSettings.GetValue<string>("SMTP_Username");
+                    var smtpPassword = appSettings.GetValue<string>("SMTP_Password");
+                    var smtpFromEmail = appSettings.GetValue<string>("SMTP_FromEmail");
+                    var callbackUrl = appSettings.GetValue<string>("PortalUrl") + "/Identity/Account/ConfirmEmail?userId=" + UserId + "&code=Mobile-Registration";
+                    await EmailSender.SendEmailAsync(Email, "Confirm your email",
+                        $"Please confirm your account by <a href='{callbackUrl}'>clicking here</a>.",
+                        smtpServer, smtpPort, smtpEnableSsl, smtpUsername, smtpPassword, smtpFromEmail);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [RegisterUser] -- Controller [Common] --- Error : {ex.Message}");
+
+                UsersObj = new Users
+                {
+                    ErrorMessage = "User registration failed"
+                };
+
+                return BadRequest(UsersObj);
+            }
+
+            return Ok(UsersObj);
+        }
+        #endregion RegisterUser
+
+        #region UpdatePersonalInformation
+        /// <summary>This Method is used to Update Personal Information.</summary>
+        /// <returns>An OkResult instance(Status 200) with the SiteDetails Model data.</returns>
+        [HttpPost]
+        [Route("UpdatePersonalInformation")]
+        public async Task<IActionResult> UpdatePersonalInformation([FromHeader, Required] string HomeNumber, [FromHeader, Required] string WorkNumber, [FromHeader, Required] string MobileNumber, [FromHeader, Required] string Email, [FromHeader, Required] string ID_PassportNumber, [FromHeader, Required] string DeliveryPostalCode, [FromHeader, Required] string DeliverySuburb, [FromHeader, Required] string DeliveryTown, [FromHeader, Required] string NonStandAddLine1, [FromHeader, Required] string NonStandAddLine2, [FromHeader, Required] string NonStandAddLine3, [FromHeader, Required] string PO_ADDDeliveryPostalCode, [FromHeader, Required] string PO_ADDDeliverySuburb, [FromHeader, Required] string PO_ADDDeliveryTown, [FromHeader, Required] string PO_ADDNonStandAddLine1, [FromHeader, Required] string PO_ADDNonStandAddLine2, [FromHeader, Required] string PO_ADDNonStandAddLine3, [FromHeader, Required] string UserID)
+        {
+            Users UsersObj = null;
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" UPDATE AspNetUsers" +
+                                     @" SET HomeNumber = @HomeNumber , " +
+                                     @"     WorkNumber = @WorkNumber , " +
+                                     @"     MobileNumber = @MobileNumber , " +
+                                     @"     Email = @Email , " +
+                                     @"     NormalizedEmail = @Email , " +
+                                     @"     ID_PassportNumber = @ID_PassportNumber , " +
+                                     @"     DeliveryPostalCode = @DeliveryPostalCode , " +
+                                     @"     DeliverySuburb = @DeliverySuburb , " +
+                                     @"     DeliveryTown = @DeliveryTown , " +
+                                     @"     NonStandAddLine1 = @NonStandAddLine1 , " +
+                                     @"     NonStandAddLine2 = @NonStandAddLine2 , " +
+                                     @"     NonStandAddLine3 = @NonStandAddLine3 , " +
+                                     @"     PO_ADDDeliveryPostalCode = @PO_ADDDeliveryPostalCode , " +
+                                     @"     PO_ADDDeliverySuburb = @PO_ADDDeliverySuburb , " +
+                                     @"     PO_ADDDeliveryTown = @PO_ADDDeliveryTown , " +
+                                     @"     PO_ADDNonStandAddLine1 = @PO_ADDNonStandAddLine1 , " +
+                                     @"     PO_ADDNonStandAddLine2 = @PO_ADDNonStandAddLine2 , " +
+                                     @"     PO_ADDNonStandAddLine3 = @PO_ADDNonStandAddLine3 " +
+                                     @" WHERE Id = @UserID";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    cmd.Parameters.AddWithValue("HomeNumber", HomeNumber);
+                    cmd.Parameters.AddWithValue("WorkNumber", WorkNumber);
+                    cmd.Parameters.AddWithValue("MobileNumber", MobileNumber);
+                    cmd.Parameters.AddWithValue("Email", Email);
+                    cmd.Parameters.AddWithValue("NormalizedEmail", Email.ToUpper());
+                    cmd.Parameters.AddWithValue("ID_PassportNumber", ID_PassportNumber);
+                    cmd.Parameters.AddWithValue("DeliveryPostalCode", DeliveryPostalCode);
+                    cmd.Parameters.AddWithValue("DeliverySuburb", DeliverySuburb);
+                    cmd.Parameters.AddWithValue("DeliveryTown", DeliveryTown);
+                    cmd.Parameters.AddWithValue("NonStandAddLine1", NonStandAddLine1);
+                    cmd.Parameters.AddWithValue("NonStandAddLine2", NonStandAddLine2);
+                    cmd.Parameters.AddWithValue("NonStandAddLine3", NonStandAddLine3);
+                    cmd.Parameters.AddWithValue("PO_ADDDeliveryPostalCode", PO_ADDDeliveryPostalCode);
+                    cmd.Parameters.AddWithValue("PO_ADDDeliverySuburb", PO_ADDDeliverySuburb);
+                    cmd.Parameters.AddWithValue("PO_ADDDeliveryTown", PO_ADDDeliveryTown);
+                    cmd.Parameters.AddWithValue("PO_ADDNonStandAddLine1", PO_ADDNonStandAddLine1);
+                    cmd.Parameters.AddWithValue("PO_ADDNonStandAddLine2", PO_ADDNonStandAddLine2);
+                    cmd.Parameters.AddWithValue("PO_ADDNonStandAddLine3", PO_ADDNonStandAddLine3);
+                    cmd.Parameters.AddWithValue("UserID", UserID);
+
+                    connection.Open();
+
+                    await cmd.ExecuteNonQueryAsync();
+
+                    SQLText = @" SELECT Id, ID_PassportNumber, " +
+                                     @" ISNULL(HomeNumber, '') HomeNumber, ISNULL(WorkNumber, '') WorkNumber, " +
+                                     @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email, " +
+                                     @" ISNULL(NonStandAddLine1, '') NonStandAddLine1, ISNULL(NonStandAddLine2, '') NonStandAddLine2, " +
+                                     @" ISNULL(NonStandAddLine3, '') NonStandAddLine3, ISNULL(DeliverySuburb, '') DeliverySuburb, " +
+                                     @" ISNULL(DeliveryTown, '') DeliveryTown, ISNULL(DeliveryPostalCode, '') DeliveryPostalCode, " +
+                                     @" ISNULL(PO_ADDNonStandAddLine1, '') PO_ADDNonStandAddLine1, ISNULL(PO_ADDNonStandAddLine2, '') PO_ADDNonStandAddLine2, " +
+                                     @" ISNULL(PO_ADDNonStandAddLine3, '') PO_ADDNonStandAddLine3, ISNULL(PO_ADDDeliverySuburb, '') PO_ADDDeliverySuburb, " +
+                                     @" ISNULL(PO_ADDDeliveryTown , '') PO_ADDDeliveryTown , ISNULL(PO_ADDDeliveryPostalCode , '') PO_ADDDeliveryPostalCode " +
+                                     $" FROM AspNetUsers where Id = '{UserID}'";
+
+                    cmd = new SqlCommand(SQLText, connection);
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            UsersObj = new Users
+                            {
+                                UserID = Reader["Id"].ToString(),
+                                ID_PassportNumber = Reader["ID_PassportNumber"].ToString(),
+                                HomeNumber = Reader["HomeNumber"].ToString(),
+                                WorkNumber = Reader["WorkNumber"].ToString(),
+                                MobileNumber = Reader["MobileNumber"].ToString(),
+                                Email = Reader["Email"].ToString(),
+                                NonStandAddLine1 = Reader["NonStandAddLine1"].ToString(),
+                                NonStandAddLine2 = Reader["NonStandAddLine2"].ToString(),
+                                NonStandAddLine3 = Reader["NonStandAddLine3"].ToString(),
+                                DeliverySuburb = Reader["DeliverySuburb"].ToString(),
+                                DeliveryTown = Reader["DeliveryTown"].ToString(),
+                                DeliveryPostalCode = Reader["DeliveryPostalCode"].ToString(),
+                                PO_ADDNonStandAddLine1 = Reader["PO_ADDNonStandAddLine1"].ToString(),
+                                PO_ADDNonStandAddLine2 = Reader["PO_ADDNonStandAddLine2"].ToString(),
+                                PO_ADDNonStandAddLine3 = Reader["PO_ADDNonStandAddLine3"].ToString(),
+                                PO_ADDDeliverySuburb = Reader["PO_ADDDeliverySuburb"].ToString(),
+                                PO_ADDDeliveryTown = Reader["PO_ADDDeliveryTown"].ToString(),
+                                PO_ADDDeliveryPostalCode = Reader["PO_ADDDeliveryPostalCode"].ToString(),
+                                ErrorMessage = "User personal information updated successfully"
+                            };
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [RegisterUser] -- Controller [Common] --- Error : {ex.Message}");
+
+                UsersObj = new Users
+                {
+                    ErrorMessage = "User personal information did not updated successfully"
+                };
+
+                return BadRequest(UsersObj);
+            }
+
+            return Ok(UsersObj);
+        }
+        #endregion UpdatePersonalInformation
+
         #endregion API Calls
     }
 
@@ -693,6 +1006,25 @@ namespace BE_API_CitizenPortal.Controllers
                     kv.Add(kvPair[0], kvPair[1]);
             }
             return kv;
+        }
+
+        public static string HashPassword(string password)
+        {
+            byte[] salt;
+            byte[] buffer2;
+            if (password == null)
+            {
+                throw new ArgumentNullException("password");
+            }
+            using (Rfc2898DeriveBytes bytes = new Rfc2898DeriveBytes(password, 0x10, 0x3e8))
+            {
+                salt = bytes.Salt;
+                buffer2 = bytes.GetBytes(0x20);
+            }
+            byte[] dst = new byte[0x31];
+            Buffer.BlockCopy(salt, 0, dst, 1, 0x10);
+            Buffer.BlockCopy(buffer2, 0, dst, 0x11, 0x20);
+            return Convert.ToBase64String(dst);
         }
     }
 
