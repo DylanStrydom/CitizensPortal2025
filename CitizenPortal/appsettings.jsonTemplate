@@ -7,15 +7,11 @@
     "FileLocation": "C:\\Log Request"
   },
   "SMTP": {
-    "SMTP_Server": "#SMTPSERVER#",
-    "SMTP_Port": "#SMTPPORT#",
-    "SMTP_EnableSsl": "#SMTPSSL#",
-    "SMTP_Username": "#SMTPUSERNAME#",
-    "SMTP_Password": "#SMTPPASSWORD#",
-    "SMTP_FromEmail": "#SMTPFROMEMAIL#"
+    "SMTP_EnableSsl": "#SMTPSSL#"
   },
   "ConnectionStrings": {
-    "DefaultConnection": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;"
+    "DefaultConnection": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;",
+    "EMSDatabase": "Server=#DBSERVER#;Database=#DBNAME#;User Id=#DBUSER#;Password=#DBPASS#;"
   },
   "Utilipay": {
     "API_BaseAddress": "#UPAPI#",
