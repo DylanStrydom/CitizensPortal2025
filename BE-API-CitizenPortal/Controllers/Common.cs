@@ -25,7 +25,6 @@ using RestSharp;
 using Nancy.Json;
 using BE_API_CitizenPortal.Models;
 using System.Security.Cryptography;
-using System.Linq;
 
 namespace BE_API_CitizenPortal.Controllers
 {
@@ -658,42 +657,6 @@ namespace BE_API_CitizenPortal.Controllers
             try
             {
                 string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
-                string connectionStringEMS = _configuration.GetConnectionString("EMSDatabase");
-                List<SiteDetails> LstsiteDetails = new List<SiteDetails>();
-
-                using (SqlConnection connection = new SqlConnection(connectionStringEMS))
-                {
-                    string SQLText = @"SELECT  KeyName, " +
-                                     @"KeyValue " +
-                                     @"FROM AAAA_ConfigSettings " +
-                                     @"WHERE KeyName = 'SmtpFromEmail' " +
-                                     @"OR KeyName = 'SmtpServer' " +
-                                     @"OR KeyName = 'SmtpPort' " +
-                                     @"OR KeyName = 'SmtpAuthenticationPassword' " +
-                                     @"OR KeyName = 'SmtpAuthenticationUser'";
-
-                    SqlCommand cmd = new SqlCommand(SQLText, connection);
-
-                    connection.Open();
-
-                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
-
-                    if (Reader.HasRows)
-                    {
-                        while (Reader.Read())
-                        {
-                            SiteDetails siteDetailsObj = new SiteDetails();
-                            siteDetailsObj.KeyName = Reader["KeyName"].ToString();
-                            siteDetailsObj.KeyValue = Reader["KeyValue"].ToString();
-
-                            LstsiteDetails.Add(siteDetailsObj);
-                        }
-                    }
-
-                    connection.Close();
-                    connection.Dispose();
-                }
-
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string SQLText = @" SELECT Id, Name + ' ' + Surname AS FullName, Username, " +
@@ -807,9 +770,9 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("TwoFactorEnabled", 0);
                     cmd.Parameters.AddWithValue("LockoutEnabled", 1);
                     cmd.Parameters.AddWithValue("AccessFailedCount", 0);
-                    
+
                     connection.Open();
-                    
+
                     await cmd.ExecuteNonQueryAsync();
 
                     SQLText = @" SELECT Id, Name + ' ' + Surname AS FullName, Username, " +
@@ -847,13 +810,12 @@ namespace BE_API_CitizenPortal.Controllers
                     connection.Dispose();
 
                     var appSettings = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
-                    
-                    var smtpServer = LstsiteDetails.Where(x => x.KeyName == "SmtpServer").Select(x => x.KeyValue).FirstOrDefault();
-                    var smtpPort = int.Parse(LstsiteDetails.Where(x => x.KeyName == "SmtpPort").Select(x => x.KeyValue).FirstOrDefault());
+                    var smtpServer = appSettings.GetValue<string>("SMTP_Server");
+                    var smtpPort = appSettings.GetValue<int>("SMTP_Port");
                     var smtpEnableSsl = appSettings.GetValue<bool>("SMTP_EnableSsl");
-                    var smtpUsername = LstsiteDetails.Where(x => x.KeyName == "SmtpAuthenticationUser").Select(x => x.KeyValue).FirstOrDefault();
-                    var smtpPassword = LstsiteDetails.Where(x => x.KeyName == "SmtpAuthenticationPassword").Select(x => x.KeyValue).FirstOrDefault();
-                    var smtpFromEmail = LstsiteDetails.Where(x => x.KeyName == "SmtpFromEmail").Select(x => x.KeyValue).FirstOrDefault();
+                    var smtpUsername = appSettings.GetValue<string>("SMTP_Username");
+                    var smtpPassword = appSettings.GetValue<string>("SMTP_Password");
+                    var smtpFromEmail = appSettings.GetValue<string>("SMTP_FromEmail");
                     var callbackUrl = appSettings.GetValue<string>("PortalUrl") + "/Identity/Account/ConfirmEmail?userId=" + UserId + "&code=Mobile-Registration";
                     await EmailSender.SendEmailAsync(Email, "Confirm your email",
                         $"Please confirm your account by <a href='{callbackUrl}'>clicking here</a>.",
