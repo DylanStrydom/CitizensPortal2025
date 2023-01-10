@@ -26,7 +26,7 @@
   "DistributorId": "#UPDISTID#",
   "ProductTypeId": "#UPPRODUCTTYPEID#",
   "MunicipalityReference ": "#MUNIREF#",
-  "SMTP_EnableSsl": "#SMTPSSL#",
+  "SMTP_EnableSsl": "true",
   "ConnectionStrings": {
     "EMSDatabase": "Data Source=#DBSERVER#;Initial Catalog=#DBNAME#;User Id=#DBUSER#;Password=#DBPASS#;Integrated Security=false;",
     "CitizenPortalDatabase": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;Trusted_Connection=false;MultipleActiveResultSets=true"

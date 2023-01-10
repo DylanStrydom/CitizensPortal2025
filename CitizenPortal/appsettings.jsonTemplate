@@ -7,7 +7,7 @@
     "FileLocation": "C:\\Log Request"
   },
   "SMTP": {
-    "SMTP_EnableSsl": "#SMTPSSL#"
+    "SMTP_EnableSsl": "true"
   },
   "ConnectionStrings": {
     "DefaultConnection": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;",
