@@ -7,7 +7,12 @@
     "FileLocation": "C:\\Log Request"
   },
   "SMTP": {
-    "SMTP_EnableSsl": "true"
+    "SMTP_Server": "za-smtp-outbound-1.mimecast.co.za",
+    "SMTP_Port": "587",
+    "SMTP_EnableSsl": "true",
+    "SMTP_Username": "emssmtp@sebata.co.za",
+    "SMTP_Password": "3msSMTP@Sebata",
+    "SMTP_FromEmail": "client3@sebata.co.za"
   },
   "ConnectionStrings": {
     "DefaultConnection": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;",
