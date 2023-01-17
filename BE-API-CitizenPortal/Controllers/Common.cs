@@ -415,6 +415,35 @@ namespace BE_API_CitizenPortal.Controllers
                     connection.Close();
                     connection.Dispose();
                 }
+
+                if (UsersObj != null)
+                {
+                    using (SqlConnection connection = new SqlConnection(connectionString))
+                    {
+                        string SQLText = @" SELECT R.Name FROM AspNetUserRoles UR " +
+                                         @"INNER JOIN AspNetRoles R ON UR.RoleId = R.Id " +
+                                         @"INNER JOIN AspNetUsers U ON U.Id = UR.UserId " +
+                                         $"WHERE U.UserName =  '{UserName}'";
+
+                        SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                        connection.Open();
+
+                        SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                        if (Reader.HasRows)
+                        {
+                            UsersObj.RoleName = "Administrator";
+                        }
+                        else
+                        {
+                            UsersObj.RoleName = "Client";
+                        }
+
+                        connection.Close();
+                        connection.Dispose();
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -508,6 +537,35 @@ namespace BE_API_CitizenPortal.Controllers
 
                     connection.Close();
                     connection.Dispose();
+                }
+
+                if (UsersObj != null)
+                {
+                    using (SqlConnection connection = new SqlConnection(connectionString))
+                    {
+                        string SQLText = @" SELECT R.Name FROM AspNetUserRoles UR " +
+                                         @"INNER JOIN AspNetRoles R ON UR.RoleId = R.Id " +
+                                         @"INNER JOIN AspNetUsers U ON U.Id = UR.UserId " +
+                                         $"WHERE U.UserName =  '{UserName}'";
+
+                        SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                        connection.Open();
+
+                        SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                        if (Reader.HasRows)
+                        {
+                            UsersObj.RoleName = "Administrator";
+                        }
+                        else
+                        {
+                            UsersObj.RoleName = "Client";
+                        }
+
+                        connection.Close();
+                        connection.Dispose();
+                    }
                 }
             }
             catch (Exception ex)
