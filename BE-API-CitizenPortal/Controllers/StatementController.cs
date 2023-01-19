@@ -10,8 +10,8 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Data.SqlClient;
-using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using static BE_API_CitizenPortal.Models.Common.Common;
 
@@ -458,6 +458,125 @@ namespace BE_API_CitizenPortal.Controllers
             }
 
             return Ok(LstAccountInquiryData);
+        }
+        #endregion GetDetailedTransactionListData
+
+        #region GetDetailedTransactionListDataMonthWise
+        /// <summary>This method is used to execute the Billing_GetDetailedTransactionList_sp stored procedure and return the users account transaction data.</summary>
+        /// <param name="AccountNumber">The Account Number of the user used as a parameter to execute the stored procedure.</param>
+        /// <param name="FinYear">The Active Financial Year of the client.</param>
+        /// <returns>A completed result set of the AvailableStatements model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetDetailedTransactionListDataMonthWise")]
+        public async Task<IActionResult> GetDetailedTransactionListDataMonthWise([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinYear, [FromHeader] string MonthName)
+        {
+            List<DetailedTransactionsMonthWise> lstDetailedTransactionsMonthWise = new List<DetailedTransactionsMonthWise>();
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Billing_GetDetailedTransactionList_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("AccountId", AccountNumber);
+                    cmd.Parameters.AddWithValue("FinYear", FinYear);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        List<DetailedTransactions> LstAccountInquiryData = new List<DetailedTransactions>();
+                        while (Reader.Read())
+                        {
+                            DetailedTransactions AccountInquiryDataObj = new DetailedTransactions();
+                            AccountInquiryDataObj.TransGroup = int.Parse(Reader["TransGroup"].ToString());
+                            AccountInquiryDataObj.TransType = int.Parse(Reader["TransType"].ToString());
+                            AccountInquiryDataObj.ServiceTypeId = int.Parse(Reader["ServiceTypeId"].ToString());
+                            AccountInquiryDataObj.ServiceDescription = Reader["ServiceDesc"].ToString();
+                            AccountInquiryDataObj.FinancialYear = Reader["FinancialYear"].ToString();
+                            AccountInquiryDataObj.July = double.Parse(Reader["July"].ToString());
+                            AccountInquiryDataObj.August = double.Parse(Reader["August"].ToString());
+                            AccountInquiryDataObj.September = double.Parse(Reader["September"].ToString());
+                            AccountInquiryDataObj.October = double.Parse(Reader["October"].ToString());
+                            AccountInquiryDataObj.November = double.Parse(Reader["November"].ToString());
+                            AccountInquiryDataObj.December = double.Parse(Reader["December"].ToString());
+                            AccountInquiryDataObj.January = double.Parse(Reader["January"].ToString());
+                            AccountInquiryDataObj.Febuary = double.Parse(Reader["February"].ToString());
+                            AccountInquiryDataObj.March = double.Parse(Reader["March"].ToString());
+                            AccountInquiryDataObj.April = double.Parse(Reader["April"].ToString());
+                            AccountInquiryDataObj.May = double.Parse(Reader["May"].ToString());
+                            AccountInquiryDataObj.June = double.Parse(Reader["June"].ToString());
+
+                            LstAccountInquiryData.Add(AccountInquiryDataObj);
+                        }
+
+                        for (int i = 0; i < 12; i++)
+                        {
+                            DetailedTransactionsMonthWise DetailedTransactionsMonthWiseObj = new DetailedTransactionsMonthWise();
+                            List<Service> lstService = new List<Service>();
+
+                            if (i == 0) DetailedTransactionsMonthWiseObj.Month = "July";
+                            else if (i == 1) DetailedTransactionsMonthWiseObj.Month = "August";
+                            else if (i == 2) DetailedTransactionsMonthWiseObj.Month = "September";
+                            else if (i == 3) DetailedTransactionsMonthWiseObj.Month = "October";
+                            else if (i == 4) DetailedTransactionsMonthWiseObj.Month = "November";
+                            else if (i == 5) DetailedTransactionsMonthWiseObj.Month = "December";
+                            else if (i == 6) DetailedTransactionsMonthWiseObj.Month = "January";
+                            else if (i == 7) DetailedTransactionsMonthWiseObj.Month = "February";
+                            else if (i == 8) DetailedTransactionsMonthWiseObj.Month = "March";
+                            else if (i == 9) DetailedTransactionsMonthWiseObj.Month = "April";
+                            else if (i == 10) DetailedTransactionsMonthWiseObj.Month = "May";
+                            else if (i == 11) DetailedTransactionsMonthWiseObj.Month = "June";
+
+                            for (int j = 0; j < LstAccountInquiryData.Count; j++)
+                            {
+                                Service ServiceObj = new Service();
+                                ServiceObj.Name = LstAccountInquiryData[j].ServiceDescription;
+                                if (i == 0) ServiceObj.Amount = LstAccountInquiryData[j].July;
+                                else if (i == 1) ServiceObj.Amount = LstAccountInquiryData[j].August;
+                                else if (i == 2) ServiceObj.Amount = LstAccountInquiryData[j].September;
+                                else if (i == 3) ServiceObj.Amount = LstAccountInquiryData[j].October;
+                                else if (i == 4) ServiceObj.Amount = LstAccountInquiryData[j].November;
+                                else if (i == 5) ServiceObj.Amount = LstAccountInquiryData[j].December;
+                                else if (i == 6) ServiceObj.Amount = LstAccountInquiryData[j].January;
+                                else if (i == 7) ServiceObj.Amount = LstAccountInquiryData[j].Febuary;
+                                else if (i == 8) ServiceObj.Amount = LstAccountInquiryData[j].March;
+                                else if (i == 9) ServiceObj.Amount = LstAccountInquiryData[j].April;
+                                else if (i == 10) ServiceObj.Amount = LstAccountInquiryData[j].May;
+                                else if (i == 11) ServiceObj.Amount = LstAccountInquiryData[j].June;
+
+                                lstService.Add(ServiceObj);
+                            }
+
+                            DetailedTransactionsMonthWiseObj.Services = lstService;
+
+                            lstDetailedTransactionsMonthWise.Add(DetailedTransactionsMonthWiseObj);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetDetailedTransactionListData] -- Controller [Statement] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            if (!string.IsNullOrEmpty(MonthName))
+            {
+                lstDetailedTransactionsMonthWise = lstDetailedTransactionsMonthWise.Where(x => x.Month.ToLower() == MonthName.ToLower()).ToList();
+            }
+
+            return Ok(lstDetailedTransactionsMonthWise);
         }
         #endregion GetDetailedTransactionListData
 
