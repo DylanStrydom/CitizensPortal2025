@@ -1381,6 +1381,68 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion GetSetting
 
+        #region GetAccTransDetailReport
+        /// <summary>This method is used to execute the Billing_AccTransDetailReportMonthWise stored procedure and return the users available accounts.</summary>
+        /// <param name="AccountNumber">The Account Number of the user used as a parameter to execute the stored procedure.</param>
+        /// <param name="FinancialYear">The Financial Year of the user used as a parameter to execute the stored procedure.</param>
+        /// <returns>A completed result set of the AccTransDetailReport model based on the parameters provided.</returns>
+        [HttpGet]
+        [Route("GetAccTransDetailReport")]
+        public async Task<List<AccTransDetailReport>> GetAccTransDetailReport([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinancialYear)
+        {
+            AccountNumber = AccountNumber ?? throw new NullReferenceException("The Account field is required");
+            FinancialYear = FinancialYear ?? throw new NullReferenceException("The Financial Year field is required");
+
+            List<AccTransDetailReport> lstAccTransDetail = new List<AccTransDetailReport>();
+
+            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("Billing_AccTransDetailReportMonthWise", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("AccountID", AccountNumber);
+                    cmd.Parameters.AddWithValue("FinancialYear", FinancialYear);
+                    
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            AccTransDetailReport accTransDetail = new AccTransDetailReport
+                            {
+                                AccountID = Reader["AccountID"].ToString(),
+                                ProcessingMonth = Reader["ProcessingMonth"].ToString(),
+                                OpenBalance = Reader["OpenBalance"].ToString(),
+                                CloseBalance = Reader["CloseBalance"].ToString()
+                            };
+
+                            lstAccTransDetail.Add(accTransDetail);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAccTransDetailReport] -- Controller [Statement] --- Error : {ex.Message}");
+                throw ex;
+            }
+
+            return await Task.FromResult(lstAccTransDetail);
+        }
+        #endregion GetAccTransDetailReport
+
         #endregion Api Methods
 
     }
