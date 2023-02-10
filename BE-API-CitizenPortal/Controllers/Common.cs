@@ -755,7 +755,7 @@ namespace BE_API_CitizenPortal.Controllers
                     if (UsersObj != null)
                     {
                         UsersObj.ErrorMessage = "User already registered";
-                        return Ok(UsersObj);
+                        return BadRequest(UsersObj);
                     }
 
                     SQLText = @"     INSERT INTO  AspNetUsers" +
