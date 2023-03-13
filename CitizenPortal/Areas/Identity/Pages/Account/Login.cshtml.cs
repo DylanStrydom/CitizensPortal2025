@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -67,14 +68,6 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
             }
             returnUrl ??= Url.Content("~/");
 
-            var SiteDetailsobj = await GetSiteDetails();
-            string MuniName = SiteDetailsobj.Where(x => x.KeyName == "MuniName").Select(x => x.KeyValue).FirstOrDefault();
-            string ActiveFinYear = SiteDetailsobj.Where(x => x.KeyName == "ActiveFinYear").Select(x => x.KeyValue).FirstOrDefault();
-            ActiveFinYear = String.IsNullOrEmpty(ActiveFinYear) ? " " : ActiveFinYear;
-            ViewData["SiteName"] = MuniName;
-            //HttpContext.Session.SetString("ActiveFinYear", "2020/2021");
-            HttpContext.Session.SetString("ActiveFinYear", ActiveFinYear);
-
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
@@ -86,12 +79,19 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
-
-            var SiteDetails = await GetSiteDetails();
-            string MuniName = SiteDetails.Where(x => x.KeyName == "MuniName").Select(x => x.KeyValue).FirstOrDefault();
-
+            string MuniName = string.Empty;
             if (ModelState.IsValid)
             {
+                HttpContext.Session.SetString("UserMunicipality", GetUserMunicipality(Input.Email));
+                var SiteDetails = await GetSiteDetails();
+                if (SiteDetails != null)
+                {
+                    MuniName = SiteDetails.Where(x => x.KeyName == "MuniName").Select(x => x.KeyValue).FirstOrDefault();
+                    string ActiveFinYear = SiteDetails.Where(x => x.KeyName == "ActiveFinYear").Select(x => x.KeyValue).FirstOrDefault();
+                    ActiveFinYear = string.IsNullOrEmpty(ActiveFinYear) ? string.Empty : ActiveFinYear;
+                    HttpContext.Session.SetString("ActiveFinYear", ActiveFinYear);
+                }
+
                 // This doesn't count login failures towards account lockout
                 // To enable password failures to trigger account lockout, set lockoutOnFailure: true
                 var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
@@ -122,8 +122,6 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
                 }
             }
 
-
-
             ViewData["SiteName"] = MuniName;
 
             // If we got this far, something failed, redisplay form
@@ -141,11 +139,12 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
+                string strUserMunicipality = HttpContext.Session.GetString("UserMunicipality");
                 var client = new RestClient($"{ApiUrl}/Common/GetSiteDetails");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -169,5 +168,43 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
             return await Task.FromResult(siteDetailsObj);
         }
         #endregion API Calls
+
+        public string GetUserMunicipality(string strUsername)
+        {
+            string strUserMunicipalityName = string.Empty;
+            try
+            {
+                string connectionString = _configuration.GetConnectionString("DefaultConnection");
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" SELECT MunicipalityName FROM AspNetUsers " +
+                                     @" WHERE UserName = @Username";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+                    cmd.Parameters.AddWithValue("Username", strUsername);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = cmd.ExecuteReader();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            strUserMunicipalityName = Reader["MunicipalityName"].ToString();
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetUserMunicipality] -- Area [Login] --- Error : {ex.Message}");
+            }
+
+            return strUserMunicipalityName;
+        }
     }
 }

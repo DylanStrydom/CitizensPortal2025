@@ -27,6 +27,7 @@
         public string PO_ADDDeliverySuburb { get; set; }
         public string PO_ADDDeliveryTown { get; set; }
         public string PO_ADDDeliveryPostalCode { get; set; }
+        public string MunicipalityName { get; set; }
         public string RoleName { get; set; }
         public string ErrorMessage { get; set; }
     }

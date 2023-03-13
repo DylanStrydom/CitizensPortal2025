@@ -54,12 +54,12 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>An OkResult instance(Status 200) with the SiteDetails Model data.</returns>
         [HttpGet]
         [Route("GetSiteDetails")]
-        public async Task<IActionResult> GetSiteDetails()
+        public async Task<IActionResult> GetSiteDetails([FromHeader, Required] string UserMunicipality)
         {
 
             List<SiteDetails> LstsiteDetails = new List<SiteDetails>();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -263,7 +263,8 @@ namespace BE_API_CitizenPortal.Controllers
                 using (SqlConnection connection = new SqlConnection(connectionString))
                 {
                     string SQLText = @" SELECT Name +' ' + Surname AS FullName, " +
-                                     @"        Id " +
+                                     @"        Id, " +
+                                     @" ISNULL(MunicipalityName, '') MunicipalityName " +
                                      @" FROM AspNetUsers";
 
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
@@ -279,6 +280,7 @@ namespace BE_API_CitizenPortal.Controllers
                             Users UsersObj = new Users();
                             UsersObj.FullName = Reader["FullName"].ToString();
                             UsersObj.UserID = Reader["Id"].ToString();
+                            UsersObj.MunicipalityName = Reader["MunicipalityName"].ToString();
 
                             LstUsers.Add(UsersObj);
                         }
@@ -367,7 +369,8 @@ namespace BE_API_CitizenPortal.Controllers
                                      @" ISNULL(DeliveryTown, '') DeliveryTown, ISNULL(DeliveryPostalCode, '') DeliveryPostalCode, " +
                                      @" ISNULL(PO_ADDNonStandAddLine1, '') PO_ADDNonStandAddLine1, ISNULL(PO_ADDNonStandAddLine2, '') PO_ADDNonStandAddLine2, " +
                                      @" ISNULL(PO_ADDNonStandAddLine3, '') PO_ADDNonStandAddLine3, ISNULL(PO_ADDDeliverySuburb, '') PO_ADDDeliverySuburb, " +
-                                     @" ISNULL(PO_ADDDeliveryTown , '') PO_ADDDeliveryTown , ISNULL(PO_ADDDeliveryPostalCode , '') PO_ADDDeliveryPostalCode " +
+                                     @" ISNULL(PO_ADDDeliveryTown , '') PO_ADDDeliveryTown , ISNULL(PO_ADDDeliveryPostalCode , '') PO_ADDDeliveryPostalCode, " +
+                                     @" ISNULL(MunicipalityName, '') MunicipalityName " +
                                      $" FROM AspNetUsers where EmailConfirmed = 1 AND UserName = '{UserName}' AND NormalizedPassword = '{CommonTasks.EncodeString(Password)}'";
 
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
@@ -407,6 +410,7 @@ namespace BE_API_CitizenPortal.Controllers
                                 PO_ADDDeliverySuburb = Reader["PO_ADDDeliverySuburb"].ToString(),
                                 PO_ADDDeliveryTown = Reader["PO_ADDDeliveryTown"].ToString(),
                                 PO_ADDDeliveryPostalCode = Reader["PO_ADDDeliveryPostalCode"].ToString(),
+                                MunicipalityName = Reader["MunicipalityName"].ToString(),
                                 ErrorMessage = string.Empty
                             };
                         }
@@ -490,7 +494,8 @@ namespace BE_API_CitizenPortal.Controllers
                                      @" ISNULL(DeliveryTown, '') DeliveryTown, ISNULL(DeliveryPostalCode, '') DeliveryPostalCode, " +
                                      @" ISNULL(PO_ADDNonStandAddLine1, '') PO_ADDNonStandAddLine1, ISNULL(PO_ADDNonStandAddLine2, '') PO_ADDNonStandAddLine2, " +
                                      @" ISNULL(PO_ADDNonStandAddLine3, '') PO_ADDNonStandAddLine3, ISNULL(PO_ADDDeliverySuburb, '') PO_ADDDeliverySuburb, " +
-                                     @" ISNULL(PO_ADDDeliveryTown , '') PO_ADDDeliveryTown , ISNULL(PO_ADDDeliveryPostalCode , '') PO_ADDDeliveryPostalCode " +
+                                     @" ISNULL(PO_ADDDeliveryTown , '') PO_ADDDeliveryTown , ISNULL(PO_ADDDeliveryPostalCode , '') PO_ADDDeliveryPostalCode, " +
+                                     @" ISNULL(MunicipalityName, '') MunicipalityName " +
                                      $" FROM AspNetUsers where UserName = '{UserName}'";
 
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
@@ -530,6 +535,7 @@ namespace BE_API_CitizenPortal.Controllers
                                 PO_ADDDeliverySuburb = Reader["PO_ADDDeliverySuburb"].ToString(),
                                 PO_ADDDeliveryTown = Reader["PO_ADDDeliveryTown"].ToString(),
                                 PO_ADDDeliveryPostalCode = Reader["PO_ADDDeliveryPostalCode"].ToString(),
+                                MunicipalityName = Reader["MunicipalityName"].ToString(),
                                 ErrorMessage = string.Empty
                             };
                         }
@@ -719,7 +725,8 @@ namespace BE_API_CitizenPortal.Controllers
                 {
                     string SQLText = @" SELECT Id, Name + ' ' + Surname AS FullName, Username, " +
                                      @" Title, Initials, [Name], Surname, IdentificationType, ID_PassportNumber, " +
-                                     @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email " +
+                                     @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email, " +
+                                     @" ISNULL(MunicipalityName, '') MunicipalityName " +
                                      $" FROM AspNetUsers where UserName = '{Email}'";
 
                     SqlCommand cmd = new SqlCommand(SQLText, connection);
@@ -745,6 +752,7 @@ namespace BE_API_CitizenPortal.Controllers
                                 ID_PassportNumber = Reader["ID_PassportNumber"].ToString(),
                                 MobileNumber = Reader["MobileNumber"].ToString(),
                                 Email = Reader["Email"].ToString(),
+                                MunicipalityName = Reader["MunicipalityName"].ToString(),
                                 ErrorMessage = string.Empty
                             };
                         }
@@ -835,7 +843,8 @@ namespace BE_API_CitizenPortal.Controllers
 
                     SQLText = @" SELECT Id, Name + ' ' + Surname AS FullName, Username, " +
                               @" Title, Initials, [Name], Surname, IdentificationType, ID_PassportNumber, " +
-                              @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email " +
+                              @" ISNULL(MobileNumber, '') MobileNumber, ISNULL(Email, '') Email, " +
+                              @" ISNULL(MunicipalityName, '') MunicipalityName " +
                               $" FROM AspNetUsers where UserName = '{Email}'";
 
                     cmd = new SqlCommand(SQLText, connection);
@@ -859,6 +868,7 @@ namespace BE_API_CitizenPortal.Controllers
                                 ID_PassportNumber = Reader["ID_PassportNumber"].ToString(),
                                 MobileNumber = Reader["MobileNumber"].ToString(),
                                 Email = Reader["Email"].ToString(),
+                                MunicipalityName = Reader["MunicipalityName"].ToString(),
                                 ErrorMessage = "User registration successfull"
                             };
                         }

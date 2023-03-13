@@ -30,5 +30,6 @@ namespace CitizenPortal.Data
         public string PO_ADDDeliveryTown { get; set; }
         public string PO_ADDDeliveryPostalCode { get; set; }
         public string NormalizedPassword { get; set; }
+        public string MunicipalityName { get; set; }
     }
 }

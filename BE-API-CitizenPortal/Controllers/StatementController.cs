@@ -45,14 +45,14 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A completed result set of the AvailableStatements model based on the parameters provided.</returns>
         [HttpGet]
         [Route("GetStatementDetails")]
-        public async Task<List<AvailableStatements>> GetStatementDetails([FromHeader, Required] string AccountNumber, [FromHeader, Required] string IDPassportNumber)
+        public async Task<List<AvailableStatements>> GetStatementDetails([FromHeader, Required] string AccountNumber, [FromHeader, Required] string IDPassportNumber, [FromHeader, Required] string UserMunicipality)
         {
             AccountNumber = AccountNumber ?? throw new NullReferenceException("The Account field is required");
             IDPassportNumber = IDPassportNumber ?? throw new NullReferenceException("The ID/Passport Number field is required");
 
             List<AvailableStatements> lstStatements = new List<AvailableStatements>();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -260,7 +260,7 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A completed result set of the AvailableAccountStatements model based on the parameter provided.</returns>
         [HttpGet]
         [Route("GetAvailableStatements")]
-        public async Task<List<AvailableAccountStatements>> GetAvailableStatements([FromHeader, Required] string AccountID)
+        public async Task<List<AvailableAccountStatements>> GetAvailableStatements([FromHeader, Required] string AccountID, [FromHeader, Required] string UserMunicipality)
         {
             AccountID = AccountID ?? throw new NullReferenceException("The AccountID parameter is required");
 
@@ -268,7 +268,7 @@ namespace BE_API_CitizenPortal.Controllers
             var appSettings = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
             var portalUrl = appSettings.GetValue<string>("PortalUrl");
             var portalVirtualDirectory = appSettings.GetValue<string>("PortalVirtualDirectory");
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -396,12 +396,12 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A completed result set of the AvailableStatements model based on the parameters provided.</returns>
         [HttpGet]
         [Route("GetDetailedTransactionListData")]
-        public async Task<IActionResult> GetDetailedTransactionListData([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinYear)
+        public async Task<IActionResult> GetDetailedTransactionListData([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinYear, [FromHeader, Required] string UserMunicipality)
         {
 
             List<DetailedTransactions> LstAccountInquiryData = new List<DetailedTransactions>();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -468,10 +468,10 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A completed result set of the AvailableStatements model based on the parameters provided.</returns>
         [HttpGet]
         [Route("GetDetailedTransactionListDataMonthWise")]
-        public async Task<IActionResult> GetDetailedTransactionListDataMonthWise([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinYear, [FromHeader] string MonthName)
+        public async Task<IActionResult> GetDetailedTransactionListDataMonthWise([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinYear, [FromHeader] string MonthName, [FromHeader, Required] string UserMunicipality)
         {
             List<DetailedTransactionsMonthWise> lstDetailedTransactionsMonthWise = new List<DetailedTransactionsMonthWise>();
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -978,13 +978,13 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A completed result set of the BillingPeriods model based on the parameters provided.</returns>
         [HttpGet]
         [Route("GetBillingPeriod")]
-        public async Task<List<BillingPeriods>> GetBillingPeriod([FromHeader, Required] string FinYear)
+        public async Task<List<BillingPeriods>> GetBillingPeriod([FromHeader, Required] string FinYear, [FromHeader, Required] string UserMunicipality)
         {
             FinYear = FinYear ?? throw new NullReferenceException("The Fin Year field is required");
 
             List<BillingPeriods> lstBillingPeriods = new List<BillingPeriods>();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -1036,13 +1036,13 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetBillingOutstandingBalances")]
-        public async Task<IActionResult> GetBillingOutstandingBalances([FromHeader, Required] string AccountID)
+        public async Task<IActionResult> GetBillingOutstandingBalances([FromHeader, Required] string AccountID, [FromHeader, Required] string UserMunicipality)
         {
             AccountID = AccountID ?? throw new NullReferenceException("The Account ID is required");
 
             OutstandingBalance OutstandingBalancesObj = new OutstandingBalance();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -1107,11 +1107,11 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A completed result set of the BillingPeriods model based on the parameters provided.</returns>
         [HttpGet]
         [Route("GetMunicipalityDetails")]
-        public async Task<MunicipalityDetails> GetMunicipalityDetails()
+        public async Task<MunicipalityDetails> GetMunicipalityDetails([FromHeader, Required] string UserMunicipality)
         {
             MunicipalityDetails MunicipalityDetailsObj = new MunicipalityDetails();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -1157,13 +1157,13 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetAccountStatementsGeneralSettings")]
-        public async Task<AccountStatementsGeneralSettings> GetAccountStatementsGeneralSettings([FromHeader, Required] string MunicipalityID)
+        public async Task<AccountStatementsGeneralSettings> GetAccountStatementsGeneralSettings([FromHeader, Required] string MunicipalityID, [FromHeader, Required] string UserMunicipality)
         {
             MunicipalityID = MunicipalityID ?? throw new NullReferenceException("The Municipality ID is required");
 
             AccountStatementsGeneralSettings GeneralSettingsObj = new AccountStatementsGeneralSettings();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -1225,11 +1225,11 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetBillingTemplateSys")]
-        public async Task<List<Const_BillingTemplate_sys>> GetBillingTemplateSys()
+        public async Task<List<Const_BillingTemplate_sys>> GetBillingTemplateSys([FromHeader, Required] string UserMunicipality)
         {
             List<Const_BillingTemplate_sys> LstBillingTemplate = new List<Const_BillingTemplate_sys>();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -1288,13 +1288,13 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetFinYearByBillPeriod")]
-        public async Task<string> GetFinYearByBillPeriod([FromHeader, Required] string BillPeriodID)
+        public async Task<string> GetFinYearByBillPeriod([FromHeader, Required] string BillPeriodID, [FromHeader, Required] string UserMunicipality)
         {
             BillPeriodID = BillPeriodID ?? throw new NullReferenceException("The bill period ID is required");
 
             string Result = null;
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -1337,13 +1337,13 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetSetting")]
-        public async Task<string> GetSetting([FromHeader, Required] string KeyName)
+        public async Task<string> GetSetting([FromHeader, Required] string KeyName, [FromHeader, Required] string UserMunicipality)
         {
             KeyName = KeyName ?? throw new NullReferenceException("The KeyName is required");
 
             string Result = null;
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {
@@ -1388,14 +1388,14 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A completed result set of the AccTransDetailReport model based on the parameters provided.</returns>
         [HttpGet]
         [Route("GetAccTransDetailReport")]
-        public async Task<List<AccTransDetailReport>> GetAccTransDetailReport([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinancialYear)
+        public async Task<List<AccTransDetailReport>> GetAccTransDetailReport([FromHeader, Required] string AccountNumber, [FromHeader, Required] string FinancialYear, [FromHeader, Required] string UserMunicipality)
         {
             AccountNumber = AccountNumber ?? throw new NullReferenceException("The Account field is required");
             FinancialYear = FinancialYear ?? throw new NullReferenceException("The Financial Year field is required");
 
             List<AccTransDetailReport> lstAccTransDetail = new List<AccTransDetailReport>();
 
-            string connectionString = _configuration.GetConnectionString("EMSDatabase");
+            string connectionString = _configuration.GetConnectionString("EMSDatabase").Replace("#DynamicName#", UserMunicipality);
 
             try
             {

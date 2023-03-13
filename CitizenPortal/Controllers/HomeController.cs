@@ -25,7 +25,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml;
-using static CitizenPortal.Controllers.Accounts;
 
 namespace CitizenPortal.Controllers
 {
@@ -253,8 +252,6 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-
                 var client = new RestClient($"{ApiUrl}/Statement/GetAvailableLinkedAccounts");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
@@ -295,13 +292,13 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetBillingOutstandingBalances");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("AccountID", AcccountID);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -1093,5 +1090,21 @@ namespace CitizenPortal.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
+        public async Task<string> GetUserMunicipality()
+        {
+            string strUserMunicipality;
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserMunicipality")))
+            {
+                var user = await _userManager.GetUserAsync(User);
+                strUserMunicipality = user.MunicipalityName;
+                HttpContext.Session.SetString("UserMunicipality", strUserMunicipality);
+            }
+            else
+            {
+                strUserMunicipality = HttpContext.Session.GetString("UserMunicipality");
+            }
+
+            return strUserMunicipality;
+        }
     }
 }

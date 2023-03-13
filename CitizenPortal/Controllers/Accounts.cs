@@ -2,7 +2,6 @@
 using CitizenPortal.Models.Common;
 using CitizenPortal.Models.Statement;
 using CitizenPortal.SSRS;
-using LuhnNet;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -16,7 +15,6 @@ using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -168,15 +166,14 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetStatementDetails");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("AccountNumber", AccountNumber);
                 request.AddHeader("IDPassportNumber", IDPassportNumber);
-
+                request.AddHeader("UserMunicipality", strUserMunicipality);
                 IRestResponse response = client.Execute(request);
 
                 var result = response.Content;
@@ -214,7 +211,6 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
                 var client = new RestClient($"{ApiUrl}/Statement/GetLinkedAccounts");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
@@ -291,8 +287,6 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-
                 var client = new RestClient($"{ApiUrl}/Statement/CreateAccountLink");
                 var request = new RestRequest(Method.POST);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
@@ -352,13 +346,6 @@ namespace CitizenPortal.Controllers
             _logger.LogError($"AccountNumber : {AccountNumber}");
             _logger.LogError($"Payment Redirect : {PaymentRedirect}");
             _logger.LogError($"Payment Progress : {PaymentProgress}");
-
-            var SiteDetailsobj = await GetSiteDetails();
-
-            string ActiveFinYear = SiteDetailsobj.Where(x => x.KeyName == "ActiveFinYear").Select(x => x.KeyValue).FirstOrDefault();
-            ActiveFinYear = String.IsNullOrEmpty(ActiveFinYear) ? " " : ActiveFinYear;
-
-            HttpContext.Session.SetString("ActiveFinYear", ActiveFinYear);
 
             if (!String.IsNullOrEmpty(PaymentRedirect))
             {
@@ -513,8 +500,6 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-
                 var client = new RestClient($"{ApiUrl}/Statement/GetAvailableLinkedAccounts");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
@@ -556,13 +541,13 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetAvailableStatements");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("AccountID", AccountID);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -601,14 +586,14 @@ namespace CitizenPortal.Controllers
 
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetDetailedTransactionListData");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("AccountNumber", AccountID);
                 request.AddHeader("FinYear", ActiveFinYear);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -774,42 +759,6 @@ namespace CitizenPortal.Controllers
             return await Task.FromResult(AccountPaymentObj);
         }
 
-        public async Task<List<SiteDetails>> GetSiteDetails()
-        {
-            List<SiteDetails> siteDetailsObj = new List<SiteDetails>();
-
-            try
-            {
-                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
-                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-                var client = new RestClient($"{ApiUrl}/Common/GetSiteDetails");
-                var request = new RestRequest(Method.GET);
-                request.AddHeader("content-type", "application/x-www-form-urlencoded");
-                request.AddHeader("ApiKey", ApiKey);
-
-                IRestResponse response = client.Execute(request);
-
-                var result = response.Content;
-
-                if (response.IsSuccessful)
-                {
-                    siteDetailsObj = JsonConvert.DeserializeObject<List<SiteDetails>>(result);
-                }
-                else
-                {
-                    _logger.LogError($"Method [GetSiteName] -- Area [Login] --- Error : {response.ErrorException}");
-                }
-
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Method [GetSiteName] -- Contoller [Accounts] --- Error : {ex.Message}");
-            }
-
-            return await Task.FromResult(siteDetailsObj);
-        }
-
         public async Task<MunicipalityDetails> GetMunicipalityDetails()
         {
             MunicipalityDetails MunicipalityDetailsObj = new MunicipalityDetails();
@@ -818,11 +767,12 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetMunicipalityDetails");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -854,12 +804,13 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetAccountStatementsGeneralSettings");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("MunicipalityID", MunicipalityID);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -890,11 +841,12 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetBillingTemplateSys");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -926,12 +878,13 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetFinYearByBillPeriod");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("BillPeriodID", BillPeriod);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -963,12 +916,13 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
+                string strUserMunicipality = await GetUserMunicipality();
                 var client = new RestClient($"{ApiUrl}/Statement/GetSetting");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
                 request.AddHeader("KeyName", KeyName);
+                request.AddHeader("UserMunicipality", strUserMunicipality);
 
                 IRestResponse response = client.Execute(request);
 
@@ -1470,7 +1424,7 @@ namespace CitizenPortal.Controllers
                 else
                 {
                     _logger.LogError($"Method [AccountLookup] -- Controller [Accounts] --- Error : {response.ErrorMessage}");
-                    Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    Response.StatusCode = (int)System.Net.HttpStatusCode.BadRequest;
                     return Json(new { errorMessage = "An error occurred please contact system administrator." });
                 }
             }
@@ -1478,7 +1432,7 @@ namespace CitizenPortal.Controllers
             {
                 _logger.LogError($"Method [AccountLookup] -- Controller [Accounts] --- Error : {Ex.Message}");
 
-                Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                Response.StatusCode = (int)System.Net.HttpStatusCode.BadRequest;
                 return Json(new { errorMessage = "An error occurred please contact system administrator." });
             }
 
@@ -2212,7 +2166,6 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
                 using (var httpClientHandler = new HttpClientHandler())
                 {
                     httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
@@ -2225,7 +2178,6 @@ namespace CitizenPortal.Controllers
                         client.BaseAddress = new Uri($"{ApiUrl}/");
                         client.DefaultRequestHeaders.Add("ApiKey", ApiKey);
                         client.DefaultRequestHeaders.Add("Username", Username);
-
                         var content = new StringContent(jsonString, Encoding.UTF8, "application/json");
 
                         var result = await client.PostAsync("Statement/LogMeterReadingByUser", content);
@@ -2266,7 +2218,6 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
                 using (var httpClientHandler = new HttpClientHandler())
                 {
                     httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
@@ -2307,5 +2258,22 @@ namespace CitizenPortal.Controllers
         #endregion API Calls
 
         #endregion MeterReadings
+
+        public async Task<string> GetUserMunicipality()
+        {
+            string strUserMunicipality;
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserMunicipality")))
+            {
+                var user = await _userManager.GetUserAsync(User);
+                strUserMunicipality = user.MunicipalityName;
+                HttpContext.Session.SetString("UserMunicipality", strUserMunicipality);
+            }
+            else
+            {
+                strUserMunicipality = HttpContext.Session.GetString("UserMunicipality");
+            }
+
+            return strUserMunicipality;
+        }
     }
 }

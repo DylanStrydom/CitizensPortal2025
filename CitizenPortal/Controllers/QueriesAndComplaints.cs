@@ -298,8 +298,6 @@ namespace CitizenPortal.Controllers
             {
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-
-
                 var client = new RestClient($"{ApiUrl}/Statement/GetAvailableLinkedAccounts");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");

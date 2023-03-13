@@ -16,7 +16,7 @@
   },
   "ConnectionStrings": {
     "DefaultConnection": "Server=#DBSERVER#;Database=#CPDBNAME#;User Id=#DBUSER#;Password=#DBPASS#;",
-    "EMSDatabase": "Server=#DBSERVER#;Database=#DBNAME#;User Id=#DBUSER#;Password=#DBPASS#;"
+    "EMSDatabase": "Server=#DBSERVER#;Database=#DynamicName#;User Id=#DBUSER#;Password=#DBPASS#;"
   },
   "Utilipay": {
     "API_BaseAddress": "#UPAPI#",
