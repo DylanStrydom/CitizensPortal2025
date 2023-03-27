@@ -25,7 +25,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml;
-using static CitizenPortal.Models.Common.Common;
 
 namespace CitizenPortal.Controllers
 {
@@ -948,7 +947,7 @@ namespace CitizenPortal.Controllers
         #endregion API Calls
 
         #region UtiliPayment
-        public  NameValueCollection WebPayment_Call(WebPayment_Parameters Params, string notifyUrl, string returnUrl)
+        public NameValueCollection WebPayment_Call(WebPayment_Parameters Params, string notifyUrl, string returnUrl)
         {
             var _url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
             var _action = "";
@@ -1936,12 +1935,13 @@ namespace CitizenPortal.Controllers
         /// <summary></summary>
         /// <returns>/returns>
         [HttpGet]
-        public async Task<IActionResult> ViewStatementFile(string AccountID, string BillPeriod)
+        public async Task<IActionResult> ViewStatementFile(string AccountID, string BillPeriod, string MunicipalityName = "")
         {
             MemoryStream pdfStream = new MemoryStream();
 
             try
             {
+                if (!string.IsNullOrEmpty(MunicipalityName)) HttpContext.Session.SetString("UserMunicipality", MunicipalityName);
                 byte[] file = await GenerateStatement(AccountID, BillPeriod);
 
                 pdfStream.Write(file, 0, file.Length);
@@ -1959,13 +1959,14 @@ namespace CitizenPortal.Controllers
         #region DownloadStatement
         /// <summary></summary>
         /// <returns>/returns>
-        public async Task<IActionResult> DownloadStatement(string AccountID, string BillPeriod)
+        public async Task<IActionResult> DownloadStatement(string AccountID, string BillPeriod, string MunicipalityName = "")
         {
             byte[] file = null;
             string mimeType = null;
 
             try
             {
+                if (!string.IsNullOrEmpty(MunicipalityName)) HttpContext.Session.SetString("UserMunicipality", MunicipalityName);
                 file = await GenerateStatement(AccountID, BillPeriod);
                 mimeType = "application/pdf";
             }
@@ -2128,7 +2129,7 @@ namespace CitizenPortal.Controllers
                         MeterReadingFile FileObj = new MeterReadingFile
                         {
                             FileData = Data,
-                            FileName =  FileName,
+                            FileName = FileName,
                             FileMimeType = CommonMethods.GetMimeType(Path.GetExtension(FileName)),
                             ReadingID = ReadingID
                         };
