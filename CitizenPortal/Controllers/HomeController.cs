@@ -101,10 +101,10 @@ namespace CitizenPortal.Controllers
                 try
                 {
                     PaymentViewModel VM = new PaymentViewModel();
-
+                    Set("AccountNumberAS", Model.AccountPaymentViewModelsObj.Reference, 30);
                     string notifyUrl = _configuration.GetSection("Utilipay").GetSection("AccountNotifyUrl").Value,
                     retrunUrl = _configuration.GetSection("Utilipay").GetSection("AccountReturnUrl").Value;
-
+                    _logger.LogError($"Set AccountNumberAS Home Controller: " + Model.AccountPaymentViewModelsObj.Reference);
                     VM.ValueCollection = WebPayment_Call(await PayGate_AccountPaymentInsertAsync(Model), notifyUrl, retrunUrl);
                     VM._Url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
 
@@ -179,7 +179,7 @@ namespace CitizenPortal.Controllers
                 model.AccountPaymentViewModelsObj.EmailAddress = emailAddress;
                 model.AccountPaymentViewModelsObj.Amount = Convert.ToDouble(amount);
                 PaymentViewModel VM = new PaymentViewModel();
-
+                Set("AccountNumberAS", reference, 30);
                 string notifyUrl = _configuration.GetSection("Utilipay").GetSection("AccountNotifyUrl").Value,
                 retrunUrl = _configuration.GetSection("Utilipay").GetSection("AccountReturnUrl").Value;
 
@@ -640,11 +640,12 @@ namespace CitizenPortal.Controllers
                 //Insert to DB
                 AccountPayment aPayment = new AccountPayment();
                 aPayment.ReferenceNumber = model.AccountPaymentViewModelsObj.Reference;
-                aPayment.Municipality = ""; //model.Municipality;
+                string strUserMunicipality = await GetUserMunicipality();
+                aPayment.Municipality = strUserMunicipality;
                 aPayment.AccountNumber = model.AccountPaymentViewModelsObj.Reference;
                 aPayment.VATNumber = "";//model.VATNumber;
                 aPayment.Emailaddress = model.AccountPaymentViewModelsObj.EmailAddress;
-                aPayment.TenderedAmount = model.AccountPaymentViewModelsObj.Amount;
+                aPayment.TenderedAmount = model.AccountPaymentViewModelsObj.Amount + model.AccountPaymentViewModelsObj.ConvenienceFee;
                 aPayment.Date = PayGate_TransactionDate;
 
                 int ID = await SavePaymentDetails(aPayment);
@@ -652,12 +653,12 @@ namespace CitizenPortal.Controllers
                 WebPayment_Parameters scp = new WebPayment_Parameters()
                 {
                     title = "",
-                    firstname = model.AccountPaymentViewModelsObj.Reference,
+                    firstname = aPayment.ReferenceNumber,
                     lastname = "",
-                    emailAddress = model.AccountPaymentViewModelsObj.EmailAddress,
+                    emailAddress = aPayment.Emailaddress,
                     merchantOrderId = ID,
                     currency = "ZAR",
-                    amount = model.AccountPaymentViewModelsObj.Amount,
+                    amount = aPayment.TenderedAmount.Value,
                     TransactionDate = DateTime.Now,
                     country = "ZAF",
                 };
@@ -1090,7 +1091,7 @@ namespace CitizenPortal.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
-        public async Task<string> GetUserMunicipality()
+        private async Task<string> GetUserMunicipality()
         {
             string strUserMunicipality;
             if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserMunicipality")))
@@ -1105,6 +1106,26 @@ namespace CitizenPortal.Controllers
             }
 
             return strUserMunicipality;
+        }
+
+        private string Get(string key)
+        {
+            return Request.Cookies[key];
+        }
+
+        private void Set(string key, string value, int? expireTime)
+        {
+            CookieOptions option = new CookieOptions();
+            if (expireTime.HasValue)
+                option.Expires = DateTime.Now.AddMinutes(expireTime.Value);
+            else
+                option.Expires = DateTime.Now.AddMilliseconds(10);
+            Response.Cookies.Append(key, value, option);
+        }
+
+        private void Remove(string key)
+        {
+            Response.Cookies.Delete(key);
         }
     }
 }

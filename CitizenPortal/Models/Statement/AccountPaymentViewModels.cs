@@ -10,5 +10,6 @@ namespace CitizenPortal.Models.Statement
         public string Reference { get; set; }
         public string EmailAddress { get; set; }
         public double Amount { get; set; }
+        public double ConvenienceFee { get; set; }
     }
 }

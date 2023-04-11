@@ -887,7 +887,9 @@ namespace BE_API_CitizenPortal.Controllers
                     cmd.Parameters.AddWithValue("ResultCode", Model.ResultCode);
                     cmd.Parameters.AddWithValue("ResultDescription", Model.ResultDescription);
                     cmd.Parameters.AddWithValue("Currency", Model.Currency);
-                    cmd.Parameters.AddWithValue("Amount", Model.Amount);
+                    string amount = Model.Amount.ToString();
+                    amount = amount.Substring(0, amount.Length - 2);
+                    cmd.Parameters.AddWithValue("Amount", amount);
                     cmd.Parameters.AddWithValue("RiskIndicator", Model.RiskIndicator);
                     cmd.Parameters.AddWithValue("Method", Model.Method);
                     cmd.Parameters.AddWithValue("Detail", Model.Detail);

@@ -2,16 +2,22 @@
 using CitizenPortal.Models.Common;
 using CitizenPortal.Models.Statement;
 using CitizenPortal.SSRS;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+
 using Nancy.Json;
+
 using Newtonsoft.Json;
+
 using ReportExecutionService;
+
 using RestSharp;
+
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -337,27 +343,27 @@ namespace CitizenPortal.Controllers
         public async Task<IActionResult> AvailableStatements()
         {
             var user = await _userManager.GetUserAsync(User);
-
-            string AccountNumber = HttpContext.Session.GetString("AccountNumberAS");
-            string PaymentRedirect = HttpContext.Session.GetString("PaymentRedirect");
-            string PaymentProgress = HttpContext.Session.GetString("PaymentProgress");
+            string AccountNumber = Get("AccountNumberAS");
+            string PaymentRedirect = Get("PaymentRedirect");
+            string PaymentProgress = Get("PaymentProgress");
 
             _logger.LogError($"AccountNumber : {AccountNumber}");
             _logger.LogError($"Payment Redirect : {PaymentRedirect}");
             _logger.LogError($"Payment Progress : {PaymentProgress}");
 
-            if (!String.IsNullOrEmpty(PaymentRedirect))
+            if (!string.IsNullOrEmpty(PaymentRedirect))
             {
                 AvailableStatementsViewModel Model = new AvailableStatementsViewModel();
                 try
                 {
                     Model.AccountNumber = AccountNumber;
+                    HttpContext.Session.SetString("UserMunicipality", user.MunicipalityName);
                     _logger.LogError($"User ID : {user.Id}");
                     var lstAvailableAccounts = await GetAvailableAccounts(user.Id);
                     var AvailableAccountsddl = (from tbl1 in lstAvailableAccounts select new { Account = tbl1.AccountNumber, Description = tbl1.AccountNumber + " - " + tbl1.Name }).ToList();
                     ViewBag.AvailableAccountsddl = AvailableAccountsddl;
-
                     Model.lstStatements = await GetAvailableAccountStatements(Model.AccountNumber);
+                    HttpContext.Session.SetString("ActiveFinYear", await GetSettings("ActiveFinYear"));
                     Model.lstDetailedTransactions = await GetDetailedTransactionList(Model.AccountNumber);
                 }
                 catch (Exception ex)
@@ -378,9 +384,9 @@ namespace CitizenPortal.Controllers
                     ViewBag.PaymentErrorResponse = $"Payment Request on account {Model.AccountNumber} was unsuccessful.";
                 }
 
-                HttpContext.Session.Remove("PaymentRedirect");
-                HttpContext.Session.Remove("PaymentProgress");
-                HttpContext.Session.Remove("AccountNumberAS");
+                Remove("PaymentRedirect");
+                Remove("PaymentProgress");
+                Remove("AccountNumberAS");
 
                 return View(Model);
             }
@@ -408,10 +414,10 @@ namespace CitizenPortal.Controllers
                 try
                 {
                     PaymentViewModel VM = new PaymentViewModel();
-
+                    Set("AccountNumberAS", Model.AccountNumber, 30);
                     string notifyUrl = _configuration.GetSection("Utilipay").GetSection("AccountNotifyUrl").Value,
                     retrunUrl = _configuration.GetSection("Utilipay").GetSection("AccountReturnUrl").Value;
-
+                    _logger.LogError($"Set AccountNumberAS Account Controller: " + Model.AccountNumber);
                     VM.ValueCollection = WebPayment_Call(await PayGate_AccountPaymentInsertAsync(Model), notifyUrl, retrunUrl);
                     VM._Url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
 
@@ -516,6 +522,8 @@ namespace CitizenPortal.Controllers
                 else
                 {
                     ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                    _logger.LogInformation($"Method [GetAvailableAccounts] -- Controller [Accounts] --- Information : {response.IsSuccessful}");
                 }
             }
             catch (Exception ex)
@@ -559,6 +567,8 @@ namespace CitizenPortal.Controllers
                 else
                 {
                     ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                    _logger.LogInformation($"Method [GetAvailableAccountStatements] -- Controller [Accounts] --- Information : {response.IsSuccessful}");
                 }
             }
             catch (Exception ex)
@@ -582,7 +592,6 @@ namespace CitizenPortal.Controllers
             try
             {
                 string ActiveFinYear = HttpContext.Session.GetString("ActiveFinYear");
-
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
                 string strUserMunicipality = await GetUserMunicipality();
@@ -605,6 +614,8 @@ namespace CitizenPortal.Controllers
                 else
                 {
                     ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                    _logger.LogInformation($"Method [GetDetailedTransactionList] -- Controller [Accounts] --- Information : {response.IsSuccessful}");
                 }
             }
             catch (Exception ex)
@@ -651,6 +662,8 @@ namespace CitizenPortal.Controllers
                         else
                         {
                             ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                            _logger.LogInformation($"Method [SavePaymentDetails] -- Controller [Accounts] --- Information : {result.IsSuccessStatusCode}");
                         }
                     }
                 }
@@ -745,6 +758,8 @@ namespace CitizenPortal.Controllers
                 else
                 {
                     ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                    _logger.LogInformation($"Method [GetPaymentDetails] -- Controller [Accounts] --- Information : {response.IsSuccessful}");
                 }
             }
             catch (Exception ex)
@@ -1455,7 +1470,7 @@ namespace CitizenPortal.Controllers
         [HttpPost]
         public async Task<ActionResult> AccountReturn()
         {
-            string AccountNumber = "-1";
+            string AccountNumber;
             try
             {
                 var response = Request;
@@ -1467,13 +1482,10 @@ namespace CitizenPortal.Controllers
                         using (var readStream = new StreamReader(receiveStream, Encoding.UTF8))
                         {
                             var data = await readStream.ReadToEndAsync();
-
                             _logger.LogError($"Data : {data}");
-
                             Guid requestId = Guid.Parse(Get_Param_Response(data, "PAY_REQUEST_ID"));
                             int TransactionStatus = int.Parse(Get_Param_Response(data, "TRANSACTION_STATUS"));
                             var Checksum = Get_Param_Response(data, "CHECKSUM");
-
 
                             PayGate_FollowUpRequest_Parameters fur = new PayGate_FollowUpRequest_Parameters()
                             {
@@ -1481,9 +1493,7 @@ namespace CitizenPortal.Controllers
                             };
 
                             var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
-
                             AccountPayment p = await GetPaymentDetails(PayGate_Response.Reference.ToString());
-
                             PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
                             pgt.AccountPaymentId = PayGate_Response.Reference;
                             pgt.PayGateTransactionId = PayGate_Response.TransactionId;
@@ -1507,42 +1517,24 @@ namespace CitizenPortal.Controllers
                             pgt.TransactionType = PayGate_Response.TransactionType;
                             pgt.TransactionEmailAddress = p.Emailaddress;
 
+                            _logger.LogInformation($"Method [AccountReturn] -- Controller [Accounts] --- Information : {PayGate_Response.Amount}");
+
                             bool status = await SavePayGatePaymentDetails(pgt);
-
                             AccountNumber = p.AccountNumber;
-
                             if (TransactionStatus == 1)
                             {
-                                HttpContext.Session.SetString("PaymentProgress", "SUCCESS");
-
                                 var swData = await PostToSwitch(p);
                                 var receipt = new JavaScriptSerializer().Deserialize<AccountPaymentReceipt>(swData.receipt);
-                                HttpContext.Session.SetString("AccountNumberAS", AccountNumber);
-                                //p.ReferenceNumber = receipt.transactionID;
-                                //p.Municipality = receipt.municipality;
-                                //p.AccountNumber = receipt.accountNo;
-                                //p.VATNumber = receipt.vatNo;
-                                //db.Entry(p).State = System.Data.Entity.EntityState.Modified;
-                                //db.SaveChanges();
-
+                                Set("AccountNumberAS", AccountNumber, 30);
+                                Set("PaymentProgress", "SUCCESS", 30);
                             }
                             else
                             {
-                                HttpContext.Session.SetString("PaymentProgress", "FAIL");
-                                HttpContext.Session.SetString("AccountNumberAS", AccountNumber);
-                                //PayGateViewModels payGate_result = new PayGateViewModels();
-                                //payGate_result.PayGate_TransactionStatusCode = pgt.TransactionStatusCode;
-                                //payGate_result.PayGate_TransactionStatusDescription = pgt.TransactionStatusDescription;
-
-                                //payGate_result.PayGate_ResultCode = pgt.ResultCode;
-                                //payGate_result.PayGate_ResultDescription = pgt.ResultDescription;
-
-
-                                // TempData["wasSuccessful"] = false;
-                                // return View(payGate_result);
+                                Set("AccountNumberAS", AccountNumber, 30);
+                                Set("PaymentProgress", "FAIL", 30);
                             }
-                            HttpContext.Session.SetString("PaymentRedirect", "TRUE");
 
+                            Set("PaymentRedirect", "TRUE", 30);
                             return RedirectToAction("AvailableStatements");
                         }
                     }
@@ -1550,22 +1542,22 @@ namespace CitizenPortal.Controllers
                 else
                 {
                     _logger.LogError($"Empty HttpRequest");
-                    HttpContext.Session.SetString("PaymentProgress", "FAIL");
-                    HttpContext.Session.SetString("PaymentRedirect", "TRUE");
-
+                    AccountNumber = Get("AccountNumberAS");
+                    AccountNumber = !string.IsNullOrEmpty(AccountNumber) ? AccountNumber : "-1";
+                    Set("AccountNumberAS", AccountNumber, 30);
+                    Set("PaymentProgress", "FAIL", 30);
+                    Set("PaymentRedirect", "TRUE", 30);
                     return RedirectToAction("AvailableStatements");
                 }
             }
             catch (Exception exc)
             {
-                _logger.LogError($"--- Error : {exc.Message}");
-                HttpContext.Session.SetString("PaymentProgress", "FAIL");
-                HttpContext.Session.SetString("PaymentRedirect", "TRUE");
-                HttpContext.Session.SetString("AccountNumberAS", AccountNumber);
-
-                //TempData["wasSuccessful"] = false;
-                //TempData["GlobalNoti"] = "Transaction could not be completed.";
-                //return RedirectToAction("BuyPrepaid");
+                _logger.LogError($"Method [AccountReturn(POST)] -- Controller [Accounts] --- Error : {exc.Message}");
+                AccountNumber = Get("AccountNumberAS");
+                AccountNumber = !string.IsNullOrEmpty(AccountNumber) ? AccountNumber : "-1";
+                Set("AccountNumberAS", AccountNumber, 30);
+                Set("PaymentProgress", "FAIL", 30);
+                Set("PaymentRedirect", "TRUE", 30);
             }
 
             return RedirectToAction("AvailableStatements");
@@ -2190,6 +2182,8 @@ namespace CitizenPortal.Controllers
                         else
                         {
                             ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                            _logger.LogInformation($"Method [LogMeterReadings] -- Controller [Accounts] --- Information : {result.IsSuccessStatusCode}");
                         }
                     }
                 }
@@ -2242,6 +2236,8 @@ namespace CitizenPortal.Controllers
                         else
                         {
                             ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                            _logger.LogInformation($"Method [SaveMeterReadingFiles] -- Controller [Accounts] --- Information : {result.IsSuccessStatusCode}");
                         }
                     }
                 }
@@ -2260,7 +2256,7 @@ namespace CitizenPortal.Controllers
 
         #endregion MeterReadings
 
-        public async Task<string> GetUserMunicipality()
+        private async Task<string> GetUserMunicipality()
         {
             string strUserMunicipality;
             if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserMunicipality")))
@@ -2275,6 +2271,26 @@ namespace CitizenPortal.Controllers
             }
 
             return strUserMunicipality;
+        }
+
+        private string Get(string key)
+        {
+            return Request.Cookies[key];
+        }
+
+        private void Set(string key, string value, int? expireTime)
+        {
+            CookieOptions option = new CookieOptions();
+            if (expireTime.HasValue)
+                option.Expires = DateTime.Now.AddMinutes(expireTime.Value);
+            else
+                option.Expires = DateTime.Now.AddMilliseconds(10);
+            Response.Cookies.Append(key, value, option);
+        }
+
+        private void Remove(string key)
+        {
+            Response.Cookies.Delete(key);
         }
     }
 }

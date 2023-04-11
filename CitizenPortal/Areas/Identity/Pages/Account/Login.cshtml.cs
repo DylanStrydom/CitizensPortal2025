@@ -169,7 +169,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
         }
         #endregion API Calls
 
-        public string GetUserMunicipality(string strUsername)
+        private string GetUserMunicipality(string strUsername)
         {
             string strUserMunicipalityName = string.Empty;
             try
