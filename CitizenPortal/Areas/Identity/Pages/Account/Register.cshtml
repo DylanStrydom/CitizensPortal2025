@@ -45,6 +45,15 @@
                                 User Registration
                             </span>
                             <div class="form-group">
+                                @foreach (var modeleState in ViewData.ModelState.Values)
+                                {
+                                    foreach (var error in modeleState.Errors)
+                                    {
+                                        <h5 style="color:red;">@error.ErrorMessage</h5>
+                                    }
+                                }
+                            </div>
+                            <div class="form-group">
                                 <label>Title</label>
                                 @Html.DropDownListFor(x => x.Input.Title, listTitle, new { @class = "form-control select", @id = "ddlTitle", @style = "width:300px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
                             </div>

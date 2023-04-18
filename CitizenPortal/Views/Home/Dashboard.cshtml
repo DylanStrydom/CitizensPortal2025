@@ -131,7 +131,7 @@
                         var EmailVal = this.value;
 
                         if (EmailVal != '') {
-                            var AmountVal = parseInt(document.getElementById('PaymentAmount').value);
+                            var AmountVal = parseFloat(document.getElementById('PaymentAmount').value);
                             var RefNum = ReferenceSelector.options[ReferenceSelector.selectedIndex].value;
 
                             if (AmountVal > 0) {
@@ -148,7 +148,7 @@
                                         }
 
                                         if (data.convenienceFee > 0) {
-                                            Amount.value = AmountVal;
+                                            Amount.value = parseInt(AmountVal);
                                             ConvenienceFee.value = parseInt(data.convenienceFee);
                                             document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + parseInt(data.convenienceFee).toString() + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
                                             document.getElementById("BtnPayment").disabled = false;
@@ -173,7 +173,7 @@
                         document.getElementById('PaymentErrorDivModal').innerHTML = '';
                         document.getElementById('AlertPaymentCharge').innerHTML = '';
 
-                        var AmountVal = parseInt(this.value);
+                        var AmountVal = parseFloat(this.value);
                         var RefNum = ReferenceSelector.options[ReferenceSelector.selectedIndex].value;
 
                         var Email = document.getElementById('txtEmail').value;
@@ -193,7 +193,7 @@
                                         }
 
                                         if (parseInt(data.convenienceFee) > 0) {
-                                            Amount.value = AmountVal;
+                                            Amount.value = parseInt(AmountVal);
                                             ConvenienceFee.value = parseInt(data.convenienceFee);
                                             document.getElementById('AlertPaymentCharge').innerHTML = 'A convenience fee of R ' + parseInt(data.convenienceFee).toString() + ' will be added to your amount being paid. </br> By clicking on the submit button you accept this charge.'
                                             document.getElementById("BtnPayment").disabled = false;
