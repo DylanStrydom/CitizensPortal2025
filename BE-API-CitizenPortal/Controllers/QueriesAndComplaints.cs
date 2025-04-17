@@ -1,9 +1,11 @@
 ﻿using BE_API_CitizenPortal.Models.QueriesAndComplaints;
 using BE_API_CitizenPortal.Models.Statement;
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -11,6 +13,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Threading.Tasks;
+
 using static BE_API_CitizenPortal.Models.Common.Common;
 
 namespace BE_API_CitizenPortal.Controllers
@@ -762,6 +765,112 @@ namespace BE_API_CitizenPortal.Controllers
             return await Task.FromResult(User);
         }
         #endregion GetUserByReferenceID
+
+        #region UpdateFollowUpRequest
+        /// <summary>This method is used to make a call to the back end API to update the follow up request.</summary>
+        /// <param name="RequestID">The RequestID of the entry in the CP_QueriesAndRequests_Requests table.</param>
+        /// <param name="Username">The Username of the logged in user of the Citizen Portal.</param>
+        /// <returns>An OkResult instance(Status 200) if successful.</returns>
+        [HttpPost]
+        [Route("UpdateFollowUpRequest")]
+        public async Task<IActionResult> UpdateFollowUpRequest([FromHeader, Required] string RequestID, [FromHeader, Required] string Username)
+        {
+            RequestID = RequestID ?? throw new NullReferenceException("The RequestID is a required fields.");
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    string SQLText = @" UPDATE CP_QueriesAndRequests_Requests" +
+                                     @" SET FollowUpRequest = 1 , " +
+                                     @"     LastModifiedBy = @LastModifiedBy , " +
+                                     @"     LastModifiedDate = GETDATE() " +
+                                     @" WHERE RequestID = @RequestID";
+
+                    SqlCommand cmd = new SqlCommand(SQLText, connection);
+
+                    cmd.Parameters.AddWithValue("RequestID", RequestID);
+                    cmd.Parameters.AddWithValue("LastModifiedBy", Username);
+
+                    connection.Open();
+
+                    int result = await cmd.ExecuteNonQueryAsync();
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [UpdateFollowUpRequest] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok();
+        }
+        #endregion UpdateFollowUpRequest
+
+        #region GetQueriesComplaintsHistoryByRequestID
+        /// <summary>This method is used to retrieve all the Queries and Complaints History by Request Id</summary>
+        /// <param name="RequestID">The RequestID of the entry in the CP_QueriesAndRequests_Requests_History table.</param>
+        /// <returns>An OkResult instance(Status 200) if successful.</returns>
+        [HttpPost]
+        [Route("GetQueriesComplaintsHistoryByRequestID")]
+        public async Task<IActionResult> GetQueriesComplaintsHistoryByRequestID([FromHeader, Required] string RequestID)
+        {
+            RequestID = RequestID ?? throw new NullReferenceException("The RequestID is a required fields.");
+
+            List<UserQueriesAndComplaints> lstQueries = new List<UserQueriesAndComplaints>();
+
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("QueriesComplaints_GetQueriesComplaintsHistoryByRequestID_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    cmd.Parameters.AddWithValue("RequestID", RequestID);
+
+                    connection.Open();
+
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            UserQueriesAndComplaints Queries = new UserQueriesAndComplaints
+                            {
+                                ProgressStatus = Reader["ProgressStatus"].ToString(),
+                                RequestedDate = Reader["RequestedDate"].ToString(),
+                                Resolution = Reader["Resolution"].ToString()
+                            };
+
+                            lstQueries.Add(Queries);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetQueriesComplaintsHistoryByRequestID] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(lstQueries);
+        }
+        #endregion GetQueriesComplaintsHistoryByRequestID
 
         #endregion API Calls
     }

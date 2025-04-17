@@ -2,6 +2,7 @@
 using CitizenPortal.Models.Common;
 using CitizenPortal.Models.QueriesAndComplaints;
 using CitizenPortal.Models.Statement;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -10,16 +11,23 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+
+using Nancy;
+
 using Newtonsoft.Json;
+
 using RestSharp;
+
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+
 using static CitizenPortal.Controllers.Accounts;
 
 namespace CitizenPortal.Controllers
@@ -107,6 +115,7 @@ namespace CitizenPortal.Controllers
                             ViewBag.Error = "An error occurred, please contact the system administrator.";
                         }
 
+                        ViewBag.RequestID = requestID;
                         ViewBag.Flow = "Result";
 
                     }
@@ -453,6 +462,14 @@ namespace CitizenPortal.Controllers
             return View(Model);
         }
 
+        [HttpPost]
+        public async Task<JsonResult> FollowUpRequest(string RequestID)
+        {
+            var output = await UpdateFollowUpRequest(RequestID);
+
+            return Json(output);
+        }
+
         #region API Calls
         /// <summary>This method is used to make a call GetQueriesAndComplaints API method .</summary>
         /// <param name="Username">This Parameter is the name of the user to be used in the GetQueriesAndComplaints Api Method.</param>
@@ -551,6 +568,50 @@ namespace CitizenPortal.Controllers
 
             return await Task.FromResult(status);
         }
+
+        /// <summary>This method is used to make a call to the back end API to update the follow up request.</summary>
+        /// <param name="RequestID">The RequestID of the entry in the CP_QueriesAndRequests_Requests table.</param>
+        /// <returns>A boolean value:
+        /// True -- Process has succeeded
+        /// false-- Process has failed
+        /// </returns>
+        public async Task<bool> UpdateFollowUpRequest(string RequestID)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/UpdateFollowUpRequest");
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("RequestID", RequestID);
+                request.AddHeader("Username", user.UserName);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (!response.IsSuccessful)
+                {
+                    ViewBag.ErrorUpdate = "Your request has not been processed, please contact the system administrator.";
+                    return await Task.FromResult(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.ErrorUpdate = "Your request has not been processed, please contact the system administrator.";
+
+                _logger.LogError($"Method [UpdateFollowUpRequest] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return await Task.FromResult(false);
+            }
+
+            return await Task.FromResult(true);
+        }
         #endregion API Calls
 
         #endregion TrackQueriesAndComplaints
@@ -564,7 +625,16 @@ namespace CitizenPortal.Controllers
         {
             QueriesDashboardViewModel Model = new QueriesDashboardViewModel();
             var dep = await GetDepartments();
-            var DepartmentsDDL = (from tbl1 in dep select new { DepartmentName = tbl1.DepartmentName, IDValue = tbl1.DepartmentID }).ToList();
+            var defaultDepartment = new List<Departments>
+            {
+                new Departments {
+                    DepartmentName = "Select",
+                    DepartmentID = null
+                }
+            };
+
+            defaultDepartment.AddRange(dep);
+            var DepartmentsDDL = defaultDepartment.Select(x => new { x.DepartmentName, x.DepartmentID }).ToList();
             ViewBag.DepartmentsDDL = DepartmentsDDL;
 
             Model.lstQueries = await GetAllQueriesAndComplaints();
@@ -575,32 +645,11 @@ namespace CitizenPortal.Controllers
         /// <summary></summary>
         /// <returns></returns> 
         [HttpPost]
-        public async Task<IActionResult> Dashboard(QueriesDashboardViewModel Model,IFormCollection colForm)
+        public async Task<IActionResult> Dashboard(QueriesDashboardViewModel Model, IFormCollection colForm)
         {
-            if (!String.IsNullOrEmpty(colForm["BtnInProgress"]))
+            if (!String.IsNullOrEmpty(colForm["BtnAction"]))
             {
-                string RequestID = colForm["BtnInProgress"];
-
-                var Update = await UpdateStatusToInProgress(RequestID);
-                if (Update)
-                {
-                    ViewBag.Success = $"The Query/Complaint with Reference number : {RequestID} has been successfully updated";
-                }
-
-            }
-            else if (!String.IsNullOrEmpty(colForm["BtnResolve"]))
-            {
-                string RequestID = colForm["BtnResolve"];
-
-                var Update = await UpdateStatusToResolved(RequestID);
-                if (Update)
-                {
-                    ViewBag.Success = $"The Query/Complaint with Reference number : {RequestID} has been successfully updated";
-                }
-            }
-            else if (!String.IsNullOrEmpty(colForm["BtnAction"]))
-            {
-                int Res = await UpdateQueryComplaint(Model.Reason,Model.DepartmentID,Model.Status,Model.ReferenceNumber);
+                int Res = await UpdateQueryComplaint(Model.Reason, Model.DepartmentID, Model.Status, Model.ReferenceNumber);
 
                 if (Res > 0)
                 {
@@ -613,17 +662,46 @@ namespace CitizenPortal.Controllers
                                       $"Dear Department Administrator </br> Query,Complaint with Reference number : {Model.ReferenceNumber} is in status : {Model.Status}.Please give Attention.");
                     }
 
-                    ViewBag.Success = $"The Query/Complaint with Reference number : {Model.ReferenceNumber} has been successfully updated";
+                    ViewBag.Success = $"The Query/Complaint with Reference number : <span class=\"reference-ticket\">{Model.ReferenceNumber}</span> has been successfully updated";
                 }
             }
 
             var dep = await GetDepartments();
-            var DepartmentsDDL = (from tbl1 in dep select new { DepartmentName = tbl1.DepartmentName, IDValue = tbl1.DepartmentID }).ToList();
+            var defaultDepartment = new List<Departments>
+            {
+                new Departments {
+                    DepartmentName = "Select",
+                    DepartmentID = null
+                }
+            };
+
+            defaultDepartment.AddRange(dep);
+            var DepartmentsDDL = defaultDepartment.Select(x => new { x.DepartmentName, x.DepartmentID }).ToList();
             ViewBag.DepartmentsDDL = DepartmentsDDL;
 
             Model.lstQueries = await GetAllQueriesAndComplaints();
 
             return View(Model);
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetQueriesComplaintsHistory(string RequestID)
+        {
+            var lstQueriesAndComplaintsHistory = await GetQueriesComplaintsHistoryByRequestID(RequestID);
+            var sb = new StringBuilder();
+            if (lstQueriesAndComplaintsHistory != null && lstQueriesAndComplaintsHistory.Any())
+            {
+                foreach (var item in lstQueriesAndComplaintsHistory)
+                {
+                    sb.Append("<div class=\"tracking-step\">");
+                    sb.Append($"<div class=\"step-title\">{item.ProgressStatus}</div>");
+                    sb.Append($"<div class=\"step-date\">{item.RequestedDate}</div>");
+                    sb.Append($"<div class=\"step-status\">{item.Resolution}</div>");
+                    sb.Append("</div>");
+                }
+            }
+
+            return Json(sb.ToString());
         }
 
         #region API Calls
@@ -880,6 +958,54 @@ namespace CitizenPortal.Controllers
             }
 
             return await Task.FromResult(Result);
+        }
+
+        /// <summary>This method is used to retrieve all the Queries and Complaints History by Request Id</summary>
+        /// <param name="RequestID">The RequestID of the entry in the CP_QueriesAndRequests_Requests_History table.</param>
+        /// <returns>A boolean value:
+        /// True -- Process has succeeded
+        /// false-- Process has failed
+        /// </returns>
+        public async Task<List<UserQueriesAndComplaints>> GetQueriesComplaintsHistoryByRequestID(string RequestID)
+        {
+            List<UserQueriesAndComplaints> lstQueriesAndComplaintsHistory = new List<UserQueriesAndComplaints>();
+
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetQueriesComplaintsHistoryByRequestID");
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("RequestID", RequestID);
+                ////request.AddHeader("Username", user.UserName);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    lstQueriesAndComplaintsHistory = JsonConvert.DeserializeObject<List<UserQueriesAndComplaints>>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetQueriesComplaintsHistoryByRequestID] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(lstQueriesAndComplaintsHistory);
         }
         #endregion API Calls
 

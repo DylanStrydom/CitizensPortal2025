@@ -20,20 +20,52 @@
     <script src="~/js/Common/CommonValidation.js"></script>
     <link rel="stylesheet" href="~/js/DataTables/dataTables.bootstrap.css">
     <script>
-        function Action(ReferenceNum) {
-            $("#txtReferenceNumber").val(ReferenceNum)
+        function Action(referenceNum, departmentName, progressStatus, modelId) {
+            $("#txtReason").val('');
+            $("#txtReferenceNumber").val(referenceNum)
+            $("#ddlDepartment option").each(function () {
+                $(this).removeAttr('selected');
+            });
+            $("#ddlStatus option").each(function () {
+                $(this).removeAttr('selected');
+            });
+
+            $("#ddlDepartment option").each(function () {
+                if ($(this).text() == departmentName) {
+                    $(this).prop('selected', true);
+                }
+            });
+            $("#ddlStatus option").each(function () {
+                if ($(this).text().toUpperCase() == progressStatus) {
+                    $(this).prop('selected', true);
+                }
+            });
+
             $('#modal-Action').modal('show');
         }
+
+        function HistoryModel() {
+            $.get('/QueriesAndComplaints/GetQueriesComplaintsHistory', { RequestID: $('#txtReferenceNumber').val() },
+                function (returnedData) {
+                    debugger;
+                    $('#tracking-container').append(returnedData);
+                }
+            );
+
+            $("#modal-History").modal('show');
+        }
     </script>
+	<link href="~/css/custom.css" rel="stylesheet" />
 </head>
 <body>
     @{
         List<SelectListItem> RequestStatus = new List<SelectListItem>();
-        RequestStatus.Add(new SelectListItem { Text = "Pending", Value = "PENDING", Selected = true });
+        RequestStatus.Add(new SelectListItem { Text = "Select", Value = "", Selected = true });
+        RequestStatus.Add(new SelectListItem { Text = "Pending", Value = "PENDING" });
         RequestStatus.Add(new SelectListItem { Text = "In Progress", Value = "IN PROGRESS" });
         RequestStatus.Add(new SelectListItem { Text = "Resolved", Value = "RESOLVED" });
 
-        var lstFollowedUp = Model.lstQueries.Where(x => x.FollowUpRequest == true).OrderByDescending(x => x.ProgressStatus).ToList();
+        var lstFollowedUp = Model.lstQueries.Where(x => x.FollowUpRequest == true).ToList();
         var lstPending = Model.lstQueries.Where(x => x.ProgressStatus.ToUpper() == "PENDING" && x.FollowUpRequest == false).ToList();
         var lstInProgress = Model.lstQueries.Where(x => x.ProgressStatus.ToUpper() == "IN PROGRESS" && x.FollowUpRequest == false).ToList();
         var lstResolved = Model.lstQueries.Where(x => x.ProgressStatus.ToUpper() == "RESOLVED" && x.FollowUpRequest == false).ToList();
@@ -62,7 +94,7 @@
                                 <div class="alert alert-success alert-dismissable">
                                     <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
                                     <h4>	<i class="icon fa fa-check"></i> Success</h4>
-                                    @ViewBag.Success
+                                    @Html.Raw(ViewBag.Success)
                                 </div>
                             }
                         </div>
@@ -77,17 +109,17 @@
                             {
                                 @if (lstFollowedUp.Count() > 0)
                                 {
-                                    <table width="100%" class="table table-striped" id="tblFollowedUpQueries">
+                                    <table width="100%" class="table table-striped" id="tblFollowedUpQueries" data-order='[[ 2, "desc" ]]'>
                                         <thead>
                                             <tr style="background: #02528a; color: white;">
-                                                <td width="130px">Account Number</td>
-                                                <td width="140px">Account Type</td>
-                                                <td width="150px">Reference Number</td>
-                                                <td width="150px">Type of Request</td>
-                                                <td width="150px">Department</td>
-                                                <td width="110px">Date Submitted</td>
-                                                <td width="150px">Progress Status</td>
-                                                <td></td>
+                                                <td width="100px">Account Number</td>
+                                                <td width="100px">Account Type</td>
+                                                <td width="100px">Reference Number</td>
+                                                <td width="100px">Type of Request</td>
+                                                <td width="100px">Department</td>
+                                                <td width="100px">Submitted Date</td>
+                                                <td width="100px">Progress Status</td>
+                                                <td width="120px"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -102,7 +134,9 @@
                                                         @item.CustomerType
                                                     </td>
                                                     <td>
-                                                        @item.RequestID
+                                                        <span class="reference-ticket">
+                                                            @item.RequestID
+                                                        </span>
                                                     </td>
                                                     <td>
                                                         @item.TypeOfRequest
@@ -123,12 +157,9 @@
                                                             <span class="label label-warning" style="font-size:small;">Pending</span> <span class="label label-danger" style="font-size:small;">Followed Up</span>
                                                         }
                                                     </td>
-                                                    <td>
-                                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target=@ModalID>
+                                                    <td align="center">
+                                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target="@ModalID">
                                                             View More
-                                                        </button>
-                                                        <button type="button" class="btn btn-default" onclick="    Action(@item.RequestID);">
-                                                            Action
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -141,66 +172,69 @@
 
                                         <!-- Modal Pages for Followed Up Details-->
                                         <div class="modal fade" id=@ModalID>
-                                            <div class="modal-dialog">
-                                                <div class="modal-content" style="width:850px !important">
+                                            <div class="modal-dialog modal-dialog-details">
+                                                <div class="modal-content" style="width:700px !important">
                                                     <div class="modal-header">
                                                         <h4 class="modal-title">Details of Followed Up logged request</h4>
                                                     </div>
                                                     <div class="modal-body">
                                                         <table width="100%">
-                                                            <thead>
-                                                            </thead>
                                                             <tbody>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td" style="width: 20%">
+                                                                        <b>Reference Number :</b>
+                                                                    </td>
+                                                                    <td class="detail-td" style="width: 80%">
+                                                                        @item.RequestID
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="detail-td">
                                                                         <b>Account Number :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.AccountNumber
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Name & Surname :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.Name_Surname
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Type of Request :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.TypeOfRequest
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
-                                                                        <b>Date Submitted :</b>
+                                                                    <td class="detail-td">
+                                                                        <b>Submitted Date :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.RequestedDate
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Description :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.Description
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td style="height: 40px ! important;">
-                                                                    </td>
-                                                                    <td style="height: 40px ! important;" align="right">
                                                                     </td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
                                                     <div class="modal-footer">
+                                                        <button type="button" class="btn btn-primary pull-left" onclick="Action(@item.RequestID, '@item.DepartmentName', '@item.ProgressStatus', '@ModalID');">
+                                                            Action
+                                                        </button>
                                                         <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                                     </div>
                                                 </div>
@@ -235,17 +269,17 @@
                             {
                                 @if (lstPending.Count() > 0)
                                 {
-                                    <table width="100%" class="table table-striped" id="tblPendingQueries">
+                                    <table width="100%" class="table table-striped" id="tblPendingQueries" data-order='[[ 2, "desc" ]]'>
                                         <thead>
                                             <tr style="background: #02528a; color: white;">
-                                                <td width="130px">Account Number</td>
-                                                <td width="140px">Account Type</td>
-                                                <td width="150px">Reference Number</td>
-                                                <td width="150px">Type of Request</td>
-                                                <td width="150px">Department</td>
-                                                <td width="110px">Date Submitted</td>
-                                                <td width="120px">Progress Status</td>
-                                                <td></td>
+                                                <td width="100px">Account Number</td>
+                                                <td width="100px">Account Type</td>
+                                                <td width="100px">Reference Number</td>
+                                                <td width="100px">Type of Request</td>
+                                                <td width="100px">Department</td>
+                                                <td width="100px">Submitted Date</td>
+                                                <td width="100px">Progress Status</td>
+                                                <td width="120px"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -260,7 +294,9 @@
                                                         @item.CustomerType
                                                     </td>
                                                     <td>
-                                                        @item.RequestID
+                                                        <span class="reference-ticket">
+                                                            @item.RequestID
+                                                        </span>
                                                     </td>
                                                     <td>
                                                         @item.TypeOfRequest
@@ -274,19 +310,10 @@
                                                     <td>
                                                         <span class="label label-warning" style="font-size:small;">Pending</span>
                                                     </td>
-                                                    <td>
-                                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target=@ModalID>
+                                                    <td align="center">
+                                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target="@ModalID">
                                                             View More
                                                         </button>
-                                                        <button type="button" class="btn btn-default" onclick="    Action(@item.RequestID);">
-                                                            Action
-                                                        </button>
-                                                        @*                                                        <button type="submit" class="btn btn-primary" id="BtnInProgress" name="BtnInProgress" value=@item.RequestID>
-                                            In Progress
-                                            </button>
-                                            <button type="submit" class="btn btn-success" id="BtnResolve" name="BtnResolve" value=@item.RequestID>
-                                            Resolve
-                                            </button>*@
                                                     </td>
                                                 </tr>
                                             }
@@ -298,66 +325,69 @@
 
                                         <!-- Modal Pages for Pending Details-->
                                         <div class="modal fade" id=@ModalID>
-                                            <div class="modal-dialog">
-                                                <div class="modal-content" style="width:850px !important">
+                                            <div class="modal-dialog modal-dialog-details">
+                                                <div class="modal-content" style="width:700px !important">
                                                     <div class="modal-header">
                                                         <h4 class="modal-title">Details of Pending logged request</h4>
                                                     </div>
                                                     <div class="modal-body">
                                                         <table width="100%">
-                                                            <thead>
-                                                            </thead>
                                                             <tbody>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td" style="width: 20%">
+                                                                        <b>Reference Number :</b>
+                                                                    </td>
+                                                                    <td class="detail-td" style="width: 80%">
+                                                                        @item.RequestID
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="detail-td">
                                                                         <b>Account Number :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.AccountNumber
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Name & Surname :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.Name_Surname
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Type of Request :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.TypeOfRequest
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
-                                                                        <b>Date Submitted :</b>
+                                                                    <td class="detail-td">
+                                                                        <b>Submitted Date :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.RequestedDate
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Description :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.Description
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td style="height: 40px ! important;">
-                                                                    </td>
-                                                                    <td style="height: 40px ! important;" align="right">
                                                                     </td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
                                                     <div class="modal-footer">
+                                                        <button type="button" class="btn btn-primary pull-left" onclick="Action(@item.RequestID, '@item.DepartmentName', '@item.ProgressStatus', '@ModalID');">
+                                                            Action
+                                                        </button>
                                                         <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                                     </div>
                                                 </div>
@@ -391,17 +421,17 @@
                             {
                                 @if (lstInProgress.Count() > 0)
                                 {
-                                    <table width="100%" class="table table-striped" id="tblInProgressQueries">
+                                    <table width="100%" class="table table-striped" id="tblInProgressQueries" data-order='[[ 2, "desc" ]]'>
                                         <thead>
                                             <tr style="background: #02528a; color: white;">
-                                                <td width="130px">Account Number</td>
-                                                <td width="140px">Account Type</td>
-                                                <td width="150px">Reference Number</td>
-                                                <td width="150px">Type of Request</td>
-                                                <td width="150px">Department</td>
-                                                <td width="110px">Date Submitted</td>
-                                                <td width="120px">Progress Status</td>
-                                                <td></td>
+                                                <td width="100px">Account Number</td>
+                                                <td width="100px">Account Type</td>
+                                                <td width="100px">Reference Number</td>
+                                                <td width="100px">Type of Request</td>
+                                                <td width="100px">Department</td>
+                                                <td width="100px">Submitted Date</td>
+                                                <td width="100px">Progress Status</td>
+                                                <td width="120px"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -416,7 +446,9 @@
                                                         @item.CustomerType
                                                     </td>
                                                     <td>
-                                                        @item.RequestID
+                                                        <span class="reference-ticket">
+                                                            @item.RequestID
+                                                        </span>
                                                     </td>
                                                     <td>
                                                         @item.TypeOfRequest
@@ -430,16 +462,10 @@
                                                     <td>
                                                         <span class="label label-info" style="font-size:small;">In Progress</span>
                                                     </td>
-                                                    <td>
-                                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target=@ModalID>
+                                                    <td align="center">
+                                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target="@ModalID">
                                                             View More
                                                         </button>
-                                                        <button type="button" class="btn btn-default" onclick="    Action(@item.RequestID);">
-                                                            Action
-                                                        </button>
-                                                        @*                                                        <button type="submit" class="btn btn-success" id="BtnResolve" name="BtnResolve" value=@item.RequestID>
-                                            Resolve
-                                            </button>*@
                                                     </td>
                                                 </tr>
                                             }
@@ -451,66 +477,69 @@
 
                                         <!-- Modal Pages for In Progress Details-->
                                         <div class="modal fade" id=@ModalID>
-                                            <div class="modal-dialog">
-                                                <div class="modal-content" style="width:850px !important">
+                                            <div class="modal-dialog modal-dialog-details">
+                                                <div class="modal-content" style="width:700px !important">
                                                     <div class="modal-header">
                                                         <h4 class="modal-title">Details of In Progress logged request</h4>
                                                     </div>
                                                     <div class="modal-body">
                                                         <table width="100%">
-                                                            <thead>
-                                                            </thead>
                                                             <tbody>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td" style="width: 20%">
+                                                                        <b>Reference Number :</b>
+                                                                    </td>
+                                                                    <td class="detail-td" style="width: 80%">
+                                                                        @item.RequestID
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="detail-td">
                                                                         <b>Account Number :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.AccountNumber
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Name & Surname :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.Name_Surname
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Type of Request :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.TypeOfRequest
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
-                                                                        <b>Date Submitted :</b>
+                                                                    <td class="detail-td">
+                                                                        <b>Submitted Date :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.RequestedDate
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Description :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.Description
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td style="height: 40px ! important;">
-                                                                    </td>
-                                                                    <td style="height: 40px ! important;" align="right">
                                                                     </td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
                                                     <div class="modal-footer">
+                                                        <button type="button" class="btn btn-primary pull-left" onclick="Action(@item.RequestID, '@item.DepartmentName', '@item.ProgressStatus', '@ModalID');">
+                                                            Action
+                                                        </button>
                                                         <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                                     </div>
                                                 </div>
@@ -544,17 +573,17 @@
                             {
                                 @if (lstResolved.Count() > 0)
                                 {
-                                    <table width="100%" class="table table-striped" id="tblResolvedQueries">
+                                    <table width="100%" class="table table-striped" id="tblResolvedQueries" data-order='[[ 2, "desc" ]]'>
                                         <thead>
                                             <tr style="background: #02528a; color: white;">
-                                                <td width="130px">Account Number</td>
-                                                <td width="140px">Account Type</td>
-                                                <td width="150px">Reference Number</td>
-                                                <td width="150px">Type of Request</td>
-                                                <td width="150px">Department</td>
-                                                <td width="110px">Date Submitted</td>
-                                                <td width="120px">Progress Status</td>
-                                                <td></td>
+                                                <td width="100px">Account Number</td>
+                                                <td width="100px">Account Type</td>
+                                                <td width="100px">Reference Number</td>
+                                                <td width="100px">Type of Request</td>
+                                                <td width="100px">Department</td>
+                                                <td width="100px">Submitted Date</td>
+                                                <td width="100px">Progress Status</td>
+                                                <td width="120px"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -569,7 +598,9 @@
                                                         @item.CustomerType
                                                     </td>
                                                     <td>
-                                                        @item.RequestID
+                                                        <span class="reference-ticket">
+                                                            @item.RequestID
+                                                        </span>
                                                     </td>
                                                     <td>
                                                         @item.TypeOfRequest
@@ -583,12 +614,9 @@
                                                     <td>
                                                         <span class="label label-success" style="font-size:small;">Resolved</span>
                                                     </td>
-                                                    <td>
-                                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target=@ModalID>
+                                                    <td align="center">
+                                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target="@ModalID">
                                                             View More
-                                                        </button>
-                                                        <button type="button" class="btn btn-default" onclick="    Action(@item.RequestID);">
-                                                            Action
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -601,66 +629,69 @@
 
                                         <!-- Modal Pages for Resolved Details-->
                                         <div class="modal fade" id=@ModalID>
-                                            <div class="modal-dialog">
-                                                <div class="modal-content" style="width:850px !important">
+                                            <div class="modal-dialog modal-dialog-details">
+                                                <div class="modal-content" style="width:700px !important">
                                                     <div class="modal-header">
                                                         <h4 class="modal-title">Details of Resolved logged request</h4>
                                                     </div>
                                                     <div class="modal-body">
                                                         <table width="100%">
-                                                            <thead>
-                                                            </thead>
                                                             <tbody>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td" style="width: 20%">
+                                                                        <b>Reference Number :</b>
+                                                                    </td>
+                                                                    <td class="detail-td" style="width: 80%">
+                                                                        @item.RequestID
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td class="detail-td">
                                                                         <b>Account Number :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.AccountNumber
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Name & Surname :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.Name_Surname
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Type of Request :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.TypeOfRequest
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
-                                                                        <b>Date Submitted :</b>
+                                                                    <td class="detail-td">
+                                                                        <b>Submitted Date :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.RequestedDate
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;">
+                                                                    <td class="detail-td">
                                                                         <b>Description :</b>
                                                                     </td>
-                                                                    <td style="border-bottom: 1px solid #B1B1B1;height: 40px ! important;" align="right">
+                                                                    <td class="detail-td">
                                                                         @item.Description
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td style="height: 40px ! important;">
-                                                                    </td>
-                                                                    <td style="height: 40px ! important;" align="right">
                                                                     </td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
                                                     <div class="modal-footer">
+                                                        <button type="button" class="btn btn-primary pull-left" onclick="Action(@item.RequestID, '@item.DepartmentName', '@item.ProgressStatus', '@ModalID');">
+                                                            Action
+                                                        </button>
                                                         <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                                     </div>
                                                 </div>
@@ -686,22 +717,18 @@
 
                             <!-- Modal Page for Action Button-->
                             <div class="modal fade" id="modal-Action">
-                                <div class="modal-dialog">
-                                    <div class="modal-content" style="width:850px !important">
+                                <div class="modal-dialog modal-dialog-action">
+                                    <div class="modal-content" style="width:700px !important">
                                         <div class="modal-header">
                                             <h4 class="modal-title">Action</h4>
                                         </div>
                                         <div class="modal-body">
                                             <table width="100%">
-                                                <thead>
-                                                </thead>
                                                 <tbody>
                                                     <tr>
                                                         <td style="height: 40px ! important;">
                                                             <b>Reference Number :</b>
                                                         </td>
-                                                    </tr>
-                                                    <tr>
                                                         <td style="height: 40px ! important;" align="right">
                                                             <input type="text" readonly="readonly" id="txtReferenceNumber" class="form-control" asp-for="ReferenceNumber">
                                                         </td>
@@ -710,40 +737,45 @@
                                                         <td style="height: 40px ! important;">
                                                             <b>Department :<span style="color:red"> *</span></b>
                                                         </td>
-                                                    </tr>
-                                                    <tr>
                                                         <td style="height: 40px ! important;" align="left">
-                                                            @Html.DropDownListFor(x => x.DepartmentID,new SelectList(ViewBag.DepartmentsDDL, "IDValue", "DepartmentName"), new { @class = "form-control", @id = "ddlDepartment", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                            @Html.DropDownListFor(x => x.DepartmentID, new SelectList(ViewBag.DepartmentsDDL, "DepartmentID", "DepartmentName"), new { @class = "form-control", @id = "ddlDepartment", @style = "height:35px;cursor: default;", @required = "required" })
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td style="height: 40px ! important;">
                                                             <b>Status :<span style="color:red"> *</span></b>
                                                         </td>
-                                                    </tr>
-                                                    <tr>
                                                         <td style="height: 40px ! important;" align="left">
-                                                            @Html.DropDownListFor(x => x.Status,RequestStatus, new { @class = "form-control", @id = "ddlStatus", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                            @Html.DropDownListFor(x => x.Status, RequestStatus, new { @class = "form-control", @id = "ddlStatus", @style = "height:35px;cursor: default;", @required = "required" })
                                                         </td>
                                                     </tr>
                                                     <tr>
                                                         <td style="height: 40px ! important;">
                                                             <b>Reason :<span style="color:red"> *</span></b>
                                                         </td>
-                                                    </tr>
-                                                    <tr>
                                                         <td style="height: 40px ! important;" align="right">
-                                                            <input type="text" id="txtReason" class="form-control" asp-for="Reason">
+                                                            @Html.TextAreaFor(model => model.Reason, new { @class = "form-control multiline-height", @id = "txtReason", @required = "required" })
                                                         </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="height: 40px ! important;">
-                                                            <button type="submit" id="BtnAction" name="BtnAction" value="Submit" class="btn btn-primary">Submit</button>
-                                                        </td>
-
                                                     </tr>
                                                 </tbody>
                                             </table>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" id="BtnAction" name="BtnAction" value="Submit" class="btn btn-primary pull-left">Submit</button>
+                                            <button type="button" onclick="return HistoryModel();" class="btn btn-danger pull-left">History</button>
+                                            <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal Page for Tracking History-->
+                            <div class="modal fade" id="modal-History">
+                                <div class="modal-dialog modal-dialog-history">
+                                    <div class="modal-content" style="width:1000px !important; height: 310px !important">
+                                        <div class="modal-body" style="height: 80%">
+                                            <div class="tracking-container" style="height: 110%" id="tracking-container">
+                                            </div>
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>

@@ -15,5 +15,6 @@ namespace CitizenPortal.Models.QueriesAndComplaints
         public string LastModifiedBy { get; set; }
         public string LastModifiedDate { get; set; }
         public string DepartmentName { get; set; }
+        public string Resolution { get; set; }
     }
 }

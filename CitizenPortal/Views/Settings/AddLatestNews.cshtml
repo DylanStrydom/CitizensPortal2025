@@ -70,6 +70,11 @@
         }
     </script>
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <style>
+        .form-control {
+            border-radius: 5px !important;
+        }
+    </style>
 </head>
 <body>
     <!-- Main content- Filter Section -->
@@ -112,7 +117,7 @@
                                                         <span style="width:110px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Description :</label>
                                                         </span>
-                                                        <input type="text" asp-for="Description" id="txtDescription" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="Description" id="txtDescription" class="form-control" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
@@ -129,7 +134,7 @@
                                                         <span style="width:110px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Message :</label>
                                                         </span>
-                                                        <input type="text" asp-for="Message" id="txtMessage" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="Message" id="txtMessage" class="form-control" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
@@ -143,7 +148,7 @@
                                                         <span style="width:110px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Is Latest :</label>
                                                         </span>
-                                                        @Html.DropDownListFor(x => x.IsLatest, IsLatest, new { @class = "form-control", @id = "ddlLatest", @style = "height:35px;width: 150px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                        @Html.DropDownListFor(x => x.IsLatest, IsLatest, new { @class = "form-control", @id = "ddlLatest", @style = "height:35px;width: 150px;cursor: default;" })
                                                     </div>
                                                 </div>
                                             </td>

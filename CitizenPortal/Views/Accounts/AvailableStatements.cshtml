@@ -72,6 +72,10 @@
         tblDetailedTransactions_filter {
             margin-left: 5px;
         }
+
+        .form-control {
+            border-radius: 5px !important;
+        }
     </style>
 </head>
 <body>
@@ -103,7 +107,7 @@
                                                     <span style="width:130px;display:table-cell;vertical-align:middle;">
                                                         <label style="display: inherit!important">Account Number:</label>
                                                     </span>
-                                                    @Html.DropDownListFor(x => x.AccountNumber, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "ddlAvailableAccounts", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                    @Html.DropDownListFor(x => x.AccountNumber, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "ddlAvailableAccounts", @style = "height:35px;cursor: default;" })
                                                 </div>
                                             </div>
                                         </td>
@@ -311,7 +315,7 @@
                                         <div class="form-group">
                                             <label>Reference Number:</label>
                                             @*<input type="text" class="form-control" asp-for="AccountPaymentViewModelsObj.Reference" id="Reference" placeholder="Enter Reference Number">*@
-                                            @Html.DropDownListFor(x => x.AccountPaymentViewModelsObj.Reference, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "Reference", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                            @Html.DropDownListFor(x => x.AccountPaymentViewModelsObj.Reference, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "Reference", @style = "height:35px;cursor: default;" })
                                         </div>
                                         <div class="form-group">
                                             <label>Email Address:<span style="color:red"> *</span></label>
