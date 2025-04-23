@@ -1,0 +1,114 @@
+﻿.reference-ticket {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.detail-td {
+    border-bottom: 1px solid #B1B1B1;
+    height: 40px !important;
+}
+
+.modal-dialog-details {
+    position: absolute !important;
+    top: 0px !important;
+    left: 1% !important;
+}
+
+.modal-dialog-action {
+    position: absolute !important;
+    top: 0px !important;
+    right: 8% !important;
+}
+
+.modal-dialog-history {
+    position: absolute !important;
+    top: 50% !important;
+    left: 15% !important;
+}
+
+.multiline-height {
+    height: 160px !important;
+}
+
+.form-control {
+    border-radius: 5px !important;
+}
+
+.form-control-width {
+    width: 310px !important;
+}
+
+.multiline-input {
+    height: 100px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    resize: vertical;
+    overflow: auto;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: default;
+    border-radius: 5px;
+}
+
+.decoration {
+    text-decoration: underline;
+}
+
+
+
+.tracking-container {
+    display: flex;
+    overflow-x: auto;
+    padding: 20px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    scroll-behavior: smooth;
+}
+
+.tracking-step {
+    flex: 0 0 auto;
+    width: 200px;
+    margin-right: 30px;
+    padding: 15px;
+    background-color: #e8f0fe;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+    .tracking-step:last-child {
+        margin-right: 0;
+    }
+
+    .tracking-step::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: -20px;
+        width: 30px;
+        height: 2px;
+        background-color: #ccc;
+        transform: translateY(-50%);
+    }
+
+    .tracking-step:last-child::after {
+        display: none;
+    }
+
+.step-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.step-date {
+    font-size: 0.9em;
+    color: #666;
+}
+
+.step-status {
+    margin-top: 10px;
+    font-size: 0.95em;
+    color: #444;
+}

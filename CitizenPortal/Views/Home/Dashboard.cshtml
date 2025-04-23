@@ -31,6 +31,10 @@
         card .card-header-warning .card-icon, .card .card-header-warning .card-text, .card .card-header-warning:not(.card-header-icon):not(.card-header-text), .card.bg-warning, .card.card-rotate.bg-warning .front, .card.card-rotate.bg-warning .back {
             background: linear-gradient( 60deg, #02528a, #39c0c0) !important;
         }
+
+        .form-control {
+            border-radius: 5px !important;
+        }
     </style>
     <script>
         function PayAccount(AccountID, Amount) {
@@ -91,7 +95,7 @@
                                 <div class="form-group">
                                     <label>Reference Number:</label>
                                     @*<input type="text" class="form-control" asp-for="AccountPaymentViewModelsObj.Reference" id="Reference" placeholder="Enter Reference Number">*@
-                                    @Html.DropDownListFor(x => x.AccountPaymentViewModelsObj.Reference, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "Reference", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                    @Html.DropDownListFor(x => x.AccountPaymentViewModelsObj.Reference, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "Reference", @style = "height:35px;cursor: default;" })
                                 </div>
                                 <div class="form-group">
                                     <label>Email Address:<span style="color:red"> *</span></label>

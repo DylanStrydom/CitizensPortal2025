@@ -29,6 +29,11 @@
     <link rel="stylesheet" type="text/css" href="~/css/LoginPage/css/util.css">
     <link rel="stylesheet" type="text/css" href="~/css/LoginPage/css/main.css">
     <!--===============================================================================================-->
+    <style>
+        .form-control {
+            border-radius: 5px !important;
+        }
+    </style>
 </head>
 <body>
     <div class="limiter">
@@ -55,7 +60,7 @@
                             </div>
                             <div class="form-group">
                                 <label>Title</label>
-                                @Html.DropDownListFor(x => x.Input.Title, listTitle, new { @class = "form-control select", @id = "ddlTitle", @style = "width:300px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                @Html.DropDownListFor(x => x.Input.Title, listTitle, new { @class = "form-control select", @id = "ddlTitle", @style = "width:300px;cursor: default;" })
                             </div>
                             <div class="form-group">
                                 <label>Initials</label>
@@ -71,7 +76,7 @@
                             </div>
                             <div class="form-group">
                                 <label>Identification Type</label>
-                                @Html.DropDownListFor(x => x.Input.IdentificationType, listIDType, new { @class = "form-control select", @id = "ddlIDType", @style = "width:300px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                @Html.DropDownListFor(x => x.Input.IdentificationType, listIDType, new { @class = "form-control select", @id = "ddlIDType", @style = "width:300px;cursor: default;" })
                             </div>
                             <div class="form-group">
                                 <label>ID/Passport Number</label>

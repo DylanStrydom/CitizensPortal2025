@@ -115,6 +115,11 @@
             return true;
         }
     </script>
+    <style>
+        .form-control {
+            border-radius: 5px !important;
+        }
+    </style>
 </head>
 <body>
     <!-- Main content- Filter Section -->
@@ -156,7 +161,7 @@
                                                         <span style="width:135px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Department Code :<span style="color:red"> *</span></label>
                                                         </span>
-                                                        <input type="text" asp-for="DepartmentCode" id="txtDepartmentCode" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="DepartmentCode" id="txtDepartmentCode" class="form-control" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
@@ -170,7 +175,7 @@
                                                         <span style="width:135px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Department Name :<span style="color:red"> *</span></label>
                                                         </span>
-                                                        <input type="text" asp-for="DepartmentName" id="txtDepartmentName" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="DepartmentName" id="txtDepartmentName" class="form-control" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
@@ -184,7 +189,7 @@
                                                         <span style="width:135px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Department Description :<span style="color:red"> *</span></label>
                                                         </span>
-                                                        <input type="text" asp-for="DepartmentDescription" id="txtDepartmentDescription" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="DepartmentDescription" id="txtDepartmentDescription" class="form-control" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
@@ -198,7 +203,7 @@
                                                         <span style="width:135px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Department Admin :<span style="color:red"> *</span></label>
                                                         </span>
-                                                        @Html.DropDownListFor(x => x.DepartmentAdminUsername, new SelectList(ViewBag.UserDDL, "IDValue", "Fullname"), new { @class = "form-control", @id = "ddlDepAdmin", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                        @Html.DropDownListFor(x => x.DepartmentAdminUsername, new SelectList(ViewBag.UserDDL, "IDValue", "Fullname"), new { @class = "form-control", @id = "ddlDepAdmin", @style = "height:35px;cursor: default;" })
                                                     </div>
                                                 </div>
                                             </td>

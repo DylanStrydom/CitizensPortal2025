@@ -13,12 +13,19 @@
 }
 @{
     List<SelectListItem> AccountType = new List<SelectListItem>();
-    AccountType.Add(new SelectListItem { Text = "Account Holder", Value = "Account Holder", Selected = true });
+    AccountType.Add(new SelectListItem { Text = "Select", Value = "", Selected = true });
+    AccountType.Add(new SelectListItem { Text = "Account Holder", Value = "Account Holder" });
     AccountType.Add(new SelectListItem { Text = "Non-Account Holder", Value = "Non-Account Holder" });
 
+    List<SelectListItem> TypeOfRequest = new List<SelectListItem>();
+    TypeOfRequest.Add(new SelectListItem { Text = "Select", Value = "", Selected = true });
+    TypeOfRequest.Add(new SelectListItem { Text = "Elecrticity", Value = "Elecrticity" });
+    TypeOfRequest.Add(new SelectListItem { Text = "Water", Value = "Water" });
+    TypeOfRequest.Add(new SelectListItem { Text = "Account Details", Value = "Account Details" });
 
     List<SelectListItem> CommunicationPreference = new List<SelectListItem>();
-    CommunicationPreference.Add(new SelectListItem { Text = "Email", Value = "Email", Selected = true });
+    CommunicationPreference.Add(new SelectListItem { Text = "Select", Value = "", Selected = true });
+    CommunicationPreference.Add(new SelectListItem { Text = "Email", Value = "Email" });
     CommunicationPreference.Add(new SelectListItem { Text = "Mobile Number", Value = "Mobile Number" });
 }
 <!DOCTYPE html>
@@ -123,6 +130,7 @@
             return true;
         }
     </script>
+    <link href="~/css/custom.css" rel="stylesheet" />
 </head>
 <body>
     <!-- Main content- Filter Section -->
@@ -151,20 +159,20 @@
                                 <table width="100%">
                                     <thead>
                                         <tr>
-                                            <td width="400px"></td>
+                                            <td width="600px"></td>
                                             <td width="10px"></td>
-                                            <td width="400px"></td>
-                                            <td></td>
+                                            <td width="500px"></td>
+                                            <td width="10px"></td>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td>
-                                                <div class="input-group" style="width:454px !important ">
-                                                    <span style="width:105px;display:table-cell;vertical-align:middle;">
+                                                <div class="input-group" >
+                                                    <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                         <label style="display: inherit!important">Customer Type :</label>
                                                     </span>
-                                                    @Html.DropDownListFor(x => x.CustomerType, AccountType, new { @class = "form-control", @id = "ddlCustomerType", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                    @Html.DropDownListFor(x => x.CustomerType, AccountType, new { @class = "form-control form-control-width", @id = "ddlCustomerType", @style = "height:35px;cursor: default;", @required = "required" })
                                                 </div>
                                             </td>
                                             <td></td>
@@ -175,22 +183,22 @@
                                         <tr class="NonAccH">
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:450px !important ">
-                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group">
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Name and Surname :</label>
                                                         </span>
-                                                        <input type="text" asp-for="Name_Surname" id="txtName_Surname" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="Name_Surname" id="txtName_Surname" class="form-control form-control-width" maxlength="300" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
                                             <td></td>
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:450px !important ">
-                                                        <span style="width:200px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group" >
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">ID/Passport Number :</label>
                                                         </span>
-                                                        <input type="text" asp-for="ID_PassportNumber" id="txtID_PassportNumber" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="ID_PassportNumber" id="txtID_PassportNumber" class="form-control form-control-width" maxlength="30" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
@@ -200,22 +208,22 @@
                                         <tr class="NonAccH">
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:450px !important ">
-                                                        <span style="width:135px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group">
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Mobile Number :</label>
                                                         </span>
-                                                        <input type="text" asp-for="MobileNumber" id="txtMobileNumber" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="MobileNumber" id="txtMobileNumber" class="form-control form-control-width" maxlength="20" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
                                             <td></td>
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:450px !important ">
-                                                        <span style="width:200px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group">
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Email Address :</label>
                                                         </span>
-                                                        <input type="text" asp-for="Email" id="txtEmail" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="Email" id="txtEmail" class="form-control form-control-width" maxlength="50" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
@@ -225,11 +233,11 @@
                                         <tr class="AccH">
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:454px !important ">
-                                                        <span style="width:115px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group">
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Account Number :</label>
                                                         </span>
-                                                        @Html.DropDownListFor(x => x.AccountNumber, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control", @id = "ddlAvailableAccounts", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                        @Html.DropDownListFor(x => x.AccountNumber, new SelectList(ViewBag.AvailableAccountsddl, "Account", "Description"), new { @class = "form-control form-control-width", @id = "ddlAvailableAccounts", @style = "height:35px;cursor: default;" })
                                                     </div>
                                                 </div>
                                             </td>
@@ -241,11 +249,11 @@
                                         <tr>
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:454px !important ">
-                                                        <span style="width:180px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group" >
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Communication Preference :</label>
                                                         </span>
-                                                        @Html.DropDownListFor(x => x.CommunicationPreference, CommunicationPreference, new { @class = "form-control", @id = "ddlCommunicationPreference", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                        @Html.DropDownListFor(x => x.CommunicationPreference, CommunicationPreference, new { @class = "form-control form-control-width", @id = "ddlCommunicationPreference", @style = "height:35px;cursor: default;", @required = "required" })
                                                     </div>
                                                 </div>
                                             </td>
@@ -254,14 +262,14 @@
                                             <td></td>
                                         </tr>
                                         <tr style="height:10px !important;"></tr>
-                                        <tr class="AccH">
+                                        <tr class="ComPreference">
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:450px !important ">
-                                                        <span style="width:110px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group" >
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important" id="lblComPreference">Email :</label>
                                                         </span>
-                                                        <input type="text" asp-for="SelectedCommunicationPreference" id="txtSelectedCommunicationPreference" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        <input type="text" asp-for="SelectedCommunicationPreference" id="txtSelectedCommunicationPreference" class="form-control form-control-width" maxlength="30" style="height:35px;cursor: default;">
                                                     </div>
                                                 </div>
                                             </td>
@@ -274,11 +282,11 @@
                                         <tr>
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:454px !important ">
-                                                        <span style="width:110px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group" >
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Type of Request :</label>
                                                         </span>
-                                                        @Html.DropDownListFor(x => x.TypeOfRequest, AccountType, new { @class = "form-control", @id = "ddlRequestType", @style = "height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;" })
+                                                        @Html.DropDownListFor(x => x.TypeOfRequest, TypeOfRequest, new { @class = "form-control form-control-width", @id = "ddlRequestType", @style = "height:35px;cursor: default;", @required = "required" })
                                                     </div>
                                                 </div>
                                             </td>
@@ -291,10 +299,10 @@
                                             <td colspan="3">
                                                 <div>
                                                     <div class="input-group" style="width:100%;">
-                                                        <span style="width:210px;display:table-cell;vertical-align:middle;">
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Description of Query/Complaint :</label>
                                                         </span>
-                                                        <input type="text" asp-for="Description" id="txtDescription" class="form-control" style="height:35px;cursor: default;border-top-right-radius: 5px;border-bottom-right-radius: 5px;">
+                                                        @Html.TextAreaFor(model => model.Description, new { @class = "multiline-input form-control-width", @id = "txtDescription", maxlength = 450 })
                                                     </div>
                                                 </div>
                                             </td>
@@ -304,11 +312,11 @@
                                         <tr>
                                             <td>
                                                 <div>
-                                                    <div class="input-group" style="width:450px !important ">
-                                                        <span style="width:180px;display:table-cell;vertical-align:middle;">
+                                                    <div class="input-group" >
+                                                        <span style="width:220px;display:table-cell;vertical-align:middle;">
                                                             <label style="display: inherit!important">Attach Supporting Document(s) :</label>
                                                         </span>
-                                                        <input type="file" multiple class="form-control" name="file" />
+                                                        <input type="file" multiple class="form-control form-control-width" name="file" />
                                                     </div>
                                                 </div>
                                             </td>
@@ -338,7 +346,7 @@
                             {
                                 <div class="alert alert-success alert-dismissable">
                                     <h4>	<i class="icon fa fa-check"></i> Success</h4>
-                                    Your request has been successfully submitted
+                                    Your request has been successfully submitted and reference number is <span class="reference-ticket decoration">@ViewBag.RequestID</span>
                                 </div>
                             }
                             else
@@ -367,14 +375,18 @@
                     <script>
                         $(function () {
                             var ddlCustomerType = $("#ddlCustomerType").val();
-
                             if (ddlCustomerType == "Account Holder") {
                                 $(".NonAccH").hide();
                                 $(".AccH").show();
                             }
-                            else {
+                            else if (ddlCustomerType == "Non-Account Holder") {
                                 $(".NonAccH").show();
                                 $(".AccH").hide();
+                            }
+                            else {
+                                $(".NonAccH").hide();
+                                $(".AccH").hide();
+                                $(".ComPreference").hide();
                             }
                         });
 
@@ -385,8 +397,12 @@
                                 $(".NonAccH").hide();
                                 $(".AccH").show();
                             }
-                            else {
+                            else if (selectedItem == "Non-Account Holder") {
                                 $(".NonAccH").show();
+                                $(".AccH").hide();
+                            }
+                            else {
+                                $(".NonAccH").hide();
                                 $(".AccH").hide();
                             }
                         });
@@ -396,9 +412,14 @@
 
                             if (selectedItem == "Email") {
                                 $("#lblComPreference").html("Email :");
+                                $(".ComPreference").show();
+                            }
+                            else if (selectedItem == "Mobile Number") {
+                                $("#lblComPreference").html("Mobile Number :");
+                                $(".ComPreference").show();
                             }
                             else {
-                                $("#lblComPreference").html("Mobile Number :");
+                                $(".ComPreference").hide();
                             }
                         });
                     </script>
