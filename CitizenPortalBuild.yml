@@ -64,7 +64,7 @@ jobs:
         script: |
             Write-Host "Generating Assembly Information";
             $NewBuild   = ([int]$(BuildNumber) +1);
-            $GetVersion = "1.0.$(BuildNumber).$(Build.BuildId)";
+            $GetVersion = "1.0.$(Build.BuildId).$(BuildNumber)";
             $CopyRight  = "$(Copyright) - $(Get-Date -Format yyyy)";
 
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
@@ -152,7 +152,7 @@ jobs:
         script: |
             Write-Host "Generating Assembly Information";
             $NewBuild   = ([int]$(BuildNumber) +1);
-            $GetVersion = "1.0.$(BuildNumber).$(Build.BuildId)";
+            $GetVersion = "1.0.$(Build.BuildId).$(BuildNumber)";
             $CopyRight  = "$(Copyright) - $(Get-Date -Format yyyy)";
 
             Write-Output "##vso[task.setvariable variable=GetVersion;isSecret=false;isOutput=true;]$($GetVersion)";
