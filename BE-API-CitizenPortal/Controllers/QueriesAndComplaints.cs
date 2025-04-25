@@ -455,7 +455,7 @@ namespace BE_API_CitizenPortal.Controllers
         /// <returns>A list of the UserQueriesAndComplaints model data.</returns>
         [HttpGet]
         [Route("GetAllQueriesAndComplaints")]
-        public async Task<IActionResult> GetAllQueriesAndComplaints()
+        public async Task<IActionResult> GetAllQueriesAndComplaints([FromHeader, Required] string UserId)
         {
             List<UserQueriesAndComplaints> lstQueries = new List<UserQueriesAndComplaints>();
 
@@ -470,6 +470,7 @@ namespace BE_API_CitizenPortal.Controllers
                         CommandType = CommandType.StoredProcedure
                     };
 
+                    cmd.Parameters.AddWithValue("UserId", UserId);
                     connection.Open();
 
                     SqlDataReader Reader = await cmd.ExecuteReaderAsync();

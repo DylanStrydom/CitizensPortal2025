@@ -20,6 +20,38 @@
 	<script src="~/js/Common/CommonValidation.js"></script>
 	<link rel="stylesheet" href="~/js/DataTables/dataTables.bootstrap.css">
 	<link href="~/css/custom.css" rel="stylesheet" />
+	<script>
+		$(function () {
+			$('#tblDetailsQueries').DataTable({
+				"paging": true,
+				"lengthChange": true,
+				"searching": true,
+				"ordering": true,
+				"info": true,
+				"autoWidth": false
+			});
+		});
+
+		function CallFollowUpRequest(modelId, requestID) {
+			$.post('../QueriesAndComplaints/FollowUpRequest', { RequestID: requestID },
+				function (returnedData) {
+					debugger;
+					$(`#${modelId}`).modal('toggle');
+					$('#dvAlert').show();
+				}
+			);
+		}
+
+		function Action(modelId, requestID, modalHistoryID) {
+			$(`${modalHistoryID}`).empty();
+			$.get('../QueriesAndComplaints/GetQueriesComplaintsHistory', { RequestID: requestID },
+				function (returnedData) {
+					$(`${modalHistoryID}`).append(returnedData);
+					$(`${modelId}`).modal('show');
+				}
+			);
+		}
+	</script>
 </head>
 <body>
 	<!-- Main content- Filter Section -->
@@ -62,6 +94,7 @@
 										@foreach (var item in Model.lstQueries)
 										{
 											var ModalID = $"#modal-Details{item.RequestID}";
+											var ModalHistoryID = $"#modal-History{item.RequestID}";
 											<tr>
 												<td>
 													@item.AccountNumber
@@ -95,7 +128,7 @@
 													}
 												</td>
 												<td align="center">
-													<button type="button" class="btn btn-default" data-toggle="modal" data-target=@ModalID>
+													<button type="button" class="btn btn-default" onclick="return Action('@ModalID', '@item.RequestID', '@ModalHistoryID');">
 														View More
 													</button>
 												</td>
@@ -106,11 +139,12 @@
 								@foreach (var item in Model.lstQueries)
 								{
 									var ModalID = $"modal-Details{item.RequestID}";
+									var ModalHistoryID = $"modal-History{item.RequestID}";
 
 									<!-- Modal Pages details button-->
 									<div class="modal fade" id=@ModalID>
-										<div class="modal-dialog">
-											<div class="modal-content" style="width:850px !important">
+										<div class="modal-dialog modal-dialog-details">
+											<div class="modal-content" style="width:200% !important">
 												<div class="modal-header">
 													<h4 class="modal-title">Details of logged request</h4>
 												</div>
@@ -165,22 +199,25 @@
 																	@item.Description
 																</td>
 															</tr>
-															<tr>
-																<td style="height: 40px ! important;">
-																</td>
-																<td style="height: 40px ! important;">
-																</td>
-															</tr>
 														</tbody>
 													</table>
 												</div>
-												<div class="modal-footer">
-													@if (item.ProgressStatus.ToUpper() != "RESOLVED")
-													{
-														<button type="submit" id="BtnAction" name="BtnAction" value="Submit" class="btn btn-primary pull-left" onclick="return CallFollowUpRequest('@ModalID', @item.RequestID);">Follow Up Request</button>
-													}
-
-													<button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
+												<div class="" id="modal-History">
+													<div class="modal-dialog modal-dialog-history">
+														<div class="modal-content" style="width:200% !important; height: 310px !important; top: 135px; right: 30%">
+															<div class="modal-body" style="height: 80%">
+																<div class="tracking-container" style="height: 110%" id="@ModalHistoryID">
+																</div>
+															</div>
+															<div class="modal-footer">
+																@if (item.ProgressStatus.ToUpper() != "RESOLVED")
+																{
+																	<button type="submit" id="BtnAction" name="BtnAction" value="Submit" class="btn btn-primary pull-left" onclick="return CallFollowUpRequest('@ModalID', @item.RequestID);">Follow Up Request</button>
+																}
+																<button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
+															</div>
+														</div>
+													</div>
 												</div>
 											</div>
 										</div>
@@ -202,6 +239,8 @@
 								@ViewBag.Error
 							</div>
 						}
+
+						<!-- Modal Page for Tracking History-->
 					</div>
 					<div class="box-footer" style="border-top: 1px solid #e6e6e6 !important;">
 						<table width="100%">
@@ -216,28 +255,6 @@
 							</tbody>
 						</table>
 					</div>
-					<script>
-						$(function () {
-							$('#tblDetailsQueries').DataTable({
-								"paging": true,
-								"lengthChange": true,
-								"searching": true,
-								"ordering": true,
-								"info": true,
-								"autoWidth": false
-							});
-						});
-
-						function CallFollowUpRequest(modelId, requestID) {
-							$.post('/QueriesAndComplaints/FollowUpRequest', { RequestID: requestID },
-								function (returnedData) {
-									debugger;
-									$(`#${modelId}`).modal('toggle');
-									$('#dvAlert').show();
-								}
-							);
-						}
-					</script>
 				</div>
 			</div>
 		</div>

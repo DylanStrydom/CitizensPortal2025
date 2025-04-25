@@ -45,14 +45,15 @@
         }
 
         function HistoryModel() {
-            $.get('/QueriesAndComplaints/GetQueriesComplaintsHistory', { RequestID: $('#txtReferenceNumber').val() },
+            $('#tracking-container').empty();
+            $.get('../QueriesAndComplaints/GetQueriesComplaintsHistory', { RequestID: $('#txtReferenceNumber').val() },
                 function (returnedData) {
-                    debugger;
-                    $('#tracking-container').append(returnedData);
+                    if (returnedData != '') {
+                        $('#tracking-container').append(returnedData);
+                        $("#modal-History").modal('show');
+                    }
                 }
             );
-
-            $("#modal-History").modal('show');
         }
     </script>
 	<link href="~/css/custom.css" rel="stylesheet" />

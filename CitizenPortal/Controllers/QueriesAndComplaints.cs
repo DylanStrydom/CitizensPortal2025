@@ -700,6 +700,14 @@ namespace CitizenPortal.Controllers
                     sb.Append("</div>");
                 }
             }
+            else
+            {
+				sb.Append("<div class=\"tracking-step\">");
+				sb.Append($"<div class=\"step-title\">History does not exist</div>");
+				sb.Append($"<div class=\"step-date\"></div>");
+				sb.Append($"<div class=\"step-status\"></div>");
+				sb.Append("</div>");
+            }
 
             return Json(sb.ToString());
         }
@@ -795,11 +803,13 @@ namespace CitizenPortal.Controllers
                 string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
                 string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
 
+                var user = await _userManager.GetUserAsync(User);
 
                 var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetAllQueriesAndComplaints");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
                 request.AddHeader("ApiKey", ApiKey);
+                request.AddHeader("UserId", user.Id);
 
                 IRestResponse response = client.Execute(request);
 
@@ -1012,5 +1022,7 @@ namespace CitizenPortal.Controllers
         #endregion Dashboard
 
         #endregion QueriesAndComplaints
+
+
     }
 }

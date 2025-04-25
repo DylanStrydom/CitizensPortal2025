@@ -5,3 +5,10 @@
 /CitizenPortal/Logs-FrontEnd
 /CitizenPortal/obj
 /.vs
+/CitizenPortal/.config
+/CitizenPortal/Properties
+/CitizenPortal/wwwroot/NewsImages
+/CitizenPortal/CitizenPortal.csproj.user
+/BE-API-CitizenPortal/BE-API-CitizenPortal.csproj.user
+/BE-API-CitizenPortal/.config
+/BE-API-CitizenPortal/Properties
