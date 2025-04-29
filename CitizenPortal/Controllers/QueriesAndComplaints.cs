@@ -1021,8 +1021,103 @@ namespace CitizenPortal.Controllers
 
         #endregion Dashboard
 
+        #region Report
+        /// <summary></summary>
+        /// <returns></returns>
+        [Authorize(Roles = "Clark,Administrator")]
+        [HttpGet]
+        public async Task<IActionResult> Report()
+        {
+            ViewBag.Last6MonthsQueriesAndComplaintsCount = await GetLast6MonthsQueriesAndComplaintsCount();
+            ViewBag.Last6MonthsQueriesAndComplaintsNotResolvedCount = await GetLast6MonthsQueriesAndComplaintsNotResolvedCount();
+
+            return View();
+        }
+
+        #region API Calls
+        
+        public async Task<List<Dictionary<string, string>>> GetLast6MonthsQueriesAndComplaintsCount()
+        {
+            List<Dictionary<string, string>> last6MonthsQueriesAndComplaintsCount = new List<Dictionary<string, string>>();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetLast6MonthsQueriesAndComplaintsCount");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    last6MonthsQueriesAndComplaintsCount = JsonConvert.DeserializeObject<List<Dictionary<string, string>>>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetLast6MonthsQueriesAndComplaintsCount] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(last6MonthsQueriesAndComplaintsCount);
+        }
+
+        public async Task<List<Dictionary<string, string>>> GetLast6MonthsQueriesAndComplaintsNotResolvedCount()
+        {
+            List<Dictionary<string, string>> last6MonthsQueriesAndComplaintsCount = new List<Dictionary<string, string>>();
+
+            try
+            {
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+
+
+                var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetLast6MonthsQueriesAndComplaintsNotResolvedCount");
+                var request = new RestRequest(Method.GET);
+                request.AddHeader("content-type", "application/x-www-form-urlencoded");
+                request.AddHeader("ApiKey", ApiKey);
+
+                IRestResponse response = client.Execute(request);
+
+                var result = response.Content;
+
+                if (response.IsSuccessful)
+                {
+                    last6MonthsQueriesAndComplaintsCount = JsonConvert.DeserializeObject<List<Dictionary<string, string>>>(result);
+                }
+                else
+                {
+                    ViewBag.Error = "An error occurred, please contact the system administrator.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "An error occurred, please contact the system administrator.";
+
+                _logger.LogError($"Method [GetLast6MonthsQueriesAndComplaintsNotResolvedCount] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+            }
+
+            return await Task.FromResult(last6MonthsQueriesAndComplaintsCount);
+        }
+
+        #endregion API Calls
+
+        #endregion Report
+
         #endregion QueriesAndComplaints
-
-
     }
 }

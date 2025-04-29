@@ -873,6 +873,110 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion GetQueriesComplaintsHistoryByRequestID
 
+        #region GetLast6MonthsQueriesAndComplaintsCount
+        /// <summary>This stored procedure is used to retrieve last 6 months the Queries and Complaints count</summary>
+        /// <returns>A list of the GetLast6MonthsQueriesAndComplaintsCount data.</returns>
+        [HttpGet]
+        [Route("GetLast6MonthsQueriesAndComplaintsCount")]
+        public async Task<IActionResult> GetLast6MonthsQueriesAndComplaintsCount()
+        {
+            var results = new List<Dictionary<string, string>>();
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("QueriesComplaints_GetLast6MonthsCount_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    connection.Open();
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            var row = new Dictionary<string, string>();
+
+                            for (int i = 0; i < Reader.FieldCount; i++)
+                            {
+                                string columnName = Reader.GetName(i);
+                                object value = Reader.IsDBNull(i) ? "0" : Reader.GetValue(i);
+                                row[columnName] = value.ToString();
+                            }
+
+                            results.Add(row);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetLast6MonthsQueriesAndComplaintsCount] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(results);
+        }
+        #endregion GetLast6MonthsQueriesAndComplaintsCount
+
+        #region GetLast6MonthsQueriesAndComplaintsNotResolvedCount
+        /// <summary>This stored procedure is used to retrieve last 6 months the Queries and Complaints count</summary>
+        /// <returns>A list of the GetLast6MonthsQueriesAndComplaintsCount data.</returns>
+        [HttpGet]
+        [Route("GetLast6MonthsQueriesAndComplaintsNotResolvedCount")]
+        public async Task<IActionResult> GetLast6MonthsQueriesAndComplaintsNotResolvedCount()
+        {
+            var results = new List<Dictionary<string, string>>();
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("QueriesComplaints_GetLast6MonthsNotResolvedCount_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    connection.Open();
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            var row = new Dictionary<string, string>();
+
+                            for (int i = 0; i < Reader.FieldCount; i++)
+                            {
+                                string columnName = Reader.GetName(i);
+                                object value = Reader.IsDBNull(i) ? "0" : Reader.GetValue(i);
+                                row[columnName] = value.ToString();
+                            }
+
+                            results.Add(row);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetLast6MonthsQueriesAndComplaintsNotResolvedCount] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(results);
+        }
+        #endregion GetLast6MonthsQueriesAndComplaintsNotResolvedCount
+
         #endregion API Calls
     }
 }

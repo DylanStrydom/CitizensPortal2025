@@ -112,3 +112,7 @@
     font-size: 0.95em;
     color: #444;
 }
+
+.dt-buttons {
+    float: right !important;
+}

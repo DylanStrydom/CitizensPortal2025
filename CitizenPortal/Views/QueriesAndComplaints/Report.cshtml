@@ -1,0 +1,146 @@
+﻿<!-- ***************************************************************************************************************   -->
+<!-- Module Name : ../Views/QueriesAndComplaints/Dashboard.cshtml                                                      -->
+<!-- Created By : Jaryd Naicker                                                                                        -->
+<!-- Date :       2021/09/08                                                                                           -->
+<!-- Comment :   This page is used to allow the clarks to attend to queries and complaints.                            -->
+<!-- Log Number       Version   Customer     Date         Name                 Change                                  -->
+<!--                  1.000                  20210908     Jaryd Naicker        Initial Version                         -->
+<!-- ****************************************************************************************************************  -->
+@using CitizenPortal.Models.QueriesAndComplaints;
+@{
+	ViewBag.Title = "Report Queries And Complaints";
+	var last6MonthsQueriesAndComplaintsCount = (List<Dictionary<string, string>>)ViewBag.Last6MonthsQueriesAndComplaintsCount;
+	var last6MonthsQueriesAndComplaintsNotResolvedCount = (List<Dictionary<string, string>>)ViewBag.Last6MonthsQueriesAndComplaintsNotResolvedCount;
+}
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>Report Queries And Complaints</title>
+	<script src="~/js/Common/CommonValidation.js"></script>
+	<!-- DataTables -->
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+	<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+	<!-- Buttons extension -->
+	<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css" />
+	<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+
+	<!-- JSZip for CSV export -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+	<script>
+		$(document).ready(function () {
+			$('#last6MonthsQueriesAndComplaintsCount').DataTable({
+				dom: 'Bfrtip',
+				searching: false,
+				paging: false,
+				ordering: false,
+				info: false,
+				buttons: [
+					{
+						extend: 'csvHtml5',
+						text: 'Export CSV',
+						filename: 'last6Months',
+						exportOptions: {
+							columns: ':visible'
+						}
+					}
+				]
+			});
+
+			$('#last6MonthsQueriesAndComplaintsNotResolvedCount').DataTable({
+				dom: 'Bfrtip',
+				searching: false,
+				paging: false,
+				ordering: false,
+				info: false,
+				buttons: [
+					{
+						extend: 'csvHtml5',
+						text: 'Export CSV',
+						filename: 'last6Months_NotResolved',
+						exportOptions: {
+							columns: ':visible'
+						}
+					}
+				]
+			});
+		});
+	</script>
+	<link href="~/css/custom.css" rel="stylesheet" />
+</head>
+<body>
+	<!-- Main content- Filter Section -->
+	<section class="content">
+		<div class="row">
+			<div class="col-md-12">
+				<div class="box box-primary" style="border-top-color: #457EA5 !important;">
+					<div class="box-header">
+						<h3 class="box-title">Complaints and Queries - Report</h3>
+						<br />
+					</div>
+					<div class="box-body">
+						<div style="height: 40px; color: white; Background: #39c0c0; font-size: inherit; border-radius: 10px; padding: 10px; text-align: initial; margin-top: 20px; margin-bottom: 20px; ">
+							<i class="fa fa-file" style="display: initial; border-radius: 60px; box-shadow: 0px 0px 2px #888; padding: 0.5em 0.6em;background:white;color:black; "></i> <label style="padding-left:25px;">Last 6 Months Logged Queries and Complaints Count</label>
+						</div>
+						<table id="last6MonthsQueriesAndComplaintsCount" width="100%" class="table table-striped">
+							<thead>
+								<tr style="background: #02528a; color: white;">
+									@foreach (var queriesAndComplaintsCount in last6MonthsQueriesAndComplaintsCount.FirstOrDefault())
+									{
+										<td>
+											@queriesAndComplaintsCount.Key
+										</td>
+									}
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var queriesAndComplaintsCount in last6MonthsQueriesAndComplaintsCount)
+								{
+									<tr>
+										@foreach (var item in queriesAndComplaintsCount)
+										{
+											<td>@item.Value</td>
+										}
+									</tr>
+								}
+							</tbody>
+						</table>
+
+						<div style="height: 40px; color: white; Background: #39c0c0; font-size: inherit; border-radius: 10px; padding: 10px; text-align: initial; margin-top: 20px; margin-bottom: 20px; ">
+							<i class="fa fa-file" style="display: initial; border-radius: 60px; box-shadow: 0px 0px 2px #888; padding: 0.5em 0.6em;background:white;color:black; "></i> <label style="padding-left:25px;">Last 30 dyas Logged Queries and Complaints Not Resolved</label>
+						</div>
+						<table id="last6MonthsQueriesAndComplaintsNotResolvedCount" width="100%" class="table table-striped">
+							<thead>
+								<tr style="background: #02528a; color: white;">
+									@foreach (var queriesAndComplaintsCount in last6MonthsQueriesAndComplaintsNotResolvedCount.FirstOrDefault())
+									{
+										<td>
+											@queriesAndComplaintsCount.Key
+										</td>
+									}
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var queriesAndComplaintsCount in last6MonthsQueriesAndComplaintsNotResolvedCount)
+								{
+									<tr>
+										@foreach (var item in queriesAndComplaintsCount)
+										{
+											<td>@item.Value</td>
+										}
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12">
+			</div>
+		</div>
+	</section>
+</body>
+</html>
