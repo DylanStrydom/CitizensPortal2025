@@ -30,8 +30,19 @@
 
 	<!-- JSZip for CSV export -->
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+	<!-- chart -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<script>
 		$(document).ready(function () {
+			const customerTypes = ["Account Holder", "Non-Account Holder"];
+			const statuses = ["Pending", "In Progress", "Resolved"];
+			const statusColors = {
+				"Pending": "rgba(255, 99, 132, 0.7)",
+				"In Progress": "rgba(255, 206, 86, 0.7)",
+				"Resolved": "rgba(75, 192, 192, 0.7)"
+			};
+
 			$('#last6MonthsQueriesAndComplaintsCount').DataTable({
 				dom: 'Bfrtip',
 				searching: false,
@@ -67,6 +78,148 @@
 					}
 				]
 			});
+
+			$.get('../QueriesAndComplaints/CustomerTypeWiseReport',
+				function (returnedData) {
+					if (returnedData != '') {
+						const rawData = returnedData;
+
+						const datasets = statuses.map(status => ({
+							label: status,
+							backgroundColor: statusColors[status],
+							data: customerTypes.map(type => {
+								const match = rawData.find(d => d.customerType === type && d.progressStatus === status);
+								return match ? match.cnt : 0;
+							})
+						}));
+
+						const ctx = document.getElementById('customertypewisereport').getContext('2d');
+						new Chart(ctx, {
+							type: 'bar',
+							data: {
+								labels: customerTypes,
+								datasets: datasets
+							},
+							options: {
+								responsive: true,
+								plugins: {
+									title: {
+										display: true,
+										text: 'Customer Type & Status'
+									}
+								},
+								scales: {
+									y: {
+										beginAtZero: true
+									}
+								}
+							}
+						});
+					}
+				}
+			);
+
+			$.get('../QueriesAndComplaints/CustomerTypeWiseAndRequestTypeWiseReport',
+				function (returnedData) {
+					if (returnedData != '') {
+						const rawData = returnedData;
+						
+						const labels = Array.from(
+							new Set(rawData.map(item => `${item.customerType} - ${item.requestType}`))
+						);
+
+						const datasets = statuses.map(status => {
+							return {
+								label: status,
+								backgroundColor: statusColors[status],
+								data: labels.map(label => {
+									const [custType, reqType] = label.split(" - ");
+									const match = rawData.find(
+										item => item.customerType === custType && item.requestType === reqType && item.progressStatus === status
+									);
+									return match ? match.cnt : 0;
+								})
+							};
+						});
+
+						const ctx = document.getElementById('customertypewiseandrequesttypewisereport').getContext('2d');
+						new Chart(ctx, {
+							type: 'bar',
+							data: {
+								labels: labels,
+								datasets: datasets
+							},
+							options: {
+								responsive: true,
+								plugins: {
+									title: {
+										display: true,
+										text: 'Customer Type, Request Type, and Status'
+									}
+								},
+								scales: {
+									x: { stacked: false },
+									y: {
+										beginAtZero: true,
+										stacked: false
+									}
+								}
+							}
+						});
+					}
+				}
+			);
+
+			$.get('../QueriesAndComplaints/CustomerTypeWiseAndDepartmentWiseReport',
+				function (returnedData) {
+					if (returnedData != '') {
+						const rawData = returnedData;
+
+						const labels = Array.from(
+							new Set(rawData.map(item => `${item.customerType} - ${item.departmentName}`))
+						);
+
+						const datasets = statuses.map(status => {
+							return {
+								label: status,
+								backgroundColor: statusColors[status],
+								data: labels.map(label => {
+									const [custType, dep] = label.split(" - ");
+									const match = rawData.find(
+										item => item.customerType === custType && item.departmentName === dep && item.progressStatus === status
+									);
+									return match ? match.cnt : 0;
+								})
+							};
+						});
+
+						const ctx = document.getElementById('customertypewiseanddepartmentwisereport').getContext('2d');
+						new Chart(ctx, {
+							type: 'bar',
+							data: {
+								labels: labels,
+								datasets: datasets
+							},
+							options: {
+								responsive: true,
+								plugins: {
+									title: {
+										display: true,
+										text: 'Customer Type, Department, and Status'
+									}
+								},
+								scales: {
+									x: { stacked: false },
+									y: {
+										beginAtZero: true,
+										stacked: false
+									}
+								}
+							}
+						});
+					}
+				}
+			);
 		});
 	</script>
 	<link href="~/css/custom.css" rel="stylesheet" />
@@ -83,7 +236,7 @@
 					</div>
 					<div class="box-body">
 						<div style="height: 40px; color: white; Background: #39c0c0; font-size: inherit; border-radius: 10px; padding: 10px; text-align: initial; margin-top: 20px; margin-bottom: 20px; ">
-							<i class="fa fa-file" style="display: initial; border-radius: 60px; box-shadow: 0px 0px 2px #888; padding: 0.5em 0.6em;background:white;color:black; "></i> <label style="padding-left:25px;">Last 6 Months Logged Queries and Complaints Count</label>
+							<i class="fa fa-file" style="display: initial; border-radius: 60px; box-shadow: 0px 0px 2px #888; padding: 0.5em 0.6em;background:white;color:black; "></i> <label style="padding-left:25px;">Last 12 Months Logged Queries and Complaints</label>
 						</div>
 						<table id="last6MonthsQueriesAndComplaintsCount" width="100%" class="table table-striped">
 							<thead>
@@ -110,7 +263,7 @@
 						</table>
 
 						<div style="height: 40px; color: white; Background: #39c0c0; font-size: inherit; border-radius: 10px; padding: 10px; text-align: initial; margin-top: 20px; margin-bottom: 20px; ">
-							<i class="fa fa-file" style="display: initial; border-radius: 60px; box-shadow: 0px 0px 2px #888; padding: 0.5em 0.6em;background:white;color:black; "></i> <label style="padding-left:25px;">Last 30 dyas Logged Queries and Complaints Not Resolved</label>
+							<i class="fa fa-file" style="display: initial; border-radius: 60px; box-shadow: 0px 0px 2px #888; padding: 0.5em 0.6em;background:white;color:black; "></i> <label style="padding-left:25px;">Outstanding Queries and Complaints (Not resolved more than 30 days)</label>
 						</div>
 						<table id="last6MonthsQueriesAndComplaintsNotResolvedCount" width="100%" class="table table-striped">
 							<thead>
@@ -138,7 +291,14 @@
 					</div>
 				</div>
 			</div>
-			<div class="col-md-12">
+			<div class="col-md-12" style="padding-top: 30px;">
+				<canvas id="customertypewisereport" width="1000" height="500"></canvas>
+			</div>
+			<div class="col-md-12" style="padding-top: 30px;">
+				<canvas id="customertypewiseandrequesttypewisereport" width="1000" height="500"></canvas>
+			</div>
+			<div class="col-md-12" style="padding-top: 30px;">
+				<canvas id="customertypewiseanddepartmentwisereport" width="1000" height="500"></canvas>
 			</div>
 		</div>
 	</section>

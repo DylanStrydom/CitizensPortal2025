@@ -977,6 +977,158 @@ namespace BE_API_CitizenPortal.Controllers
         }
         #endregion GetLast6MonthsQueriesAndComplaintsNotResolvedCount
 
+        #region GetAllCountCustomerTypeWise
+        /// <summary>This stored procedure is used to retrieve all queries & complaints count customer type wise</summary>
+        /// <returns>A list of the GetAllCountCustomerTypeWise data.</returns>
+        [HttpGet]
+        [Route("GetAllCountCustomerTypeWise")]
+        public async Task<IActionResult> GetAllCountCustomerTypeWise()
+        {
+            var results = new List<CustomerTypeModel>();
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("QueriesComplaints_GetAllCountCustomerTypeWise_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    connection.Open();
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            var row = new CustomerTypeModel
+                            {
+                                CustomerType = Reader["CustomerType"].ToString(),
+                                ProgressStatus = Reader["ProgressStatus"].ToString(),
+                                Cnt = int.Parse(Reader["Cnt"].ToString())
+                            };
+
+                            results.Add(row);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAllCountCustomerTypeWise] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(results);
+        }
+        #endregion GetAllCountCustomerTypeWise
+
+        #region GetAllCountCustomerTypeWiseAndRequestTypeWise
+        /// <summary>This stored procedure is used to retrieve all queries & complaints count customer type wise and request type wise</summary>
+        /// <returns>A list of the GetAllCountCustomerTypeWiseAndRequestTypeWise data.</returns>
+        [HttpGet]
+        [Route("GetAllCountCustomerTypeWiseAndRequestTypeWise")]
+        public async Task<IActionResult> GetAllCountCustomerTypeWiseAndRequestTypeWise()
+        {
+            var results = new List<CustomerTypeAndRequestTypeModel>();
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("QueriesComplaints_GetAllCountCustomerTypeWiseAndRequestTypeWise_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    connection.Open();
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            var row = new CustomerTypeAndRequestTypeModel
+                            {
+                                CustomerType = Reader["CustomerType"].ToString(),
+                                ProgressStatus = Reader["ProgressStatus"].ToString(),
+								Cnt = int.Parse(Reader["Cnt"].ToString()),
+								RequestType = Reader["RequestType"].ToString()
+                            };
+
+                            results.Add(row);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAllCountCustomerTypeWiseAndRequestTypeWise] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(results);
+        }
+        #endregion GetAllCountCustomerTypeWiseAndRequestTypeWise
+
+        #region GetAllCountCustomerTypeWiseAndDepartmentWise
+        /// <summary>This stored procedure is used to retrieve all queries & complaints count customer type wise and department wise</summary>
+        /// <returns>A list of the GetAllCountCustomerTypeWiseAndDepartmentWise data.</returns>
+        [HttpGet]
+        [Route("GetAllCountCustomerTypeWiseAndDepartmentWise")]
+        public async Task<IActionResult> GetAllCountCustomerTypeWiseAndDepartmentWise()
+        {
+            var results = new List<CustomerTypeAndDepartmentModel>();
+            string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(connectionString))
+                {
+                    SqlCommand cmd = new SqlCommand("QueriesComplaints_GetAllCountCustomerTypeWiseAndDepartmentWise_sp", connection)
+                    {
+                        CommandType = CommandType.StoredProcedure
+                    };
+
+                    connection.Open();
+                    SqlDataReader Reader = await cmd.ExecuteReaderAsync();
+                    if (Reader.HasRows)
+                    {
+                        while (Reader.Read())
+                        {
+                            var row = new CustomerTypeAndDepartmentModel
+                            {
+                                CustomerType = Reader["CustomerType"].ToString(),
+                                ProgressStatus = Reader["ProgressStatus"].ToString(),
+								Cnt = int.Parse(Reader["Cnt"].ToString()),
+								DepartmentName = Reader["DepartmentName"].ToString()
+                            };
+
+                            results.Add(row);
+                        }
+                    }
+
+                    connection.Close();
+                    connection.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Method [GetAllCountCustomerTypeWiseAndDepartmentWise] -- Controller [QueriesAndComplaints] --- Error : {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error occurred while processing your request, please contact the system administrator.");
+            }
+
+            return Ok(results);
+        }
+        #endregion GetAllCountCustomerTypeWiseAndDepartmentWise
+
         #endregion API Calls
     }
 }

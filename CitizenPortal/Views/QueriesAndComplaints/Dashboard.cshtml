@@ -22,7 +22,7 @@
     <script>
         function Action(referenceNum, departmentName, progressStatus, modelId) {
             $("#txtReason").val('');
-            $("#txtReferenceNumber").val(referenceNum)
+            $("#txtReferenceNumber").val(referenceNum);
             $("#ddlDepartment option").each(function () {
                 $(this).removeAttr('selected');
             });
@@ -44,9 +44,9 @@
             $('#modal-Action').modal('show');
         }
 
-        function HistoryModel() {
+        function HistoryModel(referenceNum) {
             $('#tracking-container').empty();
-            $.get('../QueriesAndComplaints/GetQueriesComplaintsHistory', { RequestID: $('#txtReferenceNumber').val() },
+            $.get('../QueriesAndComplaints/GetQueriesComplaintsHistory', { RequestID: referenceNum },
                 function (returnedData) {
                     if (returnedData != '') {
                         $('#tracking-container').append(returnedData);
@@ -236,6 +236,7 @@
                                                         <button type="button" class="btn btn-primary pull-left" onclick="Action(@item.RequestID, '@item.DepartmentName', '@item.ProgressStatus', '@ModalID');">
                                                             Action
                                                         </button>
+                                                        <button type="button" onclick="return HistoryModel(@item.RequestID);" class="btn btn-danger pull-left">History</button>
                                                         <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                                     </div>
                                                 </div>
@@ -389,6 +390,7 @@
                                                         <button type="button" class="btn btn-primary pull-left" onclick="Action(@item.RequestID, '@item.DepartmentName', '@item.ProgressStatus', '@ModalID');">
                                                             Action
                                                         </button>
+                                                        <button type="button" onclick="return HistoryModel(@item.RequestID);" class="btn btn-danger pull-left">History</button>
                                                         <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                                     </div>
                                                 </div>
@@ -541,6 +543,7 @@
                                                         <button type="button" class="btn btn-primary pull-left" onclick="Action(@item.RequestID, '@item.DepartmentName', '@item.ProgressStatus', '@ModalID');">
                                                             Action
                                                         </button>
+                                                        <button type="button" onclick="return HistoryModel(@item.RequestID);" class="btn btn-danger pull-left">History</button>
                                                         <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                                     </div>
                                                 </div>
@@ -693,6 +696,7 @@
                                                         <button type="button" class="btn btn-primary pull-left" onclick="Action(@item.RequestID, '@item.DepartmentName', '@item.ProgressStatus', '@ModalID');">
                                                             Action
                                                         </button>
+                                                        <button type="button" onclick="return HistoryModel(@item.RequestID);" class="btn btn-danger pull-left">History</button>
                                                         <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                                     </div>
                                                 </div>
@@ -752,7 +756,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td style="height: 40px ! important;">
-                                                            <b>Reason :<span style="color:red"> *</span></b>
+                                                            <b>Action Comment :<span style="color:red"> *</span></b>
                                                         </td>
                                                         <td style="height: 40px ! important;" align="right">
                                                             @Html.TextAreaFor(model => model.Reason, new { @class = "form-control multiline-height", @id = "txtReason", @required = "required" })
@@ -763,7 +767,6 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="submit" id="BtnAction" name="BtnAction" value="Submit" class="btn btn-primary pull-left">Submit</button>
-                                            <button type="button" onclick="return HistoryModel();" class="btn btn-danger pull-left">History</button>
                                             <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
                                         </div>
                                     </div>
