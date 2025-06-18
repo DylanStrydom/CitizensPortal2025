@@ -1,10 +1,13 @@
 ﻿using BE_API_CitizenPortal.Models.Statement;
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+
 using Newtonsoft.Json;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -13,6 +16,7 @@ using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+
 using static BE_API_CitizenPortal.Models.Common.Common;
 
 namespace BE_API_CitizenPortal.Controllers
@@ -313,7 +317,7 @@ namespace BE_API_CitizenPortal.Controllers
                             Statements.StatementDate = Reader["StatementDate"].ToString();
                             Statements.DueDate = Reader["DueDate"].ToString();
                             Statements.FilePath = Reader["FilePath"].ToString();
-                            Statements.FileUrl = portalUrl + portalVirtualDirectory + Reader["FileUrl"].ToString();
+							Statements.FileUrl = portalUrl + portalVirtualDirectory + "/" + Reader["FileUrl"].ToString();
                             Statements.Month = Reader["Month"].ToString();
 
                             lstAvailableStatements.Add(Statements);

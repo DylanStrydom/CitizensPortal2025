@@ -115,6 +115,7 @@ namespace BE_API_CitizenPortal.Controllers
             List<LatestNews> LstLatestNews = new List<LatestNews>();
             var appSettings = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
             var portalUrl = appSettings.GetValue<string>("PortalUrl");
+			var portalVirtualDirectory = appSettings.GetValue<string>("PortalVirtualDirectory");
             string connectionString = _configuration.GetConnectionString("CitizenPortalDatabase");
 
             try
@@ -146,7 +147,7 @@ namespace BE_API_CitizenPortal.Controllers
                             LatestNewsObj.NewsID = int.Parse(Reader["NewsID"].ToString());
                             LatestNewsObj.Description = Reader["Description"].ToString();
                             LatestNewsObj.Message = Reader["Message"].ToString();
-                            LatestNewsObj.ImagePath = portalUrl + Reader["ImagePath"].ToString().Replace("..", "");
+							LatestNewsObj.ImagePath = portalUrl + portalVirtualDirectory + Reader["ImagePath"].ToString().Replace("..", "");
                             LatestNewsObj.IsLatest = bool.Parse(Reader["Islatest"].ToString());
                             LatestNewsObj.UploadDate = Reader["UploadDate"].ToString();
                             LatestNewsObj.UploadBy = Reader["UploadedBy"].ToString();

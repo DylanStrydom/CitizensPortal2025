@@ -9,8 +9,8 @@
     "Password": "#PAYGATEPASS#",
     "NotifyUrl": "https://#UPONLINEURL#/OnlinePurchase/Notify",
     "ReturnUrl": "https://#UPONLINEURL#/OnlinePurchase/Return",
-    "AccountNotifyUrl": "https://#APPSERVER#/#PARENTSITE#/Accounts/AccountReturn",
-    "AccountReturnUrl": "https://#APPSERVER#/#PARENTSITE#/Accounts/AccountReturn"
+    "AccountNotifyUrl": "https://#APPSERVER#/#UPPORTALDIR#/Accounts/AccountReturn",
+    "AccountReturnUrl": "https://#APPSERVER#/#UPPORTALDIR#/Accounts/AccountReturn"
   },
   "Logging": {
     "LogLevel": {
@@ -21,8 +21,8 @@
   },
   "AllowedHosts": "*",
   "ApiKey": "#APIKEY#",
-  "PortalUrl": "https://#APPSERVER#/#PARENTSITE#",
-  "PortalVirtualDirectory": "/#UPPORTALDIR#/",
+  "PortalUrl": "https://#APPSERVER#/",
+  "PortalVirtualDirectory": "#UPPORTALDIR#",
   "DistributorId": "#UPDISTID#",
   "ProductTypeId": "#UPPRODUCTTYPEID#",
   "MunicipalityReference ": "#MUNIREF#",
