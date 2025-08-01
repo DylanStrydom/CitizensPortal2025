@@ -113,7 +113,7 @@ jobs:
       targetPath: $(Build.ArtifactStagingDirectory) 
     condition: succeededOrFailed()
   
-  - task: Inzalo Pipeline Variable@0
+  - task: azure-pipeline-variable@0
     inputs:
       azOrganisation: 'Sebata-Dev'
       azProject: 'Sebata.EMS'
