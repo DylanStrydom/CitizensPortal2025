@@ -19,7 +19,7 @@
     "EMSDatabase": "Server=#DBSERVER#;Database=#DynamicName#;User Id=#DBUSER#;Password=#DBPASS#;"
   },
   "Utilipay": {
-    "API_BaseAddress": "#UPAPI#",
+    "API_BaseAddress": "https://#UPONLINEURL#",
     "API_UserName": "#UPAPIUSER#",
     "API_Password": "#UPAPIPASSWORD#",
     "PayGateUser": "#UPPAYGATEUSER#",
@@ -28,8 +28,8 @@
     "Password": "#PAYGATEPASS#",
     "NotifyUrl": "https://#UPONLINEURL#/OnlinePurchase/Notify",
     "ReturnUrl": "https://#UPONLINEURL#/OnlinePurchase/Return",
-    "AccountNotifyUrl": "https://#APPSERVER#/#PARENTSITE#/Accounts/AccountReturn",
-    "AccountReturnUrl": "https://#APPSERVER#/#PARENTSITE#/Accounts/AccountReturn"
+    "AccountNotifyUrl": "https://#APPSERVER#/Accounts/AccountReturn",
+    "AccountReturnUrl": "https://#APPSERVER#/Accounts/AccountReturn"
   },
   "Logging": {
     "LogLevel": {

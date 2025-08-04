@@ -73,7 +73,7 @@ namespace BE_API_CitizenPortal
 			// specifying the Swagger JSON endpoint.
 			app.UseSwaggerUI(c =>
 			{
-				c.SwaggerEndpoint("/swagger/v1/swagger.json", "CitizenPortal API V1");
+				c.SwaggerEndpoint("v1/swagger.json", "CitizenPortal API V1");
 			});
 
 			app.UseHttpsRedirection();
