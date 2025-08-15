@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
 namespace BE_API_CitizenPortal.Models.MunicipalityDictionary
 {
@@ -22,7 +19,15 @@ namespace BE_API_CitizenPortal.Models.MunicipalityDictionary
 
 		public static string GetMunicipalityValue(string keyName)
 		{
-			return KeyValues.TryGetValue(keyName, out var value) ? value : null;
+			if (keyName.ToLower().StartsWith("ems_"))
+			{
+				return keyName;
+			}
+			else
+			{
+				return KeyValues.TryGetValue(keyName, out var value) ? value : null;
+			}
+
 		}
 	}
 }
