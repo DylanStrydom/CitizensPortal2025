@@ -388,8 +388,8 @@ namespace CitizenPortal.Controllers
 
 			try
 			{
-				string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
-				string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+				string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value ?? string.Empty;
+				string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value ?? string.Empty;
 
 				using (var httpClientHandler = new HttpClientHandler())
 				{
@@ -442,8 +442,10 @@ namespace CitizenPortal.Controllers
 			try
 			{
 				var user = await _userManager.GetUserAsync(User);
-
-				Model.lstQueries = await GetQueriesAndComplaints(user.UserName);
+				if (user?.UserName != null)
+				{
+					Model.lstQueries = await GetQueriesAndComplaints(user.UserName);
+				}
 
 			}
 			catch (Exception ex)
@@ -472,8 +474,8 @@ namespace CitizenPortal.Controllers
 
 			try
 			{
-				string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
-				string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
+				string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value ?? string.Empty;
+				string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value ?? string.Empty;
 
 
 				var client = new RestClient($"{ApiUrl}/QueriesAndComplaints/GetQueriesAndComplaints");

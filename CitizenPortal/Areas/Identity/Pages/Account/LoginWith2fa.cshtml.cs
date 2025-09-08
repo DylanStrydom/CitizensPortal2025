@@ -24,11 +24,11 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
         }
 
         [BindProperty]
-        public InputModel Input { get; set; }
+        public InputModel Input { get; set; } = new();
 
         public bool RememberMe { get; set; }
 
-        public string ReturnUrl { get; set; }
+        public string ReturnUrl { get; set; } = string.Empty;
 
         public class InputModel
         {
@@ -36,7 +36,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
             [StringLength(7, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
             [DataType(DataType.Text)]
             [Display(Name = "Authenticator code")]
-            public string TwoFactorCode { get; set; }
+            public string TwoFactorCode { get; set; } = string.Empty;
 
             [Display(Name = "Remember this machine")]
             public bool RememberMachine { get; set; }
@@ -54,6 +54,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
 
             ReturnUrl = returnUrl;
             RememberMe = rememberMe;
+            Input = new InputModel { TwoFactorCode = string.Empty };
 
             return Page();
         }
@@ -62,6 +63,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
         {
             if (!ModelState.IsValid)
             {
+                Input = new InputModel { TwoFactorCode = string.Empty };
                 return Page();
             }
 

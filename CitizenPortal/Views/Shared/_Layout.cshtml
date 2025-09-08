@@ -31,107 +31,94 @@
     <!-- Ionicons -->
     <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
     <!-- Theme style -->
-    <link rel="stylesheet" href="~/css/Layout/AdminLTE/AdminLTE.min.css" />
-
-    <link rel="stylesheet" href="~/css/Layout/AdminLTE/skins//_all-skins.css">
+    <link rel="stylesheet" href="~/css/modern-ios-simple.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="hold-transition skin-blue fixed sidebar-mini">
+<body class="modern-body">
     <!-- Site wrapper -->
-    <div class="wrapper" style="height: auto; min-height: 100%;">
+    <div class="modern-wrapper">
         @if(string.IsNullOrEmpty(Context.Request.Query["Reference"]))
         {
-        <header class="main-header">
-            <!-- Logo -->
-            <a onclick="location.href='@Url.Action("Dashboard", "Home")'" class="logo" style="cursor:pointer">
-                <!-- logo for regular state and mobile devices -->
-                <span class="logo-lg"> <i class="fa fa-bar-chart" aria-hidden="true"></i> Citizen Portal</span>
-            </a>
-            <!-- Header Navbar: style can be found in header.less -->
-            <nav class="navbar navbar-static-top" role="navigation" style="background-color: #39c0c0">
-                <div class="navbar-custom-menu">
-                    <ul class="nav navbar-nav">
-                        <!-- User Account: style can be found in dropdown.less -->
-                        <li class="dropdown user user-menu">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                                <img src="~/css/Layout/userIcon.png" class="user-image" alt="User Image">
-                                <span class="hidden-xs">@UserName</span>
-                            </a>
-                            <!--<ul class="dropdown-menu">-->
-                            <!-- User image -->
-                            <!--<li class="user-header" style="background-color:whitesmoke !important;">
-                                <img src="~/Images/userIcon.png" class="img-circle" alt="User Image">
-                                <p style="color:black !important;">
-
-                                </p>
-                            </li>-->
-                            <!-- Menu Footer-->
-                            <!--<li class="user-footer">
-                                    <div class="pull-left">
-                                        <a onclick="location.href='@Url.Action("UserProfile", "Account")'" class="btn btn-default btn-flat">Profile</a>
-                                    </div>
-                                    <div class="pull-right">
-                                        <a onclick="location.href='@Url.Action("SignOut", "Account")'" class="btn btn-default btn-flat">Sign out</a>
-                                    </div>
-                                </li>
-                            </ul>-->
-                        </li>
-                    </ul>
+        <header class="modern-header">
+            <div class="modern-container">
+                <div class="d-flex justify-between align-center">
+                    <!-- Logo -->
+                    <a onclick="location.href='@Url.Action("Dashboard", "Home")'" class="modern-logo" style="cursor:pointer">
+                        <i class="fas fa-shield-alt" style="color: var(--primary); font-size: 1.5rem; margin-right: 0.5rem;"></i>
+                        <span style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary);">Citizen Portal</span>
+                    </a>
+                    
+                    <!-- User Menu -->
+                    <div class="modern-user-menu">
+                        <div class="d-flex align-center" style="gap: 1rem;">
+                            <span style="color: var(--text-secondary);">@UserName</span>
+                            <div class="modern-user-avatar">
+                                <i class="fas fa-user" style="color: var(--primary);"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </nav>
+            </div>
         </header>
         <!-- =============================================== -->
         <!-- Left side column. contains the sidebar -->
-        <aside class="main-sidebar">
+        <aside class="modern-sidebar">
             <!-- sidebar: style can be found in sidebar.less -->
             <section class="sidebar">
                 <!-- sidebar menu: : style can be found in sidebar.less -->
-                <ul class="sidebar-menu">
-                    <li class="header">Menu</li>
-                    <li class="treeview">
-                        <a href="#">
-                            <i class="fa fa-book"></i> <span>Accounts</span> <i class="fa fa-angle-left pull-right"></i>
+                <ul class="modern-sidebar-menu">
+                    <li class="modern-sidebar-item">
+                        <div style="padding: var(--spacing-lg); color: var(--text-tertiary); font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em;">Menu</div>
+                    </li>
+                    <li class="modern-sidebar-item">
+                        <a href="#" class="modern-sidebar-link">
+                            <i class="fas fa-book modern-sidebar-icon"></i> <span>Accounts</span>
                         </a>
-                        <ul class="treeview-menu">
-                            <li><a asp-action="AddAccounts" asp-controller="Accounts"><i class="fa fa-circle-o"></i> Add Account</a></li>
-                            <li><a asp-action="AvailableStatements" asp-controller="Accounts"><i class="fa fa-circle-o"></i> Statements</a></li>
-                            <li><a asp-action="CaptureMeterReadings" asp-controller="Accounts"><i class="fa fa-circle-o"></i> Capture Meter Readings</a></li>
+                        <ul class="modern-sidebar-submenu">
+                            <li><a asp-action="AddAccounts" asp-controller="Accounts" class="modern-sidebar-link"><i class="fas fa-plus modern-sidebar-icon"></i> Add Account</a></li>
+                            <li><a asp-action="AvailableStatements" asp-controller="Accounts" class="modern-sidebar-link"><i class="fas fa-file-alt modern-sidebar-icon"></i> Statements</a></li>
+                            <li><a asp-action="CaptureMeterReadings" asp-controller="Accounts" class="modern-sidebar-link"><i class="fas fa-tachometer-alt modern-sidebar-icon"></i> Capture Meter Readings</a></li>
                         </ul>
                     </li>
-                    <li class="treeview">
-                        <a href="#">
-                            <i class="fa fa-newspaper-o"></i> <span>Queries & Complaints</span> <i class="fa fa-angle-left pull-right"></i>
+                    <li class="modern-sidebar-item">
+                        <a href="#" class="modern-sidebar-link">
+                            <i class="fas fa-comments modern-sidebar-icon"></i> <span>Queries & Complaints</span>
                         </a>
-                        <ul class="treeview-menu">
-                            <li><a asp-action="LogRequest" asp-controller="QueriesAndComplaints"><i class="fa fa-circle-o"></i> Submit Query or Complaint</a></li>
-                            <li><a asp-action="TrackQueriesAndComplaints" asp-controller="QueriesAndComplaints"><i class="fa fa-circle-o"></i> Track Query or Complaint</a></li>
+                        <ul class="modern-sidebar-submenu">
+                            <li><a asp-action="LogRequest" asp-controller="QueriesAndComplaints" class="modern-sidebar-link"><i class="fas fa-plus modern-sidebar-icon"></i> Submit Query or Complaint</a></li>
+                            <li><a asp-action="TrackQueriesAndComplaints" asp-controller="QueriesAndComplaints" class="modern-sidebar-link"><i class="fas fa-search modern-sidebar-icon"></i> Track Query or Complaint</a></li>
                             @if (roles.Contains("Clark"))
                             {
-                                <li><a asp-action="Dashboard" asp-controller="QueriesAndComplaints"><i class="fa fa-circle-o"></i> Dashboard</a></li>
-                                <li><a asp-action="Report" asp-controller="QueriesAndComplaints"><i class="fa fa-circle-o"></i> Report</a></li>
+                                <li><a asp-action="Dashboard" asp-controller="QueriesAndComplaints" class="modern-sidebar-link"><i class="fas fa-chart-bar modern-sidebar-icon"></i> Dashboard</a></li>
+                                <li><a asp-action="Report" asp-controller="QueriesAndComplaints" class="modern-sidebar-link"><i class="fas fa-file-chart-line modern-sidebar-icon"></i> Report</a></li>
                             }
                         </ul>
                     </li>
-                    <li class="treeview">
-                        <a href="#">
-                            <i class="fa fa-users"></i> <span>Profile and Password</span> <i class="fa fa-angle-left pull-right"></i>
+                    <li class="modern-sidebar-item">
+                        <a href="#" class="modern-sidebar-link">
+                            <i class="fas fa-user modern-sidebar-icon"></i> <span>Profile and Password</span>
                         </a>
-                        <ul class="treeview-menu">
-                            <li><a asp-action="PersonalInformation" asp-controller="Profile"><i class="fa fa-circle-o"></i> Personal Information</a></li>
+                        <ul class="modern-sidebar-submenu">
+                            <li><a asp-action="PersonalInformation" asp-controller="Profile" class="modern-sidebar-link"><i class="fas fa-user-edit modern-sidebar-icon"></i> Personal Information</a></li>
                         </ul>
                     </li>
-                    <li class="treeview">
-                        <a href="#">
-                            <i class="fa fa-users"></i> <span>Settings</span> <i class="fa fa-angle-left pull-right"></i>
+                    <li class="modern-sidebar-item">
+                        <a href="#" class="modern-sidebar-link">
+                            <i class="fas fa-cog modern-sidebar-icon"></i> <span>Settings</span>
                         </a>
-                        <ul class="treeview-menu">
+                        <ul class="modern-sidebar-submenu">
                              @if (roles.Contains("Administrator"))
                             {
-                              <li><a asp-action="AddLatestNews" asp-controller="Settings"><i class="fa fa-circle-o"></i> Add News Article</a></li>
-                              <li><a asp-action="AddDepartment" asp-controller="Settings"><i class="fa fa-circle-o"></i> Add Department</a></li>
+                              <li><a asp-action="AddLatestNews" asp-controller="Settings" class="modern-sidebar-link"><i class="fas fa-newspaper modern-sidebar-icon"></i> Add News Article</a></li>
+                              <li><a asp-action="AddDepartment" asp-controller="Settings" class="modern-sidebar-link"><i class="fas fa-building modern-sidebar-icon"></i> Add Department</a></li>
                             }
                         </ul>
                     </li>
-                    <button type="submit" class="btn btn-primary" style="width:80%;margin:15px;" onclick="location.href='@Url.Action("SignOut", "Profile")'">Log Out</button>
+                    <li class="modern-sidebar-item" style="margin-top: auto; padding: var(--spacing-lg);">
+                        <button type="submit" class="modern-btn modern-btn-danger w-full" onclick="location.href='@Url.Action("SignOut", "Profile")'">
+                            <i class="fas fa-sign-out-alt"></i> Log Out
+                        </button>
+                    </li>
                 </ul>
             </section>
         </aside>
@@ -151,7 +138,7 @@
         <script src="~/js/app.min.js"></script>
 
         <!-- Content Wrapper. Contains page content -->
-        <div class="content-wrapper" style="background-color:whitesmoke !important ">
+        <div class="modern-content">
             <!-- Main content -->
             <section class="content">
                 @RenderBody()
@@ -162,6 +149,6 @@
     @*<script src="~/lib/jquery/dist/jquery.min.js"></script>
         <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
         <script src="~/js/site.js" asp-append-version="true"></script>*@
-    @*@RenderSection("Scripts", required: false)*@
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

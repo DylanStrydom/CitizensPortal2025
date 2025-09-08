@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -36,24 +36,24 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
         }
 
         [BindProperty]
-        public InputModel Input { get; set; }
+        public InputModel Input { get; set; } = new() { Email = "", Password = "" };
 
-        public IList<AuthenticationScheme> ExternalLogins { get; set; }
+        public IList<AuthenticationScheme> ExternalLogins { get; set; } = new List<AuthenticationScheme>();
 
-        public string ReturnUrl { get; set; }
+        public string ReturnUrl { get; set; } = string.Empty;
 
         [TempData]
-        public string ErrorMessage { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
 
         public class InputModel
         {
             [Required]
             [EmailAddress]
-            public string Email { get; set; }
+            public required string Email { get; set; }
 
             [Required]
             [DataType(DataType.Password)]
-            public string Password { get; set; }
+            public required string Password { get; set; }
 
             [Display(Name = "Remember me?")]
             public bool RememberMe { get; set; }
@@ -61,7 +61,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
 
         public async Task OnGetAsync(string returnUrl = null)
         {
-            InputModel Input = new InputModel();
+            Input = new InputModel { Email = string.Empty, Password = string.Empty };
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 ModelState.AddModelError(string.Empty, ErrorMessage);
@@ -82,7 +82,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
             string MuniName = string.Empty;
             if (ModelState.IsValid)
             {
-                HttpContext.Session.SetString("UserMunicipality", GetUserMunicipality(Input.Email));
+                HttpContext.Session.SetString("UserMunicipality", await GetUserMunicipality(Input.Email));
                 var SiteDetails = await GetSiteDetails();
                 if (SiteDetails != null)
                 {
@@ -137,9 +137,9 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
 
             try
             {
-                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value;
-                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value;
-                string strUserMunicipality = HttpContext.Session.GetString("UserMunicipality");
+                string ApiUrl = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("Url").Value ?? string.Empty;
+                string ApiKey = _configuration.GetSection("BE-Api-CitizenPortal").GetSection("ApiKey").Value ?? string.Empty;
+                string strUserMunicipality = HttpContext.Session.GetString("UserMunicipality") ?? string.Empty;
                 var client = new RestClient($"{ApiUrl}/Common/GetSiteDetails");
                 var request = new RestRequest(Method.GET);
                 request.AddHeader("content-type", "application/x-www-form-urlencoded");
@@ -152,7 +152,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
 
                 if (response.IsSuccessful)
                 {
-                    siteDetailsObj = JsonConvert.DeserializeObject<List<SiteDetails>>(result);
+                    siteDetailsObj = JsonConvert.DeserializeObject<List<SiteDetails>>(result) ?? new List<SiteDetails>();
                 }
                 else
                 {
@@ -169,34 +169,15 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
         }
         #endregion API Calls
 
-        private string GetUserMunicipality(string strUsername)
+        private async Task<string> GetUserMunicipality(string strUsername)
         {
             string strUserMunicipalityName = string.Empty;
             try
             {
-                string connectionString = _configuration.GetConnectionString("DefaultConnection");
-                using (SqlConnection connection = new SqlConnection(connectionString))
+                var user = await _userManager.FindByNameAsync(strUsername);
+                if (user != null)
                 {
-                    string SQLText = @" SELECT MunicipalityName FROM AspNetUsers " +
-                                     @" WHERE UserName = @Username";
-
-                    SqlCommand cmd = new SqlCommand(SQLText, connection);
-                    cmd.Parameters.AddWithValue("Username", strUsername);
-
-                    connection.Open();
-
-                    SqlDataReader Reader = cmd.ExecuteReader();
-
-                    if (Reader.HasRows)
-                    {
-                        while (Reader.Read())
-                        {
-                            strUserMunicipalityName = Reader["MunicipalityName"].ToString();
-                        }
-                    }
-
-                    connection.Close();
-                    connection.Dispose();
+                    strUserMunicipalityName = user.MunicipalityName ?? string.Empty;
                 }
             }
             catch (Exception ex)

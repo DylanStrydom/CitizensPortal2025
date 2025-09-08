@@ -75,7 +75,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
                 return RedirectToPage("./ResetPasswordConfirmation");
             }
 
-            user.NormalizedPassword = CommonTasks.EncodeString(Input.Password);
+            // Note: NormalizedPassword property removed - not needed for ASP.NET Core Identity
             var result = await _userManager.ResetPasswordAsync(user, Input.Code, Input.Password);
             if (result.Succeeded)
             {

@@ -1,0 +1,49 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>Citizen Portal</h1>
+      <p>Sign in to your account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput 
+               type="email" 
+               formControlName="email"
+               placeholder="Enter your email"
+               [class.error]="isFieldInvalid('email')">
+        <mat-error *ngIf="isFieldInvalid('email')">
+          {{ getErrorMessage('email') }}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput 
+               type="password" 
+               formControlName="password"
+               placeholder="Enter your password"
+               [class.error]="isFieldInvalid('password')">
+        <mat-error *ngIf="isFieldInvalid('password')">
+          {{ getErrorMessage('password') }}
+        </mat-error>
+      </mat-form-field>
+
+      <button mat-raised-button 
+              color="primary" 
+              type="submit" 
+              class="login-button full-width"
+              [disabled]="isLoading || loginForm.invalid">
+        <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        <span *ngIf="!isLoading">Sign In</span>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p>Don't have an account? 
+        <a routerLink="/register" class="register-link">Register here</a>
+      </p>
+    </div>
+  </div>
+</div>

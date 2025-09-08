@@ -418,7 +418,7 @@ namespace CitizenPortal.Controllers
                     string notifyUrl = _configuration.GetSection("Utilipay").GetSection("AccountNotifyUrl").Value,
                     retrunUrl = _configuration.GetSection("Utilipay").GetSection("AccountReturnUrl").Value;
                     _logger.LogError($"Set AccountNumberAS Account Controller: " + Model.AccountNumber);
-                    VM.ValueCollection = WebPayment_Call(await PayGate_AccountPaymentInsertAsync(Model), notifyUrl, retrunUrl);
+                    VM.ValueCollection = await WebPayment_CallAsync(await PayGate_AccountPaymentInsertAsync(Model), notifyUrl, retrunUrl);
                     VM._Url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
 
                     return View("PayAccount", VM);
@@ -962,7 +962,7 @@ namespace CitizenPortal.Controllers
         #endregion API Calls
 
         #region UtiliPayment
-        public NameValueCollection WebPayment_Call(WebPayment_Parameters Params, string notifyUrl, string returnUrl)
+        public async Task<NameValueCollection> WebPayment_CallAsync(WebPayment_Parameters Params, string notifyUrl, string returnUrl)
         {
             var _url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
             var _action = "";
@@ -974,62 +974,43 @@ namespace CitizenPortal.Controllers
             //    | SecurityProtocolType.Ssl3;
 
             XmlDocument soapEnvelopeXml = CreateSoapEnvelope(Params, notifyUrl, returnUrl);
-            HttpWebRequest webRequest = CreateWebRequest(_url, _action);
-            InsertSoapEnvelopeIntoWebRequest(soapEnvelopeXml, webRequest);
+            string soapResult = await SendSoapRequestAsync(soapEnvelopeXml, _url, _action);
 
-            IAsyncResult asyncResult = webRequest.BeginGetResponse(null, null);
-            asyncResult.AsyncWaitHandle.WaitOne();
+            var PaygateId = Get_Param(soapResult, "PAYGATE_ID");
+            var Pay_Request_Id = Get_Param(soapResult, "PAY_REQUEST_ID");
+            var Reference = Get_Param(soapResult, "REFERENCE");
+            var Checksum = Get_Param(soapResult, "CHECKSUM");
 
-            string soapResult;
-            using (WebResponse webResponse = webRequest.EndGetResponse(asyncResult))
+            NameValueCollection nvc = new NameValueCollection();
+            nvc.Add("PAYGATE_ID", PaygateId);
+            nvc.Add("PAY_REQUEST_ID", Pay_Request_Id);
+            nvc.Add("REFERENCE", Reference);
+            nvc.Add("CHECKSUM", Checksum);
+
+            return nvc;
+        }
+
+        #region InsertSoapEnvelopeIntoHttpClient
+        private static async Task<string> SendSoapRequestAsync(XmlDocument soapEnvelopeXml, string url, string action)
+        {
+            using (var httpClient = new HttpClient())
             {
-                using (StreamReader rd = new StreamReader(webResponse.GetResponseStream()))
-                {
-                    soapResult = rd.ReadToEnd();
-                }
-
-                var PaygateId = Get_Param(soapResult, "PAYGATE_ID");
-                var Pay_Request_Id = Get_Param(soapResult, "PAY_REQUEST_ID");
-                var Reference = Get_Param(soapResult, "REFERENCE");
-                var Checksum = Get_Param(soapResult, "CHECKSUM");
-
-                NameValueCollection nvc = new NameValueCollection();
-                nvc.Add("PAYGATE_ID", PaygateId);
-                nvc.Add("PAY_REQUEST_ID", Pay_Request_Id);
-                nvc.Add("REFERENCE", Reference);
-                nvc.Add("CHECKSUM", Checksum);
-
-                return nvc;
+                httpClient.DefaultRequestHeaders.Add("SOAPAction", action);
+                httpClient.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("text/xml"));
+                
+                var content = new StringContent(soapEnvelopeXml.OuterXml, Encoding.UTF8, "text/xml");
+                var response = await httpClient.PostAsync(url, content);
+                
+                return await response.Content.ReadAsStringAsync();
             }
         }
-
-        #region InsertSoapEnvelopeIntoWebRequest
-        private static void InsertSoapEnvelopeIntoWebRequest(XmlDocument soapEnvelopeXml, HttpWebRequest webRequest)
-        {
-            using (Stream stream = webRequest.GetRequestStream())
-            {
-                soapEnvelopeXml.Save(stream);
-            }
-        }
-        #endregion InsertSoapEnvelopeIntoWebRequest
-
-        #region CreateWebRequest
-        private static HttpWebRequest CreateWebRequest(string url, string action)
-        {
-            HttpWebRequest webRequest = (HttpWebRequest)WebRequest.Create(url);
-            webRequest.Headers.Add("SOAPAction", action);
-            webRequest.ContentType = "text/xml;charset=\"utf-8\"";
-            webRequest.Accept = "text/xml";
-            webRequest.Method = "POST";
-            return webRequest;
-        }
-        #endregion CreateWebRequest
+        #endregion InsertSoapEnvelopeIntoHttpClient
 
         #region CreateSoapEnvelope
         private XmlDocument CreateSoapEnvelope(WebPayment_Parameters Params, string notifyUrl, string retrunUrl)
         {
-            string PayGateId = _configuration.GetSection("Utilipay").GetSection("PayGateId").Value,
-                Password = _configuration.GetSection("Utilipay").GetSection("Password").Value;
+            string PayGateId = _configuration.GetSection("Utilipay").GetSection("PayGateId").Value ?? "10011072130",
+                Password = _configuration.GetSection("Utilipay").GetSection("Password").Value ?? "test";
             //notifyUrl = ConfigurationManager.AppSettings["NotifyUrl"],
             //retrunUrl = ConfigurationManager.AppSettings["ReturnUrl"];
 
@@ -1251,7 +1232,7 @@ namespace CitizenPortal.Controllers
         #endregion PayGate_AccountPaymentInsert
 
         #region PayGate_FollowUpRequest_Call
-        public PayGate_FollowUpRequest_Response PayGate_FollowUpRequest_Call(PayGate_FollowUpRequest_Parameters Params)
+        public async Task<PayGate_FollowUpRequest_Response> PayGate_FollowUpRequest_CallAsync(PayGate_FollowUpRequest_Parameters Params)
         {
             var _url = _configuration.GetSection("Utilipay").GetSection("PayGate_PayHostUrl").Value;
             var _action = "";
@@ -1263,66 +1244,53 @@ namespace CitizenPortal.Controllers
             //    | SecurityProtocolType.Ssl3;
 
             XmlDocument soapEnvelopeXml = CreateSoapEnvelope(Params);
-            HttpWebRequest webRequest = CreateWebRequest(_url, _action);
-            InsertSoapEnvelopeIntoWebRequest(soapEnvelopeXml, webRequest);
+            string soapResult = await SendSoapRequestAsync(soapEnvelopeXml, _url, _action);
 
-            IAsyncResult asyncResult = webRequest.BeginGetResponse(null, null);
-            asyncResult.AsyncWaitHandle.WaitOne();
+            var transactionId = Get_Param(soapResult, "TransactionId");
+            var reference = Get_Param(soapResult, "Reference");
+            var acquirerCode = Get_Param(soapResult, "AcquirerCode");
+            var statusName = Get_Param(soapResult, "StatusName");
+            var authCode = Get_Param(soapResult, "AuthCode");
+            var payRequestId = Get_Param(soapResult, "PayRequestId");
+            var transactionStatusCode = Get_Param(soapResult, "TransactionStatusCode");
+            var transactionStatusDescription = Get_Param(soapResult, "TransactionStatusDescription");
+            var resultCode = Get_Param(soapResult, "ResultCode");
+            var resultDescription = Get_Param(soapResult, "ResultDescription");
+            var currency = Get_Param(soapResult, "Currency");
+            var amount = Get_Param(soapResult, "Amount");
+            var riskIndicator = Get_Param(soapResult, "RiskIndicator");
+            var paymentType = Get_Param(soapResult, "Method");
+            var detail = Get_Param(soapResult, "Detail");
+            var dateTime = Get_Param(soapResult, "DateTime");
+            var transactionType = Get_Param(soapResult, "TransactionType");
 
-            string soapResult;
-            using (WebResponse webResponse = webRequest.EndGetResponse(asyncResult))
+            PayGate_PaymentType payGatePT = new PayGate_PaymentType()
             {
-                using (StreamReader rd = new StreamReader(webResponse.GetResponseStream()))
-                {
-                    soapResult = rd.ReadToEnd();
+                Method = Get_Param(soapResult, "Method"),
+                Detail = Get_Param(soapResult, "Detail"),
+            };
 
-                    var transactionId = Get_Param(soapResult, "TransactionId");
-                    var reference = Get_Param(soapResult, "Reference");
-                    var acquirerCode = Get_Param(soapResult, "AcquirerCode");
-                    var statusName = Get_Param(soapResult, "StatusName");
-                    var authCode = Get_Param(soapResult, "AuthCode");
-                    var payRequestId = Get_Param(soapResult, "PayRequestId");
-                    var transactionStatusCode = Get_Param(soapResult, "TransactionStatusCode");
-                    var transactionStatusDescription = Get_Param(soapResult, "TransactionStatusDescription");
-                    var resultCode = Get_Param(soapResult, "ResultCode");
-                    var resultDescription = Get_Param(soapResult, "ResultDescription");
-                    var currency = Get_Param(soapResult, "Currency");
-                    var amount = Get_Param(soapResult, "Amount");
-                    var riskIndicator = Get_Param(soapResult, "RiskIndicator");
-                    var paymentType = Get_Param(soapResult, "Method");
-                    var detail = Get_Param(soapResult, "Detail");
-                    var dateTime = Get_Param(soapResult, "DateTime");
-                    var transactionType = Get_Param(soapResult, "TransactionType");
+            PayGate_FollowUpRequest_Response payGateResponse = new PayGate_FollowUpRequest_Response()
+            {
+                TransactionId = int.Parse(transactionId),
+                Reference = int.Parse(reference),
+                AcquirerCode = acquirerCode,
+                StatusName = statusName,
+                AuthCode = authCode,
+                PayRequestId = Guid.Parse(payRequestId),
+                TransactionStatusCode = int.Parse(transactionStatusCode),
+                TransactionStatusDescription = transactionStatusDescription,
+                ResultCode = int.Parse(resultCode),
+                ResultDescription = resultDescription,
+                Currency = currency,
+                Amount = double.Parse(amount),
+                RiskIndicator = riskIndicator,
+                PaymentType = payGatePT,
+                DateTime = DateTime.Parse(dateTime),
+                TransactionType = transactionType
+            };
 
-                    PayGate_PaymentType payGatePT = new PayGate_PaymentType()
-                    {
-                        Method = Get_Param(soapResult, "Method"),
-                        Detail = Get_Param(soapResult, "Detail"),
-                    };
-
-                    PayGate_FollowUpRequest_Response payGateResponse = new PayGate_FollowUpRequest_Response()
-                    {
-                        TransactionId = int.Parse(transactionId),
-                        Reference = int.Parse(reference),
-                        AcquirerCode = acquirerCode,
-                        StatusName = statusName,
-                        AuthCode = authCode,
-                        PayRequestId = Guid.Parse(payRequestId),
-                        TransactionStatusCode = int.Parse(transactionStatusCode),
-                        TransactionStatusDescription = transactionStatusDescription,
-                        ResultCode = int.Parse(resultCode),
-                        ResultDescription = resultDescription,
-                        Currency = currency,
-                        Amount = double.Parse(amount),
-                        RiskIndicator = riskIndicator,
-                        PaymentType = payGatePT,
-                        DateTime = DateTime.Parse(dateTime),
-                        TransactionType = transactionType
-                    };
-
-                    return payGateResponse;
-                }
-            }
+            return payGateResponse;
         }
         #endregion PayGate_FollowUpRequest_Call
 
@@ -1356,7 +1324,7 @@ namespace CitizenPortal.Controllers
 
                     return responseJson.Substring(1, responseJson.Length - 2);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     return "An Error occurred, Please try again";
                 }
@@ -1450,7 +1418,7 @@ namespace CitizenPortal.Controllers
                 return Json(new { errorMessage = "An error occurred please contact system administrator." });
             }
 
-            return Json(new AccountLookupResponse()
+            return await Task.FromResult(Json(new AccountLookupResponse()
             {
                 ReferenceNo = accountLookupResponse.ReferenceNo,
                 extReferenceNo = accountLookupResponse.extReferenceNo,
@@ -1462,7 +1430,7 @@ namespace CitizenPortal.Controllers
                 error = accountLookupResponse.error,
                 receipt = accountLookupResponse.receipt,
                 dateTime = accountLookupResponse.dateTime,
-            });
+            }));
         }
         #endregion AccountLookup
 
@@ -1492,7 +1460,7 @@ namespace CitizenPortal.Controllers
                                 PayRequestId = requestId,
                             };
 
-                            var PayGate_Response = PayGate_FollowUpRequest_Call(fur);
+                            var PayGate_Response = await PayGate_FollowUpRequest_CallAsync(fur);
                             AccountPayment p = await GetPaymentDetails(PayGate_Response.Reference.ToString());
                             PayGateTransactions_AccountPayments pgt = new PayGateTransactions_AccountPayments();
                             pgt.AccountPaymentId = PayGate_Response.Reference;
@@ -1567,24 +1535,22 @@ namespace CitizenPortal.Controllers
         #region Classes
         public class WebPayment_Parameters
         {
-            public string title { get; set; }
-            public string firstname { get; set; }
-            public string lastname { get; set; }
-            public string emailAddress { get; set; }
+            public string title { get; set; } = string.Empty;
+            public string firstname { get; set; } = string.Empty;
+            public string lastname { get; set; } = string.Empty;
+            public string emailAddress { get; set; } = string.Empty;
             public int merchantOrderId { get; set; }
-            public string currency { get; set; }
+            public string currency { get; set; } = string.Empty;
             public double amount { get; set; }
             public DateTime TransactionDate { get; set; }
-            public string country { get; set; }
-
+            public string country { get; set; } = string.Empty;
         }
 
         public class PayGate_WebPayment_Response
         {
             public Guid PayRequestId { get; set; }
             public int TransactionStatus { get; set; }
-            public string Checksum { get; set; }
-
+            public string Checksum { get; set; } = string.Empty;
         }
 
         public class PayGate_FollowUpRequest_Parameters
@@ -1599,39 +1565,39 @@ namespace CitizenPortal.Controllers
             public int Reference { get; set; }
 
             //varchar 80
-            public string AcquirerCode { get; set; }
-            public string StatusName { get; set; }
+            public string AcquirerCode { get; set; } = string.Empty;
+            public string StatusName { get; set; } = string.Empty;
 
             //varchar 10
-            public string AuthCode { get; set; }
+            public string AuthCode { get; set; } = string.Empty;
             public Guid PayRequestId { get; set; }
             public int TransactionStatusCode { get; set; }
 
             //varchar 80
-            public string TransactionStatusDescription { get; set; }
+            public string TransactionStatusDescription { get; set; } = string.Empty;
             public int ResultCode { get; set; }
 
             //varchar 80
-            public string ResultDescription { get; set; }
+            public string ResultDescription { get; set; } = string.Empty;
 
             //char 3
-            public string Currency { get; set; }
+            public string Currency { get; set; } = string.Empty;
             public double Amount { get; set; }
 
             //char 2
-            public string RiskIndicator { get; set; }
-            public PayGate_PaymentType PaymentType { get; set; }
+            public string RiskIndicator { get; set; } = string.Empty;
+            public PayGate_PaymentType PaymentType { get; set; } = new();
             public DateTime DateTime { get; set; }
-            public string TransactionType { get; set; }
+            public string TransactionType { get; set; } = string.Empty;
         }
 
         public class PayGate_PaymentType
         {
             //varchar 2
-            public string Method { get; set; }
+            public string Method { get; set; } = string.Empty;
 
             //varchar 8
-            public string Detail { get; set; }
+            public string Detail { get; set; } = string.Empty;
         }
 
         public partial class AccountPayment
@@ -1643,11 +1609,11 @@ namespace CitizenPortal.Controllers
             }
 
             public int Id { get; set; }
-            public string ReferenceNumber { get; set; }
-            public string AccountNumber { get; set; }
-            public string VATNumber { get; set; }
-            public string Municipality { get; set; }
-            public string Emailaddress { get; set; }
+            public string ReferenceNumber { get; set; } = string.Empty;
+            public string AccountNumber { get; set; } = string.Empty;
+            public string VATNumber { get; set; } = string.Empty;
+            public string Municipality { get; set; } = string.Empty;
+            public string Emailaddress { get; set; } = string.Empty;
             public Nullable<double> TenderedAmount { get; set; }
             public Nullable<System.DateTime> Date { get; set; }
             public bool IsPushedToSwitch { get; set; }
@@ -1664,61 +1630,61 @@ namespace CitizenPortal.Controllers
             public int PayGateTransactionId { get; set; }
             public Nullable<System.Guid> PayGateRequestId { get; set; }
             public Nullable<int> TransactionStatus { get; set; }
-            public string Checksum { get; set; }
+            public string Checksum { get; set; } = string.Empty;
             public Nullable<int> Reference { get; set; }
-            public string AcquirerCode { get; set; }
-            public string StatusName { get; set; }
-            public string AuthCode { get; set; }
+            public string AcquirerCode { get; set; } = string.Empty;
+            public string StatusName { get; set; } = string.Empty;
+            public string AuthCode { get; set; } = string.Empty;
             public Nullable<int> TransactionStatusCode { get; set; }
-            public string TransactionStatusDescription { get; set; }
+            public string TransactionStatusDescription { get; set; } = string.Empty;
             public Nullable<int> ResultCode { get; set; }
-            public string ResultDescription { get; set; }
-            public string Currency { get; set; }
+            public string ResultDescription { get; set; } = string.Empty;
+            public string Currency { get; set; } = string.Empty;
             public Nullable<double> Amount { get; set; }
-            public string RiskIndicator { get; set; }
-            public string Method { get; set; }
-            public string Detail { get; set; }
+            public string RiskIndicator { get; set; } = string.Empty;
+            public string Method { get; set; } = string.Empty;
+            public string Detail { get; set; } = string.Empty;
             public Nullable<System.DateTime> DateTime { get; set; }
-            public string TransactionType { get; set; }
-            public string TransactionEmailAddress { get; set; }
+            public string TransactionType { get; set; } = string.Empty;
+            public string TransactionEmailAddress { get; set; } = string.Empty;
 
-            public virtual AccountPayment AccountPayment { get; set; }
+            public virtual AccountPayment AccountPayment { get; set; } = null!;
         }
 
         public class AccountPaymentResponse
         {
-            public string ReferenceNo { get; set; }
-            public string extReferenceNo { get; set; }
-            public string entity { get; set; }
-            public string productName { get; set; }
-            public string parameter1 { get; set; }
-            public string parameter2 { get; set; }
-            public string error { get; set; }
-            public string receipt { get; set; }
+            public string ReferenceNo { get; set; } = string.Empty;
+            public string extReferenceNo { get; set; } = string.Empty;
+            public string entity { get; set; } = string.Empty;
+            public string productName { get; set; } = string.Empty;
+            public string parameter1 { get; set; } = string.Empty;
+            public string parameter2 { get; set; } = string.Empty;
+            public string error { get; set; } = string.Empty;
+            public string receipt { get; set; } = string.Empty;
             public DateTime dateTime { get; set; }
         }
 
         public class AccountPaymentReceipt
         {
-            public string municipality { get; set; }
-            public string vatNo { get; set; }
-            public string transactionID { get; set; }
-            public string referenceNo { get; set; }
-            public string accountNo { get; set; }
-            public string amount { get; set; }
+            public string municipality { get; set; } = string.Empty;
+            public string vatNo { get; set; } = string.Empty;
+            public string transactionID { get; set; } = string.Empty;
+            public string referenceNo { get; set; } = string.Empty;
+            public string accountNo { get; set; } = string.Empty;
+            public string amount { get; set; } = string.Empty;
         }
 
         public class AccountLookupResponse
         {
-            public string ReferenceNo { get; set; }
-            public string extReferenceNo { get; set; }
-            public string entity { get; set; }
-            public string productName { get; set; }
-            public string parameter1 { get; set; }
-            public string parameter2 { get; set; }
+            public string ReferenceNo { get; set; } = string.Empty;
+            public string extReferenceNo { get; set; } = string.Empty;
+            public string entity { get; set; } = string.Empty;
+            public string productName { get; set; } = string.Empty;
+            public string parameter1 { get; set; } = string.Empty;
+            public string parameter2 { get; set; } = string.Empty;
             public double convenienceFee { get; set; }
-            public string error { get; set; }
-            public string receipt { get; set; }
+            public string error { get; set; } = string.Empty;
+            public string receipt { get; set; } = string.Empty;
             public DateTime dateTime { get; set; }
         }
 

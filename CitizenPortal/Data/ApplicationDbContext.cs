@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using CitizenPortal.Models.Common;
+using CitizenPortal.Models.Statement;
 
 namespace CitizenPortal.Data
 {
@@ -12,6 +14,10 @@ namespace CitizenPortal.Data
             : base(options)
         {
         }
+
+        // Add DbSet properties for dashboard data
+        public DbSet<LatestNews> LatestNews { get; set; }
+        public DbSet<LinkedAccounts> LinkedAccounts { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

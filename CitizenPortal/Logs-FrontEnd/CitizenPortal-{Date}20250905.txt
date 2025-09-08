@@ -1,0 +1,59 @@
+2025-09-05 09:12:24.463 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-05 09:12:27.797 +02:00 [INF] Executed DbCommand (96ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE WHEN COUNT(*) = 0 THEN FALSE ELSE TRUE END
+FROM pg_class AS cls
+JOIN pg_namespace AS ns ON ns.oid = cls.relnamespace
+WHERE
+        cls.relkind IN ('r', 'v', 'm', 'f', 'p') AND
+        ns.nspname NOT IN ('pg_catalog', 'information_schema') AND
+        -- Exclude tables which are members of PG extensions
+        NOT EXISTS (
+            SELECT 1 FROM pg_depend WHERE
+                classid=(
+                    SELECT cls.oid
+                    FROM pg_class AS cls
+                             JOIN pg_namespace AS ns ON ns.oid = cls.relnamespace
+                    WHERE relname='pg_class' AND ns.nspname='pg_catalog'
+                ) AND
+                objid=cls.oid AND
+                deptype IN ('e', 'x')
+        )
+2025-09-05 09:12:28.367 +02:00 [INF] Executed DbCommand (36ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-05 09:12:28.455 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-05 09:12:28.459 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-05 09:12:28.462 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-05 09:12:28.494 +02:00 [INF] Executed DbCommand (8ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedEmail" = @__normalizedEmail_0
+LIMIT 2
+2025-09-05 09:12:28.646 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedEmail" = @__normalizedEmail_0
+LIMIT 2
+2025-09-05 09:12:28.650 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedEmail" = @__normalizedEmail_0
+LIMIT 2
+2025-09-05 09:12:28.849 +02:00 [INF] Now listening on: http://localhost:5000
+2025-09-05 09:12:28.851 +02:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-09-05 09:12:28.852 +02:00 [INF] Hosting environment: Development
+2025-09-05 09:12:28.852 +02:00 [INF] Content root path: C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal

@@ -1,0 +1,1343 @@
+2025-09-01 19:41:07.053 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 19:41:07.247 +02:00 [WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert.
+2025-09-01 19:41:07.283 +02:00 [ERR] Hosting failed to start
+System.IO.IOException: Failed to bind to address https://127.0.0.1:5001: address already in use.
+ ---> Microsoft.AspNetCore.Connections.AddressInUseException: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+ ---> System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
+   at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+   at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportOptions.CreateDefaultBoundListenSocket(EndPoint endpoint)
+   at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketConnectionListener.Bind()
+   --- End of inner exception stack trace ---
+   at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketConnectionListener.Bind()
+   at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportFactory.BindAsync(EndPoint endpoint, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.TransportManager.BindAsync(EndPoint endPoint, ConnectionDelegate connectionDelegate, EndpointConfig endpointConfig, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.<>c__DisplayClass28_0`1.<<StartAsync>g__OnBind|0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.BindEndpointAsync(ListenOptions endpoint, AddressBindContext context, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.BindEndpointAsync(ListenOptions endpoint, AddressBindContext context, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.LocalhostListenOptions.BindAsync(AddressBindContext context, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.AddressesStrategy.BindAsync(AddressBindContext context, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.BindAsync(ListenOptions[] listenOptions, AddressBindContext context, Func`2 useHttps, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.BindAsync(CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.StartAsync[TContext](IHttpApplication`1 application, CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Hosting.GenericWebHostService.StartAsync(CancellationToken cancellationToken)
+   at Microsoft.Extensions.Hosting.Internal.Host.<StartAsync>b__15_1(IHostedService service, CancellationToken token)
+   at Microsoft.Extensions.Hosting.Internal.Host.ForeachService[T](IEnumerable`1 services, CancellationToken token, Boolean concurrent, Boolean abortOnFirstException, List`1 exceptions, Func`3 operation)
+2025-09-01 19:46:32.375 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 19:52:03.108 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 19:57:49.223 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 20:00:39.693 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 20:02:36.225 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 21:41:40.162 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 21:42:11.338 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 21:42:57.842 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 21:48:52.884 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 21:48:54.131 +02:00 [INF] Executed DbCommand (48ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+SELECT CASE WHEN COUNT(*) = 0 THEN FALSE ELSE TRUE END
+FROM pg_class AS cls
+JOIN pg_namespace AS ns ON ns.oid = cls.relnamespace
+WHERE
+        cls.relkind IN ('r', 'v', 'm', 'f', 'p') AND
+        ns.nspname NOT IN ('pg_catalog', 'information_schema') AND
+        -- Exclude tables which are members of PG extensions
+        NOT EXISTS (
+            SELECT 1 FROM pg_depend WHERE
+                classid=(
+                    SELECT cls.oid
+                    FROM pg_class AS cls
+                             JOIN pg_namespace AS ns ON ns.oid = cls.relnamespace
+                    WHERE relname='pg_class' AND ns.nspname='pg_catalog'
+                ) AND
+                objid=cls.oid AND
+                deptype IN ('e', 'x')
+        )
+2025-09-01 21:48:54.380 +02:00 [ERR] Failed executing DbCommand (20ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:48:54.397 +02:00 [ERR] An exception occurred while iterating over the results of a query for context type 'CitizenPortal.Data.ApplicationDbContext'.
+Npgsql.PostgresException (0x80004005): 42703: column a.ConcurrencyStamp does not exist
+
+POSITION: 16
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column a.ConcurrencyStamp does not exist
+    Position: 16
+    File: parse_relation.c
+    Line: 3721
+    Routine: errorMissingColumn
+Npgsql.PostgresException (0x80004005): 42703: column a.ConcurrencyStamp does not exist
+
+POSITION: 16
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+  Exception data:
+    Severity: ERROR
+    SqlState: 42703
+    MessageText: column a.ConcurrencyStamp does not exist
+    Position: 16
+    File: parse_relation.c
+    Line: 3721
+    Routine: errorMissingColumn
+2025-09-01 21:49:38.978 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 21:49:40.760 +02:00 [INF] Executed DbCommand (509ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+DROP DATABASE "Seb-CitizenPortal" WITH (FORCE);
+2025-09-01 21:49:41.699 +02:00 [INF] Executed DbCommand (733ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE DATABASE "Seb-CitizenPortal";
+2025-09-01 21:49:42.000 +02:00 [INF] Executed DbCommand (21ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetRoles" (
+    "Id" text NOT NULL,
+    "Name" character varying(256),
+    "NormalizedName" character varying(256),
+    "ConcurrencyStamp" text,
+    CONSTRAINT "PK_AspNetRoles" PRIMARY KEY ("Id")
+);
+2025-09-01 21:49:42.009 +02:00 [INF] Executed DbCommand (9ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUsers" (
+    "Id" text NOT NULL,
+    "Title" character varying(8) NOT NULL,
+    "Initials" character varying(8) NOT NULL,
+    "Name" character varying(20) NOT NULL,
+    "Surname" character varying(20) NOT NULL,
+    "IdentificationType" character varying(25) NOT NULL,
+    "ID_PassportNumber" character varying(20) NOT NULL,
+    "HomeNumber" character varying(30),
+    "WorkNumber" character varying(30),
+    "MobileNumber" character varying(15),
+    "NonStandAddLine1" character varying(100),
+    "NonStandAddLine2" character varying(100),
+    "NonStandAddLine3" character varying(100),
+    "DeliverySuburb" character varying(100),
+    "DeliveryTown" character varying(100),
+    "DeliveryPostalCode" character varying(50),
+    "PO_ADDNonStandAddLine1" character varying(100),
+    "PO_ADDNonStandAddLine2" character varying(100),
+    "PO_ADDNonStandAddLine3" character varying(100),
+    "PO_ADDDeliverySuburb" character varying(100),
+    "PO_ADDDeliveryTown" character varying(100),
+    "PO_ADDDeliveryPostalCode" character varying(50),
+    "NormalizedPassword" text NOT NULL,
+    "MunicipalityName" text NOT NULL,
+    "UserName" character varying(256),
+    "NormalizedUserName" character varying(256),
+    "Email" character varying(256),
+    "NormalizedEmail" character varying(256),
+    "EmailConfirmed" boolean NOT NULL,
+    "PasswordHash" text,
+    "SecurityStamp" text,
+    "ConcurrencyStamp" text,
+    "PhoneNumber" text,
+    "PhoneNumberConfirmed" boolean NOT NULL,
+    "TwoFactorEnabled" boolean NOT NULL,
+    "LockoutEnd" timestamp with time zone,
+    "LockoutEnabled" boolean NOT NULL,
+    "AccessFailedCount" integer NOT NULL,
+    CONSTRAINT "PK_AspNetUsers" PRIMARY KEY ("Id")
+);
+2025-09-01 21:49:42.022 +02:00 [INF] Executed DbCommand (12ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetRoleClaims" (
+    "Id" integer GENERATED BY DEFAULT AS IDENTITY,
+    "RoleId" text NOT NULL,
+    "ClaimType" text,
+    "ClaimValue" text,
+    CONSTRAINT "PK_AspNetRoleClaims" PRIMARY KEY ("Id"),
+    CONSTRAINT "FK_AspNetRoleClaims_AspNetRoles_RoleId" FOREIGN KEY ("RoleId") REFERENCES "AspNetRoles" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:49:42.028 +02:00 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserClaims" (
+    "Id" integer GENERATED BY DEFAULT AS IDENTITY,
+    "UserId" text NOT NULL,
+    "ClaimType" text,
+    "ClaimValue" text,
+    CONSTRAINT "PK_AspNetUserClaims" PRIMARY KEY ("Id"),
+    CONSTRAINT "FK_AspNetUserClaims_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:49:42.034 +02:00 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserLogins" (
+    "LoginProvider" text NOT NULL,
+    "ProviderKey" text NOT NULL,
+    "ProviderDisplayName" text,
+    "UserId" text NOT NULL,
+    CONSTRAINT "PK_AspNetUserLogins" PRIMARY KEY ("LoginProvider", "ProviderKey"),
+    CONSTRAINT "FK_AspNetUserLogins_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:49:42.044 +02:00 [INF] Executed DbCommand (10ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserRoles" (
+    "UserId" text NOT NULL,
+    "RoleId" text NOT NULL,
+    CONSTRAINT "PK_AspNetUserRoles" PRIMARY KEY ("UserId", "RoleId"),
+    CONSTRAINT "FK_AspNetUserRoles_AspNetRoles_RoleId" FOREIGN KEY ("RoleId") REFERENCES "AspNetRoles" ("Id") ON DELETE CASCADE,
+    CONSTRAINT "FK_AspNetUserRoles_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:49:42.050 +02:00 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserTokens" (
+    "UserId" text NOT NULL,
+    "LoginProvider" text NOT NULL,
+    "Name" text NOT NULL,
+    "Value" text,
+    CONSTRAINT "PK_AspNetUserTokens" PRIMARY KEY ("UserId", "LoginProvider", "Name"),
+    CONSTRAINT "FK_AspNetUserTokens_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:49:42.068 +02:00 [INF] Executed DbCommand (18ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetRoleClaims_RoleId" ON "AspNetRoleClaims" ("RoleId");
+2025-09-01 21:49:42.070 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE UNIQUE INDEX "RoleNameIndex" ON "AspNetRoles" ("NormalizedName");
+2025-09-01 21:49:42.073 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserClaims_UserId" ON "AspNetUserClaims" ("UserId");
+2025-09-01 21:49:42.075 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserLogins_UserId" ON "AspNetUserLogins" ("UserId");
+2025-09-01 21:49:42.078 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserRoles_RoleId" ON "AspNetUserRoles" ("RoleId");
+2025-09-01 21:49:42.080 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "EmailIndex" ON "AspNetUsers" ("NormalizedEmail");
+2025-09-01 21:49:42.083 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE UNIQUE INDEX "UserNameIndex" ON "AspNetUsers" ("NormalizedUserName");
+2025-09-01 21:49:42.320 +02:00 [INF] Executed DbCommand (31ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:49:42.337 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:49:42.442 +02:00 [INF] Executed DbCommand (6ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:49:42.450 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:49:42.452 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:49:42.456 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:49:42.458 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:49:42.460 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:49:42.461 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:49:42.463 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:49:42.465 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:49:42.466 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:49:42.482 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedEmail" = @__normalizedEmail_0
+LIMIT 2
+2025-09-01 21:49:42.556 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:49:42.646 +02:00 [ERR] Failed executing DbCommand (9ms) [Parameters=[@p0='?', @p1='?' (DbType = Int32), @p2='?', @p3='?', @p4='?', @p5='?', @p6='?', @p7='?' (DbType = Boolean), @p8='?', @p9='?', @p10='?', @p11='?', @p12='?' (DbType = Boolean), @p13='?' (DbType = DateTime), @p14='?', @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?' (DbType = Boolean), @p32='?', @p33='?', @p34='?', @p35='?' (DbType = Boolean), @p36='?', @p37='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUsers" ("Id", "AccessFailedCount", "ConcurrencyStamp", "DeliveryPostalCode", "DeliverySuburb", "DeliveryTown", "Email", "EmailConfirmed", "HomeNumber", "ID_PassportNumber", "IdentificationType", "Initials", "LockoutEnabled", "LockoutEnd", "MobileNumber", "MunicipalityName", "Name", "NonStandAddLine1", "NonStandAddLine2", "NonStandAddLine3", "NormalizedEmail", "NormalizedPassword", "NormalizedUserName", "PO_ADDDeliveryPostalCode", "PO_ADDDeliverySuburb", "PO_ADDDeliveryTown", "PO_ADDNonStandAddLine1", "PO_ADDNonStandAddLine2", "PO_ADDNonStandAddLine3", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "Surname", "Title", "TwoFactorEnabled", "UserName", "WorkNumber")
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19, @p20, @p21, @p22, @p23, @p24, @p25, @p26, @p27, @p28, @p29, @p30, @p31, @p32, @p33, @p34, @p35, @p36, @p37);
+2025-09-01 21:49:42.665 +02:00 [ERR] An exception occurred in the database while saving changes for context type 'CitizenPortal.Data.ApplicationDbContext'.
+Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+ ---> Npgsql.PostgresException (0x80004005): 23502: null value in column "Title" of relation "AspNetUsers" violates not-null constraint
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+  Exception data:
+    Severity: ERROR
+    SqlState: 23502
+    MessageText: null value in column "Title" of relation "AspNetUsers" violates not-null constraint
+    Detail: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+    SchemaName: public
+    TableName: AspNetUsers
+    ColumnName: Title
+    File: execMain.c
+    Line: 1985
+    Routine: ExecConstraints
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+ ---> Npgsql.PostgresException (0x80004005): 23502: null value in column "Title" of relation "AspNetUsers" violates not-null constraint
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+  Exception data:
+    Severity: ERROR
+    SqlState: 23502
+    MessageText: null value in column "Title" of relation "AspNetUsers" violates not-null constraint
+    Detail: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+    SchemaName: public
+    TableName: AspNetUsers
+    ColumnName: Title
+    File: execMain.c
+    Line: 1985
+    Routine: ExecConstraints
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+2025-09-01 21:50:46.411 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 21:50:48.045 +02:00 [INF] Executed DbCommand (215ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+DROP DATABASE "Seb-CitizenPortal" WITH (FORCE);
+2025-09-01 21:50:48.755 +02:00 [INF] Executed DbCommand (497ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE DATABASE "Seb-CitizenPortal";
+2025-09-01 21:50:49.101 +02:00 [INF] Executed DbCommand (22ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetRoles" (
+    "Id" text NOT NULL,
+    "Name" character varying(256),
+    "NormalizedName" character varying(256),
+    "ConcurrencyStamp" text,
+    CONSTRAINT "PK_AspNetRoles" PRIMARY KEY ("Id")
+);
+2025-09-01 21:50:49.111 +02:00 [INF] Executed DbCommand (9ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUsers" (
+    "Id" text NOT NULL,
+    "Title" character varying(8) NOT NULL,
+    "Initials" character varying(8) NOT NULL,
+    "Name" character varying(20) NOT NULL,
+    "Surname" character varying(20) NOT NULL,
+    "IdentificationType" character varying(25) NOT NULL,
+    "ID_PassportNumber" character varying(20) NOT NULL,
+    "HomeNumber" character varying(30),
+    "WorkNumber" character varying(30),
+    "MobileNumber" character varying(15),
+    "NonStandAddLine1" character varying(100),
+    "NonStandAddLine2" character varying(100),
+    "NonStandAddLine3" character varying(100),
+    "DeliverySuburb" character varying(100),
+    "DeliveryTown" character varying(100),
+    "DeliveryPostalCode" character varying(50),
+    "PO_ADDNonStandAddLine1" character varying(100),
+    "PO_ADDNonStandAddLine2" character varying(100),
+    "PO_ADDNonStandAddLine3" character varying(100),
+    "PO_ADDDeliverySuburb" character varying(100),
+    "PO_ADDDeliveryTown" character varying(100),
+    "PO_ADDDeliveryPostalCode" character varying(50),
+    "NormalizedPassword" text NOT NULL,
+    "MunicipalityName" text NOT NULL,
+    "UserName" character varying(256),
+    "NormalizedUserName" character varying(256),
+    "Email" character varying(256),
+    "NormalizedEmail" character varying(256),
+    "EmailConfirmed" boolean NOT NULL,
+    "PasswordHash" text,
+    "SecurityStamp" text,
+    "ConcurrencyStamp" text,
+    "PhoneNumber" text,
+    "PhoneNumberConfirmed" boolean NOT NULL,
+    "TwoFactorEnabled" boolean NOT NULL,
+    "LockoutEnd" timestamp with time zone,
+    "LockoutEnabled" boolean NOT NULL,
+    "AccessFailedCount" integer NOT NULL,
+    CONSTRAINT "PK_AspNetUsers" PRIMARY KEY ("Id")
+);
+2025-09-01 21:50:49.127 +02:00 [INF] Executed DbCommand (16ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetRoleClaims" (
+    "Id" integer GENERATED BY DEFAULT AS IDENTITY,
+    "RoleId" text NOT NULL,
+    "ClaimType" text,
+    "ClaimValue" text,
+    CONSTRAINT "PK_AspNetRoleClaims" PRIMARY KEY ("Id"),
+    CONSTRAINT "FK_AspNetRoleClaims_AspNetRoles_RoleId" FOREIGN KEY ("RoleId") REFERENCES "AspNetRoles" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:50:49.136 +02:00 [INF] Executed DbCommand (8ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserClaims" (
+    "Id" integer GENERATED BY DEFAULT AS IDENTITY,
+    "UserId" text NOT NULL,
+    "ClaimType" text,
+    "ClaimValue" text,
+    CONSTRAINT "PK_AspNetUserClaims" PRIMARY KEY ("Id"),
+    CONSTRAINT "FK_AspNetUserClaims_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:50:49.144 +02:00 [INF] Executed DbCommand (8ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserLogins" (
+    "LoginProvider" text NOT NULL,
+    "ProviderKey" text NOT NULL,
+    "ProviderDisplayName" text,
+    "UserId" text NOT NULL,
+    CONSTRAINT "PK_AspNetUserLogins" PRIMARY KEY ("LoginProvider", "ProviderKey"),
+    CONSTRAINT "FK_AspNetUserLogins_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:50:49.153 +02:00 [INF] Executed DbCommand (9ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserRoles" (
+    "UserId" text NOT NULL,
+    "RoleId" text NOT NULL,
+    CONSTRAINT "PK_AspNetUserRoles" PRIMARY KEY ("UserId", "RoleId"),
+    CONSTRAINT "FK_AspNetUserRoles_AspNetRoles_RoleId" FOREIGN KEY ("RoleId") REFERENCES "AspNetRoles" ("Id") ON DELETE CASCADE,
+    CONSTRAINT "FK_AspNetUserRoles_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:50:49.159 +02:00 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserTokens" (
+    "UserId" text NOT NULL,
+    "LoginProvider" text NOT NULL,
+    "Name" text NOT NULL,
+    "Value" text,
+    CONSTRAINT "PK_AspNetUserTokens" PRIMARY KEY ("UserId", "LoginProvider", "Name"),
+    CONSTRAINT "FK_AspNetUserTokens_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:50:49.162 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetRoleClaims_RoleId" ON "AspNetRoleClaims" ("RoleId");
+2025-09-01 21:50:49.166 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE UNIQUE INDEX "RoleNameIndex" ON "AspNetRoles" ("NormalizedName");
+2025-09-01 21:50:49.168 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserClaims_UserId" ON "AspNetUserClaims" ("UserId");
+2025-09-01 21:50:49.171 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserLogins_UserId" ON "AspNetUserLogins" ("UserId");
+2025-09-01 21:50:49.174 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserRoles_RoleId" ON "AspNetUserRoles" ("RoleId");
+2025-09-01 21:50:49.176 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "EmailIndex" ON "AspNetUsers" ("NormalizedEmail");
+2025-09-01 21:50:49.179 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE UNIQUE INDEX "UserNameIndex" ON "AspNetUsers" ("NormalizedUserName");
+2025-09-01 21:50:49.518 +02:00 [INF] Executed DbCommand (35ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:50:49.534 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:50:49.638 +02:00 [INF] Executed DbCommand (7ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:50:49.648 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:50:49.650 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:50:49.655 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:50:49.658 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:50:49.659 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:50:49.661 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:50:49.663 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:50:49.665 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:50:49.668 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:50:49.685 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedEmail" = @__normalizedEmail_0
+LIMIT 2
+2025-09-01 21:50:49.763 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:50:49.856 +02:00 [ERR] Failed executing DbCommand (11ms) [Parameters=[@p0='?', @p1='?' (DbType = Int32), @p2='?', @p3='?', @p4='?', @p5='?', @p6='?', @p7='?' (DbType = Boolean), @p8='?', @p9='?', @p10='?', @p11='?', @p12='?' (DbType = Boolean), @p13='?' (DbType = DateTime), @p14='?', @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?' (DbType = Boolean), @p32='?', @p33='?', @p34='?', @p35='?' (DbType = Boolean), @p36='?', @p37='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUsers" ("Id", "AccessFailedCount", "ConcurrencyStamp", "DeliveryPostalCode", "DeliverySuburb", "DeliveryTown", "Email", "EmailConfirmed", "HomeNumber", "ID_PassportNumber", "IdentificationType", "Initials", "LockoutEnabled", "LockoutEnd", "MobileNumber", "MunicipalityName", "Name", "NonStandAddLine1", "NonStandAddLine2", "NonStandAddLine3", "NormalizedEmail", "NormalizedPassword", "NormalizedUserName", "PO_ADDDeliveryPostalCode", "PO_ADDDeliverySuburb", "PO_ADDDeliveryTown", "PO_ADDNonStandAddLine1", "PO_ADDNonStandAddLine2", "PO_ADDNonStandAddLine3", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "Surname", "Title", "TwoFactorEnabled", "UserName", "WorkNumber")
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19, @p20, @p21, @p22, @p23, @p24, @p25, @p26, @p27, @p28, @p29, @p30, @p31, @p32, @p33, @p34, @p35, @p36, @p37);
+2025-09-01 21:50:49.886 +02:00 [ERR] An exception occurred in the database while saving changes for context type 'CitizenPortal.Data.ApplicationDbContext'.
+Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+ ---> Npgsql.PostgresException (0x80004005): 23502: null value in column "IdentificationType" of relation "AspNetUsers" violates not-null constraint
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+  Exception data:
+    Severity: ERROR
+    SqlState: 23502
+    MessageText: null value in column "IdentificationType" of relation "AspNetUsers" violates not-null constraint
+    Detail: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+    SchemaName: public
+    TableName: AspNetUsers
+    ColumnName: IdentificationType
+    File: execMain.c
+    Line: 1985
+    Routine: ExecConstraints
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+ ---> Npgsql.PostgresException (0x80004005): 23502: null value in column "IdentificationType" of relation "AspNetUsers" violates not-null constraint
+
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+   at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(Boolean async, CommandBehavior behavior, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+  Exception data:
+    Severity: ERROR
+    SqlState: 23502
+    MessageText: null value in column "IdentificationType" of relation "AspNetUsers" violates not-null constraint
+    Detail: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+    SchemaName: public
+    TableName: AspNetUsers
+    ColumnName: IdentificationType
+    File: execMain.c
+    Line: 1985
+    Routine: ExecConstraints
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+2025-09-01 21:52:02.884 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 21:52:04.222 +02:00 [INF] Executed DbCommand (218ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+DROP DATABASE "Seb-CitizenPortal" WITH (FORCE);
+2025-09-01 21:52:04.968 +02:00 [INF] Executed DbCommand (486ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE DATABASE "Seb-CitizenPortal";
+2025-09-01 21:52:05.239 +02:00 [INF] Executed DbCommand (9ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetRoles" (
+    "Id" text NOT NULL,
+    "Name" character varying(256),
+    "NormalizedName" character varying(256),
+    "ConcurrencyStamp" text,
+    CONSTRAINT "PK_AspNetRoles" PRIMARY KEY ("Id")
+);
+2025-09-01 21:52:05.247 +02:00 [INF] Executed DbCommand (7ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUsers" (
+    "Id" text NOT NULL,
+    "Title" character varying(8) NOT NULL,
+    "Initials" character varying(8) NOT NULL,
+    "Name" character varying(20) NOT NULL,
+    "Surname" character varying(20) NOT NULL,
+    "IdentificationType" character varying(25) NOT NULL,
+    "ID_PassportNumber" character varying(20) NOT NULL,
+    "HomeNumber" character varying(30),
+    "WorkNumber" character varying(30),
+    "MobileNumber" character varying(15),
+    "NonStandAddLine1" character varying(100),
+    "NonStandAddLine2" character varying(100),
+    "NonStandAddLine3" character varying(100),
+    "DeliverySuburb" character varying(100),
+    "DeliveryTown" character varying(100),
+    "DeliveryPostalCode" character varying(50),
+    "PO_ADDNonStandAddLine1" character varying(100),
+    "PO_ADDNonStandAddLine2" character varying(100),
+    "PO_ADDNonStandAddLine3" character varying(100),
+    "PO_ADDDeliverySuburb" character varying(100),
+    "PO_ADDDeliveryTown" character varying(100),
+    "PO_ADDDeliveryPostalCode" character varying(50),
+    "NormalizedPassword" text NOT NULL,
+    "MunicipalityName" text NOT NULL,
+    "UserName" character varying(256),
+    "NormalizedUserName" character varying(256),
+    "Email" character varying(256),
+    "NormalizedEmail" character varying(256),
+    "EmailConfirmed" boolean NOT NULL,
+    "PasswordHash" text,
+    "SecurityStamp" text,
+    "ConcurrencyStamp" text,
+    "PhoneNumber" text,
+    "PhoneNumberConfirmed" boolean NOT NULL,
+    "TwoFactorEnabled" boolean NOT NULL,
+    "LockoutEnd" timestamp with time zone,
+    "LockoutEnabled" boolean NOT NULL,
+    "AccessFailedCount" integer NOT NULL,
+    CONSTRAINT "PK_AspNetUsers" PRIMARY KEY ("Id")
+);
+2025-09-01 21:52:05.255 +02:00 [INF] Executed DbCommand (8ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetRoleClaims" (
+    "Id" integer GENERATED BY DEFAULT AS IDENTITY,
+    "RoleId" text NOT NULL,
+    "ClaimType" text,
+    "ClaimValue" text,
+    CONSTRAINT "PK_AspNetRoleClaims" PRIMARY KEY ("Id"),
+    CONSTRAINT "FK_AspNetRoleClaims_AspNetRoles_RoleId" FOREIGN KEY ("RoleId") REFERENCES "AspNetRoles" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:52:05.263 +02:00 [INF] Executed DbCommand (7ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserClaims" (
+    "Id" integer GENERATED BY DEFAULT AS IDENTITY,
+    "UserId" text NOT NULL,
+    "ClaimType" text,
+    "ClaimValue" text,
+    CONSTRAINT "PK_AspNetUserClaims" PRIMARY KEY ("Id"),
+    CONSTRAINT "FK_AspNetUserClaims_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:52:05.268 +02:00 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserLogins" (
+    "LoginProvider" text NOT NULL,
+    "ProviderKey" text NOT NULL,
+    "ProviderDisplayName" text,
+    "UserId" text NOT NULL,
+    CONSTRAINT "PK_AspNetUserLogins" PRIMARY KEY ("LoginProvider", "ProviderKey"),
+    CONSTRAINT "FK_AspNetUserLogins_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:52:05.276 +02:00 [INF] Executed DbCommand (7ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserRoles" (
+    "UserId" text NOT NULL,
+    "RoleId" text NOT NULL,
+    CONSTRAINT "PK_AspNetUserRoles" PRIMARY KEY ("UserId", "RoleId"),
+    CONSTRAINT "FK_AspNetUserRoles_AspNetRoles_RoleId" FOREIGN KEY ("RoleId") REFERENCES "AspNetRoles" ("Id") ON DELETE CASCADE,
+    CONSTRAINT "FK_AspNetUserRoles_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:52:05.281 +02:00 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE TABLE "AspNetUserTokens" (
+    "UserId" text NOT NULL,
+    "LoginProvider" text NOT NULL,
+    "Name" text NOT NULL,
+    "Value" text,
+    CONSTRAINT "PK_AspNetUserTokens" PRIMARY KEY ("UserId", "LoginProvider", "Name"),
+    CONSTRAINT "FK_AspNetUserTokens_AspNetUsers_UserId" FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE
+);
+2025-09-01 21:52:05.284 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetRoleClaims_RoleId" ON "AspNetRoleClaims" ("RoleId");
+2025-09-01 21:52:05.287 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE UNIQUE INDEX "RoleNameIndex" ON "AspNetRoles" ("NormalizedName");
+2025-09-01 21:52:05.291 +02:00 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserClaims_UserId" ON "AspNetUserClaims" ("UserId");
+2025-09-01 21:52:05.294 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserLogins_UserId" ON "AspNetUserLogins" ("UserId");
+2025-09-01 21:52:05.297 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "IX_AspNetUserRoles_RoleId" ON "AspNetUserRoles" ("RoleId");
+2025-09-01 21:52:05.300 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE INDEX "EmailIndex" ON "AspNetUsers" ("NormalizedEmail");
+2025-09-01 21:52:05.302 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='30']
+CREATE UNIQUE INDEX "UserNameIndex" ON "AspNetUsers" ("NormalizedUserName");
+2025-09-01 21:52:05.602 +02:00 [INF] Executed DbCommand (38ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:52:05.617 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:52:05.715 +02:00 [INF] Executed DbCommand (5ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:52:05.725 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:52:05.727 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:52:05.731 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:52:05.733 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:52:05.735 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:52:05.737 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:52:05.738 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:52:05.740 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:52:05.742 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p2='?', @p3='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetRoles" ("Id", "ConcurrencyStamp", "Name", "NormalizedName")
+VALUES (@p0, @p1, @p2, @p3);
+2025-09-01 21:52:05.754 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedEmail" = @__normalizedEmail_0
+LIMIT 2
+2025-09-01 21:52:05.825 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:52:05.909 +02:00 [INF] Executed DbCommand (8ms) [Parameters=[@p0='?', @p1='?' (DbType = Int32), @p2='?', @p3='?', @p4='?', @p5='?', @p6='?', @p7='?' (DbType = Boolean), @p8='?', @p9='?', @p10='?', @p11='?', @p12='?' (DbType = Boolean), @p13='?' (DbType = DateTime), @p14='?', @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?' (DbType = Boolean), @p32='?', @p33='?', @p34='?', @p35='?' (DbType = Boolean), @p36='?', @p37='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUsers" ("Id", "AccessFailedCount", "ConcurrencyStamp", "DeliveryPostalCode", "DeliverySuburb", "DeliveryTown", "Email", "EmailConfirmed", "HomeNumber", "ID_PassportNumber", "IdentificationType", "Initials", "LockoutEnabled", "LockoutEnd", "MobileNumber", "MunicipalityName", "Name", "NonStandAddLine1", "NonStandAddLine2", "NonStandAddLine3", "NormalizedEmail", "NormalizedPassword", "NormalizedUserName", "PO_ADDDeliveryPostalCode", "PO_ADDDeliverySuburb", "PO_ADDDeliveryTown", "PO_ADDNonStandAddLine1", "PO_ADDNonStandAddLine2", "PO_ADDNonStandAddLine3", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "Surname", "Title", "TwoFactorEnabled", "UserName", "WorkNumber")
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19, @p20, @p21, @p22, @p23, @p24, @p25, @p26, @p27, @p28, @p29, @p30, @p31, @p32, @p33, @p34, @p35, @p36, @p37);
+2025-09-01 21:52:05.918 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedRoleName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedRoleName_0
+LIMIT 2
+2025-09-01 21:52:05.954 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__p_0='?', @__p_1='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."UserId", a."RoleId"
+FROM "AspNetUserRoles" AS a
+WHERE a."UserId" = @__p_0 AND a."RoleId" = @__p_1
+LIMIT 1
+2025-09-01 21:52:05.957 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedRoleName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedRoleName_0
+LIMIT 2
+2025-09-01 21:52:05.968 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:52:05.994 +02:00 [INF] Executed DbCommand (9ms) [Parameters=[@p0='?', @p1='?', @p39='?', @p2='?' (DbType = Int32), @p3='?', @p40='?', @p4='?', @p5='?', @p6='?', @p7='?', @p8='?' (DbType = Boolean), @p9='?', @p10='?', @p11='?', @p12='?', @p13='?' (DbType = Boolean), @p14='?' (DbType = DateTime), @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?', @p32='?' (DbType = Boolean), @p33='?', @p34='?', @p35='?', @p36='?' (DbType = Boolean), @p37='?', @p38='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUserRoles" ("RoleId", "UserId")
+VALUES (@p0, @p1);
+UPDATE "AspNetUsers" SET "AccessFailedCount" = @p2, "ConcurrencyStamp" = @p3, "DeliveryPostalCode" = @p4, "DeliverySuburb" = @p5, "DeliveryTown" = @p6, "Email" = @p7, "EmailConfirmed" = @p8, "HomeNumber" = @p9, "ID_PassportNumber" = @p10, "IdentificationType" = @p11, "Initials" = @p12, "LockoutEnabled" = @p13, "LockoutEnd" = @p14, "MobileNumber" = @p15, "MunicipalityName" = @p16, "Name" = @p17, "NonStandAddLine1" = @p18, "NonStandAddLine2" = @p19, "NonStandAddLine3" = @p20, "NormalizedEmail" = @p21, "NormalizedPassword" = @p22, "NormalizedUserName" = @p23, "PO_ADDDeliveryPostalCode" = @p24, "PO_ADDDeliverySuburb" = @p25, "PO_ADDDeliveryTown" = @p26, "PO_ADDNonStandAddLine1" = @p27, "PO_ADDNonStandAddLine2" = @p28, "PO_ADDNonStandAddLine3" = @p29, "PasswordHash" = @p30, "PhoneNumber" = @p31, "PhoneNumberConfirmed" = @p32, "SecurityStamp" = @p33, "Surname" = @p34, "Title" = @p35, "TwoFactorEnabled" = @p36, "UserName" = @p37, "WorkNumber" = @p38
+WHERE "Id" = @p39 AND "ConcurrencyStamp" = @p40;
+2025-09-01 21:52:06.001 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedRoleName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedRoleName_0
+LIMIT 2
+2025-09-01 21:52:06.003 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?', @__p_1='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."UserId", a."RoleId"
+FROM "AspNetUserRoles" AS a
+WHERE a."UserId" = @__p_0 AND a."RoleId" = @__p_1
+LIMIT 1
+2025-09-01 21:52:06.005 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedRoleName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedRoleName_0
+LIMIT 2
+2025-09-01 21:52:06.007 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:52:06.011 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@p0='?', @p1='?', @p39='?', @p2='?' (DbType = Int32), @p3='?', @p40='?', @p4='?', @p5='?', @p6='?', @p7='?', @p8='?' (DbType = Boolean), @p9='?', @p10='?', @p11='?', @p12='?', @p13='?' (DbType = Boolean), @p14='?' (DbType = DateTime), @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?', @p32='?' (DbType = Boolean), @p33='?', @p34='?', @p35='?', @p36='?' (DbType = Boolean), @p37='?', @p38='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUserRoles" ("RoleId", "UserId")
+VALUES (@p0, @p1);
+UPDATE "AspNetUsers" SET "AccessFailedCount" = @p2, "ConcurrencyStamp" = @p3, "DeliveryPostalCode" = @p4, "DeliverySuburb" = @p5, "DeliveryTown" = @p6, "Email" = @p7, "EmailConfirmed" = @p8, "HomeNumber" = @p9, "ID_PassportNumber" = @p10, "IdentificationType" = @p11, "Initials" = @p12, "LockoutEnabled" = @p13, "LockoutEnd" = @p14, "MobileNumber" = @p15, "MunicipalityName" = @p16, "Name" = @p17, "NonStandAddLine1" = @p18, "NonStandAddLine2" = @p19, "NonStandAddLine3" = @p20, "NormalizedEmail" = @p21, "NormalizedPassword" = @p22, "NormalizedUserName" = @p23, "PO_ADDDeliveryPostalCode" = @p24, "PO_ADDDeliverySuburb" = @p25, "PO_ADDDeliveryTown" = @p26, "PO_ADDNonStandAddLine1" = @p27, "PO_ADDNonStandAddLine2" = @p28, "PO_ADDNonStandAddLine3" = @p29, "PasswordHash" = @p30, "PhoneNumber" = @p31, "PhoneNumberConfirmed" = @p32, "SecurityStamp" = @p33, "Surname" = @p34, "Title" = @p35, "TwoFactorEnabled" = @p36, "UserName" = @p37, "WorkNumber" = @p38
+WHERE "Id" = @p39 AND "ConcurrencyStamp" = @p40;
+2025-09-01 21:52:06.014 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedEmail" = @__normalizedEmail_0
+LIMIT 2
+2025-09-01 21:52:06.083 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:52:06.088 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@p0='?', @p1='?' (DbType = Int32), @p2='?', @p3='?', @p4='?', @p5='?', @p6='?', @p7='?' (DbType = Boolean), @p8='?', @p9='?', @p10='?', @p11='?', @p12='?' (DbType = Boolean), @p13='?' (DbType = DateTime), @p14='?', @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?' (DbType = Boolean), @p32='?', @p33='?', @p34='?', @p35='?' (DbType = Boolean), @p36='?', @p37='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUsers" ("Id", "AccessFailedCount", "ConcurrencyStamp", "DeliveryPostalCode", "DeliverySuburb", "DeliveryTown", "Email", "EmailConfirmed", "HomeNumber", "ID_PassportNumber", "IdentificationType", "Initials", "LockoutEnabled", "LockoutEnd", "MobileNumber", "MunicipalityName", "Name", "NonStandAddLine1", "NonStandAddLine2", "NonStandAddLine3", "NormalizedEmail", "NormalizedPassword", "NormalizedUserName", "PO_ADDDeliveryPostalCode", "PO_ADDDeliverySuburb", "PO_ADDDeliveryTown", "PO_ADDNonStandAddLine1", "PO_ADDNonStandAddLine2", "PO_ADDNonStandAddLine3", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "Surname", "Title", "TwoFactorEnabled", "UserName", "WorkNumber")
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19, @p20, @p21, @p22, @p23, @p24, @p25, @p26, @p27, @p28, @p29, @p30, @p31, @p32, @p33, @p34, @p35, @p36, @p37);
+2025-09-01 21:52:06.090 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedRoleName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedRoleName_0
+LIMIT 2
+2025-09-01 21:52:06.093 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?', @__p_1='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."UserId", a."RoleId"
+FROM "AspNetUserRoles" AS a
+WHERE a."UserId" = @__p_0 AND a."RoleId" = @__p_1
+LIMIT 1
+2025-09-01 21:52:06.094 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedRoleName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedRoleName_0
+LIMIT 2
+2025-09-01 21:52:06.097 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:52:06.100 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@p0='?', @p1='?', @p39='?', @p2='?' (DbType = Int32), @p3='?', @p40='?', @p4='?', @p5='?', @p6='?', @p7='?', @p8='?' (DbType = Boolean), @p9='?', @p10='?', @p11='?', @p12='?', @p13='?' (DbType = Boolean), @p14='?' (DbType = DateTime), @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?', @p32='?' (DbType = Boolean), @p33='?', @p34='?', @p35='?', @p36='?' (DbType = Boolean), @p37='?', @p38='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUserRoles" ("RoleId", "UserId")
+VALUES (@p0, @p1);
+UPDATE "AspNetUsers" SET "AccessFailedCount" = @p2, "ConcurrencyStamp" = @p3, "DeliveryPostalCode" = @p4, "DeliverySuburb" = @p5, "DeliveryTown" = @p6, "Email" = @p7, "EmailConfirmed" = @p8, "HomeNumber" = @p9, "ID_PassportNumber" = @p10, "IdentificationType" = @p11, "Initials" = @p12, "LockoutEnabled" = @p13, "LockoutEnd" = @p14, "MobileNumber" = @p15, "MunicipalityName" = @p16, "Name" = @p17, "NonStandAddLine1" = @p18, "NonStandAddLine2" = @p19, "NonStandAddLine3" = @p20, "NormalizedEmail" = @p21, "NormalizedPassword" = @p22, "NormalizedUserName" = @p23, "PO_ADDDeliveryPostalCode" = @p24, "PO_ADDDeliverySuburb" = @p25, "PO_ADDDeliveryTown" = @p26, "PO_ADDNonStandAddLine1" = @p27, "PO_ADDNonStandAddLine2" = @p28, "PO_ADDNonStandAddLine3" = @p29, "PasswordHash" = @p30, "PhoneNumber" = @p31, "PhoneNumberConfirmed" = @p32, "SecurityStamp" = @p33, "Surname" = @p34, "Title" = @p35, "TwoFactorEnabled" = @p36, "UserName" = @p37, "WorkNumber" = @p38
+WHERE "Id" = @p39 AND "ConcurrencyStamp" = @p40;
+2025-09-01 21:52:06.103 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedEmail_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedEmail" = @__normalizedEmail_0
+LIMIT 2
+2025-09-01 21:52:06.171 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:52:06.175 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@p0='?', @p1='?' (DbType = Int32), @p2='?', @p3='?', @p4='?', @p5='?', @p6='?', @p7='?' (DbType = Boolean), @p8='?', @p9='?', @p10='?', @p11='?', @p12='?' (DbType = Boolean), @p13='?' (DbType = DateTime), @p14='?', @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?' (DbType = Boolean), @p32='?', @p33='?', @p34='?', @p35='?' (DbType = Boolean), @p36='?', @p37='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUsers" ("Id", "AccessFailedCount", "ConcurrencyStamp", "DeliveryPostalCode", "DeliverySuburb", "DeliveryTown", "Email", "EmailConfirmed", "HomeNumber", "ID_PassportNumber", "IdentificationType", "Initials", "LockoutEnabled", "LockoutEnd", "MobileNumber", "MunicipalityName", "Name", "NonStandAddLine1", "NonStandAddLine2", "NonStandAddLine3", "NormalizedEmail", "NormalizedPassword", "NormalizedUserName", "PO_ADDDeliveryPostalCode", "PO_ADDDeliverySuburb", "PO_ADDDeliveryTown", "PO_ADDNonStandAddLine1", "PO_ADDNonStandAddLine2", "PO_ADDNonStandAddLine3", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "Surname", "Title", "TwoFactorEnabled", "UserName", "WorkNumber")
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19, @p20, @p21, @p22, @p23, @p24, @p25, @p26, @p27, @p28, @p29, @p30, @p31, @p32, @p33, @p34, @p35, @p36, @p37);
+2025-09-01 21:52:06.176 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedRoleName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedRoleName_0
+LIMIT 2
+2025-09-01 21:52:06.178 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?', @__p_1='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."UserId", a."RoleId"
+FROM "AspNetUserRoles" AS a
+WHERE a."UserId" = @__p_0 AND a."RoleId" = @__p_1
+LIMIT 1
+2025-09-01 21:52:06.180 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedRoleName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedRoleName_0
+LIMIT 2
+2025-09-01 21:52:06.182 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:52:06.184 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@p0='?', @p1='?', @p39='?', @p2='?' (DbType = Int32), @p3='?', @p40='?', @p4='?', @p5='?', @p6='?', @p7='?', @p8='?' (DbType = Boolean), @p9='?', @p10='?', @p11='?', @p12='?', @p13='?' (DbType = Boolean), @p14='?' (DbType = DateTime), @p15='?', @p16='?', @p17='?', @p18='?', @p19='?', @p20='?', @p21='?', @p22='?', @p23='?', @p24='?', @p25='?', @p26='?', @p27='?', @p28='?', @p29='?', @p30='?', @p31='?', @p32='?' (DbType = Boolean), @p33='?', @p34='?', @p35='?', @p36='?' (DbType = Boolean), @p37='?', @p38='?'], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO "AspNetUserRoles" ("RoleId", "UserId")
+VALUES (@p0, @p1);
+UPDATE "AspNetUsers" SET "AccessFailedCount" = @p2, "ConcurrencyStamp" = @p3, "DeliveryPostalCode" = @p4, "DeliverySuburb" = @p5, "DeliveryTown" = @p6, "Email" = @p7, "EmailConfirmed" = @p8, "HomeNumber" = @p9, "ID_PassportNumber" = @p10, "IdentificationType" = @p11, "Initials" = @p12, "LockoutEnabled" = @p13, "LockoutEnd" = @p14, "MobileNumber" = @p15, "MunicipalityName" = @p16, "Name" = @p17, "NonStandAddLine1" = @p18, "NonStandAddLine2" = @p19, "NonStandAddLine3" = @p20, "NormalizedEmail" = @p21, "NormalizedPassword" = @p22, "NormalizedUserName" = @p23, "PO_ADDDeliveryPostalCode" = @p24, "PO_ADDDeliverySuburb" = @p25, "PO_ADDDeliveryTown" = @p26, "PO_ADDNonStandAddLine1" = @p27, "PO_ADDNonStandAddLine2" = @p28, "PO_ADDNonStandAddLine3" = @p29, "PasswordHash" = @p30, "PhoneNumber" = @p31, "PhoneNumberConfirmed" = @p32, "SecurityStamp" = @p33, "Surname" = @p34, "Title" = @p35, "TwoFactorEnabled" = @p36, "UserName" = @p37, "WorkNumber" = @p38
+WHERE "Id" = @p39 AND "ConcurrencyStamp" = @p40;
+2025-09-01 21:52:06.348 +02:00 [WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert.
+2025-09-01 21:52:06.432 +02:00 [INF] Now listening on: https://localhost:5001
+2025-09-01 21:52:06.432 +02:00 [INF] Now listening on: http://localhost:5000
+2025-09-01 21:52:06.433 +02:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-09-01 21:52:06.434 +02:00 [INF] Hosting environment: Development
+2025-09-01 21:52:06.434 +02:00 [INF] Content root path: C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal
+2025-09-01 21:52:23.180 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/ - null null
+2025-09-01 21:52:23.264 +02:00 [INF] Executing endpoint '/Account/Login'
+2025-09-01 21:52:23.332 +02:00 [INF] Route matched with {page = "/Account/Login", area = "Identity", action = "", controller = ""}. Executing page /Account/Login
+2025-09-01 21:52:23.366 +02:00 [INF] Executing handler method CitizenPortal.Areas.Identity.Pages.Account.LoginModel.OnGetAsync - ModelState is "Valid"
+2025-09-01 21:52:23.381 +02:00 [INF] AuthenticationScheme: Identity.External signed out.
+2025-09-01 21:52:23.383 +02:00 [INF] Executed handler method OnGetAsync, returned result .
+2025-09-01 21:52:23.386 +02:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2025-09-01 21:52:23.386 +02:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2025-09-01 21:52:23.518 +02:00 [INF] Executed page /Account/Login in 180.9996ms
+2025-09-01 21:52:23.519 +02:00 [INF] Executed endpoint '/Account/Login'
+2025-09-01 21:52:23.526 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/ - 200 null text/html; charset=utf-8 350.9845ms
+2025-09-01 21:52:23.565 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - null null
+2025-09-01 21:52:23.566 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - null null
+2025-09-01 21:52:23.566 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - null null
+2025-09-01 21:52:23.567 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - null null
+2025-09-01 21:52:23.578 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - null null
+2025-09-01 21:52:23.613 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/main.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\main.css'
+2025-09-01 21:52:23.613 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\css\font-awesome.min.css'
+2025-09-01 21:52:23.614 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/util.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\util.css'
+2025-09-01 21:52:23.616 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - 200 86814 text/css 49.7152ms
+2025-09-01 21:52:23.616 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - 200 9056 text/css 49.5297ms
+2025-09-01 21:52:23.616 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - 200 31004 text/css 37.1994ms
+2025-09-01 21:52:23.619 +02:00 [INF] Sending file. Request path: '/css/LoginPage/BootStrap/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\BootStrap\bootstrap.min.css'
+2025-09-01 21:52:23.619 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - 200 124968 text/css 51.993ms
+2025-09-01 21:52:23.620 +02:00 [INF] Sending file. Request path: '/lib/bootstrap/dist/css/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css'
+2025-09-01 21:52:23.621 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - 200 155764 text/css 55.8304ms
+2025-09-01 21:52:23.625 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Images/default.jpg - null null
+2025-09-01 21:52:23.625 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - null null
+2025-09-01 21:52:23.629 +02:00 [INF] Sending file. Request path: '/css/LoginPage/IEMS.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\IEMS.png'
+2025-09-01 21:52:23.629 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - 200 6102 image/png 4.4098ms
+2025-09-01 21:52:23.631 +02:00 [INF] Sending file. Request path: '/Images/default.jpg'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\Images\default.jpg'
+2025-09-01 21:52:23.631 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Images/default.jpg - 200 122942 image/jpeg 6.9125ms
+2025-09-01 21:52:23.728 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - null null
+2025-09-01 21:52:23.728 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - null null
+2025-09-01 21:52:23.729 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - null null
+2025-09-01 21:52:23.729 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - null null
+2025-09-01 21:52:23.729 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - null null
+2025-09-01 21:52:23.752 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\fonts\fontawesome-webfont.woff2'
+2025-09-01 21:52:23.753 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - 200 77160 font/woff2 23.79ms
+2025-09-01 21:52:23.761 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Medium.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Medium.ttf'
+2025-09-01 21:52:23.761 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - 200 143516 application/x-font-ttf 32.8247ms
+2025-09-01 21:52:23.763 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Regular.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Regular.ttf'
+2025-09-01 21:52:23.763 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Bold.ttf'
+2025-09-01 21:52:23.764 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - 200 145312 application/x-font-ttf 34.8282ms
+2025-09-01 21:52:23.764 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - 200 141260 application/x-font-ttf 36.0162ms
+2025-09-01 21:52:23.775 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\montserrat\Montserrat-Bold.ttf'
+2025-09-01 21:52:23.776 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - 200 261588 application/x-font-ttf 46.291ms
+2025-09-01 21:52:23.811 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - null null
+2025-09-01 21:52:23.815 +02:00 [INF] Sending file. Request path: '/css/LoginPage/IEMS.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\IEMS.png'
+2025-09-01 21:52:23.816 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - 200 6102 image/png 4.7549ms
+2025-09-01 21:54:43.102 +02:00 [INF] Request starting HTTP/2 POST https://localhost:5001/?returnUrl=%2FHome%2FIndex - application/x-www-form-urlencoded 246
+2025-09-01 21:54:43.106 +02:00 [INF] Executing endpoint '/Account/Login'
+2025-09-01 21:54:43.107 +02:00 [INF] Route matched with {page = "/Account/Login", area = "Identity", action = "", controller = ""}. Executing page /Account/Login
+2025-09-01 21:54:43.131 +02:00 [INF] Executing handler method CitizenPortal.Areas.Identity.Pages.Account.LoginModel.OnPostAsync - ModelState is "Valid"
+2025-09-01 21:54:43.153 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:54:47.379 +02:00 [ERR] Method [GetSiteName] -- Area [Login] --- Error : System.Net.WebException: No connection could be made because the target machine actively refused it. [::ffff:127.0.0.1]:44350 (localhost:44350)
+ ---> System.Net.Http.HttpRequestException: No connection could be made because the target machine actively refused it. [::ffff:127.0.0.1]:44350 (localhost:44350)
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it. [::ffff:127.0.0.1]:44350
+   at System.Net.Sockets.Socket.DoConnect(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Connect(EndPoint remoteEP)
+   at System.Net.Sockets.Socket.Connect(IPAddress[] addresses, Int32 port)
+--- End of stack trace from previous location ---
+   at System.Net.Sockets.Socket.Connect(IPAddress[] addresses, Int32 port)
+   at System.Net.Sockets.Socket.Connect(String host, Int32 port)
+   at System.Net.Sockets.Socket.Connect(EndPoint remoteEP)
+   at System.Net.HttpWebRequest.<>c__DisplayClass219_0.<<CreateHttpClient>b__1>d.MoveNext()
+--- End of stack trace from previous location ---
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.AddHttp11ConnectionAsync(QueueItem queueItem)
+   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellation(CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+   at System.Net.Http.HttpMessageHandlerStage.Send(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.DiagnosticsHandler.SendAsyncCore(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpMessageHandlerStage.Send(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.Metrics.MetricsHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpMessageHandlerStage.Send(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.SocketsHttpHandler.Send(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.Send(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationToken cancellationToken)
+   at System.Net.HttpWebRequest.SendRequest(Boolean async)
+   at System.Net.HttpWebRequest.GetResponse()
+   --- End of inner exception stack trace ---
+   at System.Net.HttpWebRequest.GetResponse()
+   at RestSharp.Http.<ExecuteRequest>g__GetRawResponse|185_1(WebRequest request)
+   at RestSharp.Http.ExecuteRequest(String httpMethod, Action`1 prepareRequest)
+2025-09-01 21:54:47.382 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:54:47.492 +02:00 [INF] Executed DbCommand (4ms) [Parameters=[@__user_Id_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ClaimType", a."ClaimValue", a."UserId"
+FROM "AspNetUserClaims" AS a
+WHERE a."UserId" = @__user_Id_0
+2025-09-01 21:54:47.513 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a0."Name"
+FROM "AspNetUserRoles" AS a
+INNER JOIN "AspNetRoles" AS a0 ON a."RoleId" = a0."Id"
+WHERE a."UserId" = @__userId_0
+2025-09-01 21:54:47.515 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:54:47.522 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[@__role_Id_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."ClaimType", a."ClaimValue"
+FROM "AspNetRoleClaims" AS a
+WHERE a."RoleId" = @__role_Id_0
+2025-09-01 21:54:47.524 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:54:47.526 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__role_Id_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."ClaimType", a."ClaimValue"
+FROM "AspNetRoleClaims" AS a
+WHERE a."RoleId" = @__role_Id_0
+2025-09-01 21:54:47.529 +02:00 [INF] AuthenticationScheme: Identity.Application signed in.
+2025-09-01 21:54:47.530 +02:00 [INF] User logged in.
+2025-09-01 21:54:47.531 +02:00 [INF] Executed handler method OnPostAsync, returned result Microsoft.AspNetCore.Mvc.RedirectToActionResult.
+2025-09-01 21:54:47.533 +02:00 [INF] Executing RedirectResult, redirecting to /Home/Dashboard.
+2025-09-01 21:54:47.534 +02:00 [INF] Executed page /Account/Login in 4425.9134ms
+2025-09-01 21:54:47.534 +02:00 [INF] Executed endpoint '/Account/Login'
+2025-09-01 21:54:47.534 +02:00 [INF] Session started; Key:fcc3d18e-6e57-1c8b-1889-681b5d862eeb, Id:29e88813-6afa-0497-6bc2-e0227b57d272
+2025-09-01 21:54:47.538 +02:00 [INF] Request finished HTTP/2 POST https://localhost:5001/?returnUrl=%2FHome%2FIndex - 302 0 null 4436.3033ms
+2025-09-01 21:54:47.543 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Home/Dashboard - null null
+2025-09-01 21:54:47.549 +02:00 [INF] Executing endpoint 'CitizenPortal.Controllers.HomeController.Dashboard (CitizenPortal)'
+2025-09-01 21:54:47.557 +02:00 [INF] Route matched with {action = "Dashboard", controller = "Home", page = "", area = ""}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Dashboard() on controller CitizenPortal.Controllers.HomeController (CitizenPortal).
+2025-09-01 21:54:47.611 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."Id" = @__p_0
+LIMIT 1
+2025-09-01 21:54:55.808 +02:00 [ERR] Method [GetNews_Latest] -- Controller [Home] --- Error : No connection could be made because the target machine actively refused it. [::ffff:127.0.0.1]:44350 (localhost:44350)
+2025-09-01 21:54:55.826 +02:00 [INF] Executing ViewResult, running view Dashboard.
+2025-09-01 21:54:55.874 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a0."Name"
+FROM "AspNetUserRoles" AS a
+INNER JOIN "AspNetRoles" AS a0 ON a."RoleId" = a0."Id"
+WHERE a."UserId" = @__userId_0
+2025-09-01 21:54:55.892 +02:00 [INF] Executed ViewResult - view Dashboard executed in 80.6839ms.
+2025-09-01 21:54:55.893 +02:00 [INF] Executed action CitizenPortal.Controllers.HomeController.Dashboard (CitizenPortal) in 8335.6354ms
+2025-09-01 21:54:55.894 +02:00 [INF] Executed endpoint 'CitizenPortal.Controllers.HomeController.Dashboard (CitizenPortal)'
+2025-09-01 21:54:55.894 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Home/Dashboard - 200 null text/html; charset=utf-8 8350.471ms
+2025-09-01 21:54:55.904 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/Layout/Bootstrap/bootstrap.min.css - null null
+2025-09-01 21:54:55.904 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/Layout/AdminLTE/AdminLTE.min.css - null null
+2025-09-01 21:54:55.905 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/Layout/AdminLTE/skins//_all-skins.css - null null
+2025-09-01 21:54:55.905 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/jQuery/jQuery-2.1.4.min.js - null null
+2025-09-01 21:54:55.909 +02:00 [INF] Sending file. Request path: '/css/Layout/AdminLTE/skins//_all-skins.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\Layout\AdminLTE\skins\_all-skins.css'
+2025-09-01 21:54:55.909 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/Layout/AdminLTE/skins//_all-skins.css - 200 50700 text/css 4.2804ms
+2025-09-01 21:54:55.910 +02:00 [INF] Sending file. Request path: '/js/jQuery/jQuery-2.1.4.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\jQuery\jQuery-2.1.4.min.js'
+2025-09-01 21:54:55.911 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/jQuery/jQuery-2.1.4.min.js - 200 84349 text/javascript 5.0714ms
+2025-09-01 21:54:55.911 +02:00 [INF] Sending file. Request path: '/css/Layout/AdminLTE/AdminLTE.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\Layout\AdminLTE\AdminLTE.min.css'
+2025-09-01 21:54:55.912 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/Layout/AdminLTE/AdminLTE.min.css - 200 113943 text/css 7.3033ms
+2025-09-01 21:54:55.912 +02:00 [INF] Sending file. Request path: '/css/Layout/Bootstrap/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\Layout\Bootstrap\bootstrap.min.css'
+2025-09-01 21:54:55.912 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/Layout/Bootstrap/bootstrap.min.css - 200 121462 text/css 7.9679ms
+2025-09-01 21:54:55.914 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/Layout/userIcon.png - null null
+2025-09-01 21:54:55.914 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/js/bootstrap.min.js - null null
+2025-09-01 21:54:55.917 +02:00 [INF] Sending file. Request path: '/js/js/bootstrap.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\js\bootstrap.min.js'
+2025-09-01 21:54:55.918 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/js/bootstrap.min.js - 200 35957 text/javascript 3.1355ms
+2025-09-01 21:54:55.919 +02:00 [INF] Sending file. Request path: '/css/Layout/userIcon.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\Layout\userIcon.png'
+2025-09-01 21:54:55.920 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/Layout/userIcon.png - 200 41517 image/png 5.0328ms
+2025-09-01 21:54:57.096 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/DataTables/jquery.dataTables.min.js - null null
+2025-09-01 21:54:57.096 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/DataTables/dataTables.bootstrap.min.js - null null
+2025-09-01 21:54:57.097 +02:00 [INF] Sending file. Request path: '/js/DataTables/dataTables.bootstrap.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\DataTables\dataTables.bootstrap.min.js'
+2025-09-01 21:54:57.098 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/DataTables/dataTables.bootstrap.min.js - 200 1974 text/javascript 1.9674ms
+2025-09-01 21:54:57.100 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/slimScroll/jquery.slimscroll.min.js - null null
+2025-09-01 21:54:57.100 +02:00 [INF] Sending file. Request path: '/js/DataTables/jquery.dataTables.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\DataTables\jquery.dataTables.min.js'
+2025-09-01 21:54:57.100 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/DataTables/jquery.dataTables.min.js - 200 82577 text/javascript 4.4733ms
+2025-09-01 21:54:57.101 +02:00 [INF] Sending file. Request path: '/js/slimScroll/jquery.slimscroll.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\slimScroll\jquery.slimscroll.min.js'
+2025-09-01 21:54:57.101 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/slimScroll/jquery.slimscroll.min.js - 200 6230 text/javascript 1.693ms
+2025-09-01 21:54:57.101 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/fastclick/fastclick.min.js - null null
+2025-09-01 21:54:57.103 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/app.min.js - null null
+2025-09-01 21:54:57.103 +02:00 [INF] Sending file. Request path: '/js/fastclick/fastclick.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\fastclick\fastclick.min.js'
+2025-09-01 21:54:57.103 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/fastclick/fastclick.min.js - 200 8776 text/javascript 1.9ms
+2025-09-01 21:54:57.105 +02:00 [INF] Sending file. Request path: '/js/app.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\app.min.js'
+2025-09-01 21:54:57.105 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/Common/CommonValidation.js - null null
+2025-09-01 21:54:57.105 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/app.min.js - 200 9432 text/javascript 2.1994ms
+2025-09-01 21:54:57.107 +02:00 [INF] Sending file. Request path: '/js/Common/CommonValidation.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\Common\CommonValidation.js'
+2025-09-01 21:54:57.107 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/Common/CommonValidation.js - 200 1283 text/javascript 1.8142ms
+2025-09-01 21:55:07.475 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Accounts/AddAccounts - null null
+2025-09-01 21:55:07.478 +02:00 [INF] Executing endpoint 'CitizenPortal.Controllers.Accounts.AddAccounts (CitizenPortal)'
+2025-09-01 21:55:07.482 +02:00 [INF] Route matched with {action = "AddAccounts", controller = "Accounts", page = "", area = ""}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] AddAccounts() on controller CitizenPortal.Controllers.Accounts (CitizenPortal).
+2025-09-01 21:55:07.487 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__p_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."Id" = @__p_0
+LIMIT 1
+2025-09-01 21:55:07.491 +02:00 [INF] Executing ViewResult, running view AddAccounts.
+2025-09-01 21:55:07.532 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a0."Name"
+FROM "AspNetUserRoles" AS a
+INNER JOIN "AspNetRoles" AS a0 ON a."RoleId" = a0."Id"
+WHERE a."UserId" = @__userId_0
+2025-09-01 21:55:07.535 +02:00 [INF] Executed ViewResult - view AddAccounts executed in 44.5174ms.
+2025-09-01 21:55:07.535 +02:00 [INF] Executed action CitizenPortal.Controllers.Accounts.AddAccounts (CitizenPortal) in 52.7131ms
+2025-09-01 21:55:07.535 +02:00 [INF] Executed endpoint 'CitizenPortal.Controllers.Accounts.AddAccounts (CitizenPortal)'
+2025-09-01 21:55:07.536 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Accounts/AddAccounts - 200 null text/html; charset=utf-8 60.8515ms
+2025-09-01 21:55:12.051 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Accounts/AvailableStatements - null null
+2025-09-01 21:55:12.072 +02:00 [INF] Executing endpoint 'CitizenPortal.Controllers.Accounts.AvailableStatements (CitizenPortal)'
+2025-09-01 21:55:12.075 +02:00 [INF] Route matched with {action = "AvailableStatements", controller = "Accounts", page = "", area = ""}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] AvailableStatements() on controller CitizenPortal.Controllers.Accounts (CitizenPortal).
+2025-09-01 21:55:12.079 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."Id" = @__p_0
+LIMIT 1
+2025-09-01 21:55:12.081 +02:00 [ERR] AccountNumber : 
+2025-09-01 21:55:12.081 +02:00 [ERR] Payment Redirect : 
+2025-09-01 21:55:12.081 +02:00 [ERR] Payment Progress : 
+2025-09-01 21:55:16.157 +02:00 [INF] Method [GetAvailableAccounts] -- Controller [Accounts] --- Information : False
+2025-09-01 21:55:16.160 +02:00 [INF] Executing ViewResult, running view AvailableStatements.
+2025-09-01 21:55:16.200 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a0."Name"
+FROM "AspNetUserRoles" AS a
+INNER JOIN "AspNetRoles" AS a0 ON a."RoleId" = a0."Id"
+WHERE a."UserId" = @__userId_0
+2025-09-01 21:55:16.203 +02:00 [INF] Executed ViewResult - view AvailableStatements executed in 43.3254ms.
+2025-09-01 21:55:16.203 +02:00 [INF] Executed action CitizenPortal.Controllers.Accounts.AvailableStatements (CitizenPortal) in 4127.5735ms
+2025-09-01 21:55:16.203 +02:00 [INF] Executed endpoint 'CitizenPortal.Controllers.Accounts.AvailableStatements (CitizenPortal)'
+2025-09-01 21:55:16.203 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Accounts/AvailableStatements - 200 null text/html; charset=utf-8 4152.2618ms
+2025-09-01 21:55:16.210 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/Plugin/exporting.js - null null
+2025-09-01 21:55:16.210 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/Plugin/highcharts.js - null null
+2025-09-01 21:55:16.212 +02:00 [INF] Sending file. Request path: '/js/Plugin/exporting.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\Plugin\exporting.js'
+2025-09-01 21:55:16.212 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/Plugin/exporting.js - 200 15767 text/javascript 1.9157ms
+2025-09-01 21:55:16.218 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/Plugin/jQuery.print.js - null null
+2025-09-01 21:55:16.218 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/DataTables/dataTables.bootstrap.css - null null
+2025-09-01 21:55:16.220 +02:00 [INF] Sending file. Request path: '/js/Plugin/jQuery.print.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\Plugin\jQuery.print.js'
+2025-09-01 21:55:16.220 +02:00 [INF] Sending file. Request path: '/js/DataTables/dataTables.bootstrap.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\DataTables\dataTables.bootstrap.css'
+2025-09-01 21:55:16.220 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/Plugin/jQuery.print.js - 200 2400 text/javascript 2.0375ms
+2025-09-01 21:55:16.220 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/DataTables/dataTables.bootstrap.css - 200 4975 text/css 2.0805ms
+2025-09-01 21:55:16.222 +02:00 [INF] Sending file. Request path: '/js/Plugin/highcharts.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\Plugin\highcharts.js'
+2025-09-01 21:55:16.222 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/Plugin/highcharts.js - 200 310688 text/javascript 11.348ms
+2025-09-01 21:56:01.626 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/ - null null
+2025-09-01 21:56:01.627 +02:00 [INF] Executing endpoint '/Account/Login'
+2025-09-01 21:56:01.628 +02:00 [INF] Route matched with {page = "/Account/Login", area = "Identity", action = "", controller = ""}. Executing page /Account/Login
+2025-09-01 21:56:01.628 +02:00 [INF] Executing handler method CitizenPortal.Areas.Identity.Pages.Account.LoginModel.OnGetAsync - ModelState is "Valid"
+2025-09-01 21:56:01.629 +02:00 [INF] AuthenticationScheme: Identity.External signed out.
+2025-09-01 21:56:01.629 +02:00 [INF] Executed handler method OnGetAsync, returned result .
+2025-09-01 21:56:01.629 +02:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2025-09-01 21:56:01.629 +02:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2025-09-01 21:56:01.633 +02:00 [INF] Executed page /Account/Login in 5.4984ms
+2025-09-01 21:56:01.634 +02:00 [INF] Executed endpoint '/Account/Login'
+2025-09-01 21:56:01.634 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/ - 200 null text/html; charset=utf-8 7.4536ms
+2025-09-01 21:56:01.646 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - null null
+2025-09-01 21:56:01.648 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - null null
+2025-09-01 21:56:01.648 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - null null
+2025-09-01 21:56:01.650 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\css\font-awesome.min.css'
+2025-09-01 21:56:01.651 +02:00 [INF] Sending file. Request path: '/lib/bootstrap/dist/css/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css'
+2025-09-01 21:56:01.651 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - 200 31004 text/css 2.3583ms
+2025-09-01 21:56:01.651 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - 200 155764 text/css 4.88ms
+2025-09-01 21:56:01.652 +02:00 [INF] Sending file. Request path: '/css/LoginPage/BootStrap/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\BootStrap\bootstrap.min.css'
+2025-09-01 21:56:01.652 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - 200 124968 text/css 3.4862ms
+2025-09-01 21:56:01.656 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - null null
+2025-09-01 21:56:01.657 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - null null
+2025-09-01 21:56:01.658 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/util.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\util.css'
+2025-09-01 21:56:01.658 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - 200 86814 text/css 1.8657ms
+2025-09-01 21:56:01.658 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/main.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\main.css'
+2025-09-01 21:56:01.658 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - 200 9056 text/css 1.2602ms
+2025-09-01 21:56:01.689 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - null null
+2025-09-01 21:56:01.689 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Images/default.jpg - null null
+2025-09-01 21:56:01.690 +02:00 [INF] Sending file. Request path: '/css/LoginPage/IEMS.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\IEMS.png'
+2025-09-01 21:56:01.690 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - 200 6102 image/png 1.2008ms
+2025-09-01 21:56:01.691 +02:00 [INF] Sending file. Request path: '/Images/default.jpg'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\Images\default.jpg'
+2025-09-01 21:56:01.691 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Images/default.jpg - 200 122942 image/jpeg 1.7747ms
+2025-09-01 21:56:01.785 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - null null
+2025-09-01 21:56:01.785 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - null null
+2025-09-01 21:56:01.786 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - null null
+2025-09-01 21:56:01.788 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\fonts\fontawesome-webfont.woff2'
+2025-09-01 21:56:01.788 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - 200 77160 font/woff2 2.6877ms
+2025-09-01 21:56:01.789 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Medium.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Medium.ttf'
+2025-09-01 21:56:01.789 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Bold.ttf'
+2025-09-01 21:56:01.789 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - 200 143516 application/x-font-ttf 3.3531ms
+2025-09-01 21:56:01.789 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - 200 141260 application/x-font-ttf 3.4294ms
+2025-09-01 21:56:01.808 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - null null
+2025-09-01 21:56:01.808 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - null null
+2025-09-01 21:56:01.811 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Regular.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Regular.ttf'
+2025-09-01 21:56:01.811 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - 200 145312 application/x-font-ttf 2.9932ms
+2025-09-01 21:56:01.811 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\montserrat\Montserrat-Bold.ttf'
+2025-09-01 21:56:01.811 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - 200 261588 application/x-font-ttf 3.3893ms
+2025-09-01 21:56:01.834 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - null null
+2025-09-01 21:56:01.835 +02:00 [INF] Sending file. Request path: '/css/LoginPage/IEMS.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\IEMS.png'
+2025-09-01 21:56:01.835 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - 200 6102 image/png 1.1884ms
+2025-09-01 21:57:54.662 +02:00 [INF] Request starting HTTP/2 POST https://localhost:5001/?returnUrl=%2FHome%2FIndex - application/x-www-form-urlencoded 246
+2025-09-01 21:57:54.663 +02:00 [INF] Executing endpoint '/Account/Login'
+2025-09-01 21:57:54.663 +02:00 [INF] Route matched with {page = "/Account/Login", area = "Identity", action = "", controller = ""}. Executing page /Account/Login
+2025-09-01 21:57:54.664 +02:00 [INF] Executing handler method CitizenPortal.Areas.Identity.Pages.Account.LoginModel.OnPostAsync - ModelState is "Valid"
+2025-09-01 21:57:54.783 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:57:58.854 +02:00 [ERR] Method [GetSiteName] -- Area [Login] --- Error : System.Net.WebException: No connection could be made because the target machine actively refused it. [::ffff:127.0.0.1]:44350 (localhost:44350)
+ ---> System.Net.Http.HttpRequestException: No connection could be made because the target machine actively refused it. [::ffff:127.0.0.1]:44350 (localhost:44350)
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it. [::ffff:127.0.0.1]:44350
+   at System.Net.Sockets.Socket.DoConnect(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Connect(EndPoint remoteEP)
+   at System.Net.Sockets.Socket.Connect(IPAddress[] addresses, Int32 port)
+--- End of stack trace from previous location ---
+   at System.Net.Sockets.Socket.Connect(IPAddress[] addresses, Int32 port)
+   at System.Net.Sockets.Socket.Connect(String host, Int32 port)
+   at System.Net.Sockets.Socket.Connect(EndPoint remoteEP)
+   at System.Net.HttpWebRequest.<>c__DisplayClass219_0.<<CreateHttpClient>b__1>d.MoveNext()
+--- End of stack trace from previous location ---
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.AddHttp11ConnectionAsync(QueueItem queueItem)
+   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellation(CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+   at System.Net.Http.HttpMessageHandlerStage.Send(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.DiagnosticsHandler.SendAsyncCore(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpMessageHandlerStage.Send(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.Metrics.MetricsHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpMessageHandlerStage.Send(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.SocketsHttpHandler.Send(HttpRequestMessage request, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.Send(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationToken cancellationToken)
+   at System.Net.HttpWebRequest.SendRequest(Boolean async)
+   at System.Net.HttpWebRequest.GetResponse()
+   --- End of inner exception stack trace ---
+   at System.Net.HttpWebRequest.GetResponse()
+   at RestSharp.Http.<ExecuteRequest>g__GetRawResponse|185_1(WebRequest request)
+   at RestSharp.Http.ExecuteRequest(String httpMethod, Action`1 prepareRequest)
+2025-09-01 21:57:58.856 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedUserName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."NormalizedUserName" = @__normalizedUserName_0
+LIMIT 1
+2025-09-01 21:57:58.917 +02:00 [INF] Executed DbCommand (2ms) [Parameters=[@__user_Id_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ClaimType", a."ClaimValue", a."UserId"
+FROM "AspNetUserClaims" AS a
+WHERE a."UserId" = @__user_Id_0
+2025-09-01 21:57:58.921 +02:00 [INF] Executed DbCommand (3ms) [Parameters=[@__userId_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a0."Name"
+FROM "AspNetUserRoles" AS a
+INNER JOIN "AspNetRoles" AS a0 ON a."RoleId" = a0."Id"
+WHERE a."UserId" = @__userId_0
+2025-09-01 21:57:58.922 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:57:58.925 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__role_Id_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."ClaimType", a."ClaimValue"
+FROM "AspNetRoleClaims" AS a
+WHERE a."RoleId" = @__role_Id_0
+2025-09-01 21:57:58.926 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__normalizedName_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."ConcurrencyStamp", a."Name", a."NormalizedName"
+FROM "AspNetRoles" AS a
+WHERE a."NormalizedName" = @__normalizedName_0
+LIMIT 1
+2025-09-01 21:57:58.927 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__role_Id_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."ClaimType", a."ClaimValue"
+FROM "AspNetRoleClaims" AS a
+WHERE a."RoleId" = @__role_Id_0
+2025-09-01 21:57:58.928 +02:00 [INF] AuthenticationScheme: Identity.Application signed in.
+2025-09-01 21:57:58.928 +02:00 [INF] User logged in.
+2025-09-01 21:57:58.928 +02:00 [INF] Executed handler method OnPostAsync, returned result Microsoft.AspNetCore.Mvc.RedirectToActionResult.
+2025-09-01 21:57:58.928 +02:00 [INF] Executing RedirectResult, redirecting to /Home/Dashboard.
+2025-09-01 21:57:58.928 +02:00 [INF] Executed page /Account/Login in 4265.4206ms
+2025-09-01 21:57:58.928 +02:00 [INF] Executed endpoint '/Account/Login'
+2025-09-01 21:57:58.928 +02:00 [INF] Session started; Key:fc4dd4ef-0cc5-6761-8bb5-e8bfcd2bd27d, Id:3db29cbd-860c-8e1c-44ae-7504fc2c498a
+2025-09-01 21:57:58.929 +02:00 [INF] Request finished HTTP/2 POST https://localhost:5001/?returnUrl=%2FHome%2FIndex - 302 0 null 4266.5127ms
+2025-09-01 21:57:58.934 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Home/Dashboard - null null
+2025-09-01 21:57:58.937 +02:00 [INF] Executing endpoint 'CitizenPortal.Controllers.HomeController.Dashboard (CitizenPortal)'
+2025-09-01 21:57:58.938 +02:00 [INF] Route matched with {action = "Dashboard", controller = "Home", page = "", area = ""}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Dashboard() on controller CitizenPortal.Controllers.HomeController (CitizenPortal).
+2025-09-01 21:57:58.939 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__p_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a."Id", a."AccessFailedCount", a."ConcurrencyStamp", a."DeliveryPostalCode", a."DeliverySuburb", a."DeliveryTown", a."Email", a."EmailConfirmed", a."HomeNumber", a."ID_PassportNumber", a."IdentificationType", a."Initials", a."LockoutEnabled", a."LockoutEnd", a."MobileNumber", a."MunicipalityName", a."Name", a."NonStandAddLine1", a."NonStandAddLine2", a."NonStandAddLine3", a."NormalizedEmail", a."NormalizedPassword", a."NormalizedUserName", a."PO_ADDDeliveryPostalCode", a."PO_ADDDeliverySuburb", a."PO_ADDDeliveryTown", a."PO_ADDNonStandAddLine1", a."PO_ADDNonStandAddLine2", a."PO_ADDNonStandAddLine3", a."PasswordHash", a."PhoneNumber", a."PhoneNumberConfirmed", a."SecurityStamp", a."Surname", a."Title", a."TwoFactorEnabled", a."UserName", a."WorkNumber"
+FROM "AspNetUsers" AS a
+WHERE a."Id" = @__p_0
+LIMIT 1
+2025-09-01 21:58:07.038 +02:00 [ERR] Method [GetNews_Latest] -- Controller [Home] --- Error : No connection could be made because the target machine actively refused it. [::ffff:127.0.0.1]:44350 (localhost:44350)
+2025-09-01 21:58:07.038 +02:00 [INF] Executing ViewResult, running view Dashboard.
+2025-09-01 21:58:07.041 +02:00 [INF] Executed DbCommand (1ms) [Parameters=[@__userId_0='?'], CommandType='"Text"', CommandTimeout='30']
+SELECT a0."Name"
+FROM "AspNetUserRoles" AS a
+INNER JOIN "AspNetRoles" AS a0 ON a."RoleId" = a0."Id"
+WHERE a."UserId" = @__userId_0
+2025-09-01 21:58:07.042 +02:00 [INF] Executed ViewResult - view Dashboard executed in 3.6111ms.
+2025-09-01 21:58:07.042 +02:00 [INF] Executed action CitizenPortal.Controllers.HomeController.Dashboard (CitizenPortal) in 8104.6155ms
+2025-09-01 21:58:07.042 +02:00 [INF] Executed endpoint 'CitizenPortal.Controllers.HomeController.Dashboard (CitizenPortal)'
+2025-09-01 21:58:07.042 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Home/Dashboard - 200 null text/html; charset=utf-8 8108.7758ms
+2025-09-01 21:58:07.053 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/Layout/Bootstrap/bootstrap.min.css - null null
+2025-09-01 21:58:07.055 +02:00 [INF] Sending file. Request path: '/css/Layout/Bootstrap/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\Layout\Bootstrap\bootstrap.min.css'
+2025-09-01 21:58:07.055 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/Layout/Bootstrap/bootstrap.min.css - 200 121462 text/css 2.3082ms
+2025-09-01 21:58:07.063 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/Layout/AdminLTE/AdminLTE.min.css - null null
+2025-09-01 21:58:07.065 +02:00 [INF] Sending file. Request path: '/css/Layout/AdminLTE/AdminLTE.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\Layout\AdminLTE\AdminLTE.min.css'
+2025-09-01 21:58:07.065 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/Layout/AdminLTE/AdminLTE.min.css - 200 113943 text/css 1.9925ms
+2025-09-01 21:58:07.069 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/Layout/AdminLTE/skins//_all-skins.css - null null
+2025-09-01 21:58:07.071 +02:00 [INF] Sending file. Request path: '/css/Layout/AdminLTE/skins//_all-skins.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\Layout\AdminLTE\skins\_all-skins.css'
+2025-09-01 21:58:07.071 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/Layout/AdminLTE/skins//_all-skins.css - 200 50700 text/css 2.2088ms
+2025-09-01 21:58:07.735 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/jQuery/jQuery-2.1.4.min.js - null null
+2025-09-01 21:58:07.735 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/Layout/userIcon.png - null null
+2025-09-01 21:58:07.735 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/js/bootstrap.min.js - null null
+2025-09-01 21:58:07.737 +02:00 [INF] Sending file. Request path: '/js/js/bootstrap.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\js\bootstrap.min.js'
+2025-09-01 21:58:07.737 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/js/bootstrap.min.js - 200 35957 text/javascript 1.7537ms
+2025-09-01 21:58:07.737 +02:00 [INF] Sending file. Request path: '/js/jQuery/jQuery-2.1.4.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\jQuery\jQuery-2.1.4.min.js'
+2025-09-01 21:58:07.737 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/jQuery/jQuery-2.1.4.min.js - 200 84349 text/javascript 2.5411ms
+2025-09-01 21:58:07.738 +02:00 [INF] Sending file. Request path: '/css/Layout/userIcon.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\Layout\userIcon.png'
+2025-09-01 21:58:07.738 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/Layout/userIcon.png - 200 41517 image/png 3.1486ms
+2025-09-01 21:58:07.742 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/DataTables/dataTables.bootstrap.min.js - null null
+2025-09-01 21:58:07.742 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/DataTables/jquery.dataTables.min.js - null null
+2025-09-01 21:58:07.742 +02:00 [INF] Sending file. Request path: '/js/DataTables/dataTables.bootstrap.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\DataTables\dataTables.bootstrap.min.js'
+2025-09-01 21:58:07.743 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/DataTables/dataTables.bootstrap.min.js - 200 1974 text/javascript 0.9107ms
+2025-09-01 21:58:07.743 +02:00 [INF] Sending file. Request path: '/js/DataTables/jquery.dataTables.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\DataTables\jquery.dataTables.min.js'
+2025-09-01 21:58:07.743 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/DataTables/jquery.dataTables.min.js - 200 82577 text/javascript 1.6493ms
+2025-09-01 21:58:07.747 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/slimScroll/jquery.slimscroll.min.js - null null
+2025-09-01 21:58:07.748 +02:00 [INF] Sending file. Request path: '/js/slimScroll/jquery.slimscroll.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\slimScroll\jquery.slimscroll.min.js'
+2025-09-01 21:58:07.748 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/slimScroll/jquery.slimscroll.min.js - 200 6230 text/javascript 0.7793ms
+2025-09-01 21:58:07.750 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/fastclick/fastclick.min.js - null null
+2025-09-01 21:58:07.750 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/app.min.js - null null
+2025-09-01 21:58:07.751 +02:00 [INF] Sending file. Request path: '/js/fastclick/fastclick.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\fastclick\fastclick.min.js'
+2025-09-01 21:58:07.751 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/fastclick/fastclick.min.js - 200 8776 text/javascript 1.1128ms
+2025-09-01 21:58:07.751 +02:00 [INF] Sending file. Request path: '/js/app.min.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\app.min.js'
+2025-09-01 21:58:07.751 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/app.min.js - 200 9432 text/javascript 1.0499ms
+2025-09-01 21:58:07.755 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/js/Common/CommonValidation.js - null null
+2025-09-01 21:58:07.756 +02:00 [INF] Sending file. Request path: '/js/Common/CommonValidation.js'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\js\Common\CommonValidation.js'
+2025-09-01 21:58:07.756 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/js/Common/CommonValidation.js - 200 1283 text/javascript 0.8838ms
+2025-09-01 21:58:17.263 +02:00 [INF] Application is shutting down...

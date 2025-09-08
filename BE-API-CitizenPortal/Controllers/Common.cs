@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Threading.Tasks;
 using static BE_API_CitizenPortal.Models.Common.Common;
 using System.Text.RegularExpressions;
@@ -639,13 +639,12 @@ namespace BE_API_CitizenPortal.Controllers
                 string jsonData = JsonConvert.SerializeObject(Data);
 
                 var client = new RestClient(_configuration.GetSection("Utilipay").GetSection("API_BaseAddress").Value + "api/product/lookup");
-                client.Timeout = -1;
-                var request = new RestRequest(Method.POST);
+                var request = new RestRequest("api/product/lookup", Method.Post);
                 request.AddHeader("Authorization", "Bearer " + securityToken);
                 request.AddHeader("Content-Type", "application/json");
-                request.AddParameter("application/json", jsonData, ParameterType.RequestBody);
+                request.AddJsonBody(jsonData);
 
-                IRestResponse response = client.Execute(request);
+                var response = await client.ExecuteAsync(request);
 
                 var results = new JavaScriptSerializer().Deserialize<AccountLookupResponse>(response.Content);
 

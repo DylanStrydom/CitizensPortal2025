@@ -1,0 +1,160 @@
+2025-09-01 17:33:15.192 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 17:33:15.429 +02:00 [INF] Creating key {7574f4fb-c9bd-45c2-aceb-f6bd5107d493} with creation date 2025-09-01 15:33:15Z, activation date 2025-09-01 15:33:15Z, and expiration date 2025-11-30 15:33:15Z.
+2025-09-01 17:33:15.452 +02:00 [INF] Writing data to file 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys\key-7574f4fb-c9bd-45c2-aceb-f6bd5107d493.xml'.
+2025-09-01 17:33:15.524 +02:00 [WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert.
+2025-09-01 17:33:15.562 +02:00 [INF] Now listening on: https://localhost:5001
+2025-09-01 17:33:15.562 +02:00 [INF] Now listening on: http://localhost:5000
+2025-09-01 17:33:15.563 +02:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-09-01 17:33:15.564 +02:00 [INF] Hosting environment: Development
+2025-09-01 17:33:15.564 +02:00 [INF] Content root path: C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal
+2025-09-01 19:37:42.497 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-01 19:37:42.836 +02:00 [WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert.
+2025-09-01 19:37:42.875 +02:00 [INF] Now listening on: https://localhost:5001
+2025-09-01 19:37:42.876 +02:00 [INF] Now listening on: http://localhost:5000
+2025-09-01 19:37:42.877 +02:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-09-01 19:37:42.878 +02:00 [INF] Hosting environment: Development
+2025-09-01 19:37:42.878 +02:00 [INF] Content root path: C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal
+2025-09-01 19:43:33.170 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/ - null null
+2025-09-01 19:43:33.228 +02:00 [INF] Executing endpoint '/Account/Login'
+2025-09-01 19:43:33.297 +02:00 [INF] Route matched with {page = "/Account/Login", area = "Identity", action = "", controller = ""}. Executing page /Account/Login
+2025-09-01 19:43:33.623 +02:00 [INF] Executing handler method CitizenPortal.Areas.Identity.Pages.Account.LoginModel.OnGetAsync - ModelState is "Valid"
+2025-09-01 19:43:33.633 +02:00 [INF] AuthenticationScheme: Identity.External signed out.
+2025-09-01 19:43:33.634 +02:00 [INF] Executed handler method OnGetAsync, returned result .
+2025-09-01 19:43:33.637 +02:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2025-09-01 19:43:33.637 +02:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2025-09-01 19:43:33.732 +02:00 [INF] Executed page /Account/Login in 431.8965ms
+2025-09-01 19:43:33.735 +02:00 [INF] Executed endpoint '/Account/Login'
+2025-09-01 19:43:33.741 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/ - 200 null text/html; charset=utf-8 573.4488ms
+2025-09-01 19:43:33.747 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - null null
+2025-09-01 19:43:33.747 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - null null
+2025-09-01 19:43:33.748 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - null null
+2025-09-01 19:43:33.748 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - null null
+2025-09-01 19:43:33.748 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - null null
+2025-09-01 19:43:33.749 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - null null
+2025-09-01 19:43:33.749 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Images/default.jpg - null null
+2025-09-01 19:43:33.776 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\css\font-awesome.min.css'
+2025-09-01 19:43:33.776 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/main.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\main.css'
+2025-09-01 19:43:33.776 +02:00 [INF] Sending file. Request path: '/css/LoginPage/IEMS.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\IEMS.png'
+2025-09-01 19:43:33.778 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - 200 31004 text/css 31.666ms
+2025-09-01 19:43:33.778 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - 200 6102 image/png 29.3368ms
+2025-09-01 19:43:33.778 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - 200 9056 text/css 30.3249ms
+2025-09-01 19:43:33.783 +02:00 [INF] Sending file. Request path: '/Images/default.jpg'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\Images\default.jpg'
+2025-09-01 19:43:33.783 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Images/default.jpg - 200 122942 image/jpeg 33.9316ms
+2025-09-01 19:43:33.783 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/util.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\util.css'
+2025-09-01 19:43:33.784 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - 200 86814 text/css 35.8428ms
+2025-09-01 19:43:33.785 +02:00 [INF] Sending file. Request path: '/css/LoginPage/BootStrap/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\BootStrap\bootstrap.min.css'
+2025-09-01 19:43:33.785 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - 200 124968 text/css 37.3321ms
+2025-09-01 19:43:33.786 +02:00 [INF] Sending file. Request path: '/lib/bootstrap/dist/css/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css'
+2025-09-01 19:43:33.787 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - 200 155764 text/css 40.0557ms
+2025-09-01 19:43:33.828 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - null null
+2025-09-01 19:43:33.828 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - null null
+2025-09-01 19:43:33.828 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - null null
+2025-09-01 19:43:33.828 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - null null
+2025-09-01 19:43:33.828 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - null null
+2025-09-01 19:43:33.837 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - null null
+2025-09-01 19:43:33.857 +02:00 [INF] Sending file. Request path: '/css/LoginPage/IEMS.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\IEMS.png'
+2025-09-01 19:43:33.857 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Medium.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Medium.ttf'
+2025-09-01 19:43:33.857 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - 200 6102 image/png 19.6384ms
+2025-09-01 19:43:33.858 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - 200 143516 application/x-font-ttf 30.0975ms
+2025-09-01 19:43:33.859 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Regular.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Regular.ttf'
+2025-09-01 19:43:33.860 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - 200 145312 application/x-font-ttf 32.1289ms
+2025-09-01 19:43:33.861 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Bold.ttf'
+2025-09-01 19:43:33.862 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - 200 141260 application/x-font-ttf 34.6222ms
+2025-09-01 19:43:33.863 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\fonts\fontawesome-webfont.woff2'
+2025-09-01 19:43:33.865 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\montserrat\Montserrat-Bold.ttf'
+2025-09-01 19:43:33.865 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - 200 261588 application/x-font-ttf 37.7736ms
+2025-09-01 19:43:33.866 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - 200 77160 font/woff2 37.2349ms
+2025-09-01 19:45:19.027 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/ - null null
+2025-09-01 19:45:19.037 +02:00 [INF] Executing endpoint '/Account/Login'
+2025-09-01 19:45:19.038 +02:00 [INF] Route matched with {page = "/Account/Login", area = "Identity", action = "", controller = ""}. Executing page /Account/Login
+2025-09-01 19:45:19.060 +02:00 [INF] Executing handler method CitizenPortal.Areas.Identity.Pages.Account.LoginModel.OnGetAsync - ModelState is "Valid"
+2025-09-01 19:45:19.061 +02:00 [INF] AuthenticationScheme: Identity.External signed out.
+2025-09-01 19:45:19.061 +02:00 [INF] Executed handler method OnGetAsync, returned result .
+2025-09-01 19:45:19.061 +02:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2025-09-01 19:45:19.062 +02:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2025-09-01 19:45:19.079 +02:00 [INF] Executed page /Account/Login in 40.9472ms
+2025-09-01 19:45:19.079 +02:00 [INF] Executed endpoint '/Account/Login'
+2025-09-01 19:45:19.080 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/ - 200 null text/html; charset=utf-8 52.7865ms
+2025-09-01 19:45:19.100 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - null null
+2025-09-01 19:45:19.102 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - null null
+2025-09-01 19:45:19.102 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - null null
+2025-09-01 19:45:19.102 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - null null
+2025-09-01 19:45:19.103 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - null null
+2025-09-01 19:45:19.103 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - null null
+2025-09-01 19:45:19.103 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Images/default.jpg - null null
+2025-09-01 19:45:19.104 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/main.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\main.css'
+2025-09-01 19:45:19.104 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - 200 9056 text/css 2.0762ms
+2025-09-01 19:45:19.104 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\css\font-awesome.min.css'
+2025-09-01 19:45:19.105 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - 200 31004 text/css 3.0847ms
+2025-09-01 19:45:19.106 +02:00 [INF] Sending file. Request path: '/css/LoginPage/IEMS.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\IEMS.png'
+2025-09-01 19:45:19.106 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - 200 6102 image/png 2.8653ms
+2025-09-01 19:45:19.111 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/util.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\util.css'
+2025-09-01 19:45:19.111 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - 200 86814 text/css 7.7929ms
+2025-09-01 19:45:19.113 +02:00 [INF] Sending file. Request path: '/Images/default.jpg'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\Images\default.jpg'
+2025-09-01 19:45:19.113 +02:00 [INF] Sending file. Request path: '/css/LoginPage/BootStrap/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\BootStrap\bootstrap.min.css'
+2025-09-01 19:45:19.113 +02:00 [INF] Sending file. Request path: '/lib/bootstrap/dist/css/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css'
+2025-09-01 19:45:19.113 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - 200 155764 text/css 12.3788ms
+2025-09-01 19:45:19.113 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - 200 124968 text/css 11.2585ms
+2025-09-01 19:45:19.113 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Images/default.jpg - 200 122942 image/jpeg 9.5921ms
+2025-09-01 19:45:19.158 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - null null
+2025-09-01 19:45:19.158 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - null null
+2025-09-01 19:45:19.158 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - null null
+2025-09-01 19:45:19.158 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - null null
+2025-09-01 19:45:19.159 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - null null
+2025-09-01 19:45:19.163 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\fonts\fontawesome-webfont.woff2'
+2025-09-01 19:45:19.163 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - 200 77160 font/woff2 4.9475ms
+2025-09-01 19:45:19.165 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Medium.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Medium.ttf'
+2025-09-01 19:45:19.165 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Bold.ttf'
+2025-09-01 19:45:19.165 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Regular.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Regular.ttf'
+2025-09-01 19:45:19.165 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - 200 141260 application/x-font-ttf 6.8527ms
+2025-09-01 19:45:19.165 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - 200 145312 application/x-font-ttf 6.5404ms
+2025-09-01 19:45:19.165 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - 200 143516 application/x-font-ttf 6.8113ms
+2025-09-01 19:45:19.166 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\montserrat\Montserrat-Bold.ttf'
+2025-09-01 19:45:19.167 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - 200 261588 application/x-font-ttf 8.3824ms
+2025-09-01 19:45:26.671 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/ - null null
+2025-09-01 19:45:26.672 +02:00 [INF] Executing endpoint '/Account/Login'
+2025-09-01 19:45:26.674 +02:00 [INF] Route matched with {page = "/Account/Login", area = "Identity", action = "", controller = ""}. Executing page /Account/Login
+2025-09-01 19:45:26.709 +02:00 [INF] Executing handler method CitizenPortal.Areas.Identity.Pages.Account.LoginModel.OnGetAsync - ModelState is "Valid"
+2025-09-01 19:45:26.709 +02:00 [INF] AuthenticationScheme: Identity.External signed out.
+2025-09-01 19:45:26.710 +02:00 [INF] Executed handler method OnGetAsync, returned result .
+2025-09-01 19:45:26.710 +02:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2025-09-01 19:45:26.710 +02:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2025-09-01 19:45:26.714 +02:00 [INF] Executed page /Account/Login in 39.7261ms
+2025-09-01 19:45:26.714 +02:00 [INF] Executed endpoint '/Account/Login'
+2025-09-01 19:45:26.715 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/ - 200 null text/html; charset=utf-8 43.8894ms
+2025-09-01 19:45:26.743 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - null null
+2025-09-01 19:45:26.744 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - null null
+2025-09-01 19:45:26.746 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - null null
+2025-09-01 19:45:26.746 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - null null
+2025-09-01 19:45:26.746 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - null null
+2025-09-01 19:45:26.747 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/Images/default.jpg - null null
+2025-09-01 19:45:26.747 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - null null
+2025-09-01 19:45:26.749 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/main.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\main.css'
+2025-09-01 19:45:26.749 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\css\font-awesome.min.css'
+2025-09-01 19:45:26.750 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/css/font-awesome.min.css - 200 31004 text/css 5.7184ms
+2025-09-01 19:45:26.751 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/main.css - 200 9056 text/css 2.9912ms
+2025-09-01 19:45:26.752 +02:00 [INF] Sending file. Request path: '/css/LoginPage/IEMS.png'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\IEMS.png'
+2025-09-01 19:45:26.752 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/IEMS.png - 200 6102 image/png 5.1202ms
+2025-09-01 19:45:26.754 +02:00 [INF] Sending file. Request path: '/css/LoginPage/css/util.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\css\util.css'
+2025-09-01 19:45:26.754 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/css/util.css - 200 86814 text/css 8.7933ms
+2025-09-01 19:45:26.758 +02:00 [INF] Sending file. Request path: '/Images/default.jpg'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\Images\default.jpg'
+2025-09-01 19:45:26.758 +02:00 [INF] Sending file. Request path: '/lib/bootstrap/dist/css/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css'
+2025-09-01 19:45:26.758 +02:00 [INF] Sending file. Request path: '/css/LoginPage/BootStrap/bootstrap.min.css'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\BootStrap\bootstrap.min.css'
+2025-09-01 19:45:26.758 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/lib/bootstrap/dist/css/bootstrap.min.css - 200 155764 text/css 15.0899ms
+2025-09-01 19:45:26.758 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/BootStrap/bootstrap.min.css - 200 124968 text/css 12.4503ms
+2025-09-01 19:45:26.758 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/Images/default.jpg - 200 122942 image/jpeg 10.8153ms
+2025-09-01 19:45:26.831 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - null null
+2025-09-01 19:45:26.831 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - null null
+2025-09-01 19:45:26.831 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - null null
+2025-09-01 19:45:26.831 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - null null
+2025-09-01 19:45:26.832 +02:00 [INF] Request starting HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - null null
+2025-09-01 19:45:26.835 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\font-awesome-4.7.0\fonts\fontawesome-webfont.woff2'
+2025-09-01 19:45:26.836 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0 - 200 77160 font/woff2 4.2396ms
+2025-09-01 19:45:26.844 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Regular.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Regular.ttf'
+2025-09-01 19:45:26.844 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Medium.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Medium.ttf'
+2025-09-01 19:45:26.844 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/poppins/Poppins-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\poppins\Poppins-Bold.ttf'
+2025-09-01 19:45:26.844 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Bold.ttf - 200 141260 application/x-font-ttf 13.2544ms
+2025-09-01 19:45:26.844 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Medium.ttf - 200 143516 application/x-font-ttf 13.2177ms
+2025-09-01 19:45:26.844 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/poppins/Poppins-Regular.ttf - 200 145312 application/x-font-ttf 13.0011ms
+2025-09-01 19:45:26.848 +02:00 [INF] Sending file. Request path: '/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf'. Physical path: 'C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\CitizenPortal\wwwroot\css\LoginPage\fonts\montserrat\Montserrat-Bold.ttf'
+2025-09-01 19:45:26.849 +02:00 [INF] Request finished HTTP/2 GET https://localhost:5001/css/LoginPage/fonts/montserrat/Montserrat-Bold.ttf - 200 261588 application/x-font-ttf 16.2212ms
