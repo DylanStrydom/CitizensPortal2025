@@ -18,6 +18,7 @@
 # -------
 #  - 29 Sep 2021 : Create Build
 #  - 06 Oct 2021 : Added Assembly Versioning and Code Signing
+#  - 2025 : Upgraded to .NET 8
 #
 # ###########################################################################
 trigger:
@@ -50,7 +51,7 @@ jobs:
      versionSpec: 5.8.1
 
   - task: DotNetCoreCLI@2
-    displayName: Restore Citizen Portal API Dotnet Core Artifacts
+    displayName: Restore Citizen Portal API .NET 8 Artifacts
     inputs:
       command: restore
       projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
@@ -79,7 +80,7 @@ jobs:
     displayName: 'Dotnet Build '
     inputs:
       projects: 'BE-API-CitizenPortal/BE-API-CitizenPortal.csproj'
-      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:DesktopBuildPackageLocation="$(build.artifactstagingdirectory)\BE-API-CitizenPortal.zip" /p:DeployIisAppPath="Default Web Site" /p:Version="$(Version.GetVersion)-netcoreapp3.1" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Company) Citizen Portal API" /property:Product="$(Company) Software"'
+      arguments: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:DesktopBuildPackageLocation="$(build.artifactstagingdirectory)\BE-API-CitizenPortal.zip" /p:DeployIisAppPath="Default Web Site" /p:Version="$(Version.GetVersion)-net8.0" /p:Company="$(Company)"  /p:Fileversion="$(Version.GetVersion)"  /property:Copyright="$(Version.GetCopyRight)" /property:Assemblytitle="$(Company) Citizen Portal API" /property:Product="$(Company) Software"'
       vstsFeed: 'b5806b75-c4b1-4e43-b4ba-000f0866127b'
 
   - task: PowerShell@2

@@ -107,7 +107,7 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
                     IdentificationType = Input.IdentificationType,
                     ID_PassportNumber = Input.ID_PassportNumber,
                     MobileNumber = Input.MobileNumber,
-                    NormalizedPassword = CommonTasks.EncodeString(Input.Password)
+                    // Note: NormalizedPassword property removed - not needed for ASP.NET Core Identity
                 };
                 var result = await _userManager.CreateAsync(user, Input.Password);
                 if (result.Succeeded)

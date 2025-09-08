@@ -28,6 +28,12 @@ namespace BE_API_CitizenPortal.Middleware
             var appSettings = context.RequestServices.GetRequiredService<IConfiguration>();
 
             var apiKey = appSettings.GetValue<string>(APIKEYNAME);
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                context.Response.StatusCode = 500;
+                await context.Response.WriteAsync("API Key not configured.");
+                return;
+            }
 
             if (!apiKey.Equals(extractedApiKey))
             {

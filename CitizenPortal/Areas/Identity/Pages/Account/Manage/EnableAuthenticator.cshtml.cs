@@ -31,18 +31,18 @@ namespace CitizenPortal.Areas.Identity.Pages.Account.Manage
             _urlEncoder = urlEncoder;
         }
 
-        public string SharedKey { get; set; }
+        public required string SharedKey { get; set; }
 
-        public string AuthenticatorUri { get; set; }
-
-        [TempData]
-        public string[] RecoveryCodes { get; set; }
+        public required string AuthenticatorUri { get; set; }
 
         [TempData]
-        public string StatusMessage { get; set; }
+        public required string[] RecoveryCodes { get; set; }
+
+        [TempData]
+        public required string StatusMessage { get; set; }
 
         [BindProperty]
-        public InputModel Input { get; set; }
+        public required InputModel Input { get; set; }
 
         public class InputModel
         {
@@ -121,10 +121,10 @@ namespace CitizenPortal.Areas.Identity.Pages.Account.Manage
                 unformattedKey = await _userManager.GetAuthenticatorKeyAsync(user);
             }
 
-            SharedKey = FormatKey(unformattedKey);
+            SharedKey = FormatKey(unformattedKey ?? string.Empty);
 
             var email = await _userManager.GetEmailAsync(user);
-            AuthenticatorUri = GenerateQrCodeUri(email, unformattedKey);
+            AuthenticatorUri = GenerateQrCodeUri(email ?? string.Empty, unformattedKey ?? string.Empty);
         }
 
         private string FormatKey(string unformattedKey)

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace CitizenPortal.Areas.Identity.Pages.Account
@@ -41,26 +41,9 @@ namespace CitizenPortal.Areas.Identity.Pages.Account
 
             if (code == "Mobile-Registration")
             {
-                string connectionString = _configuration.GetConnectionString("DefaultConnection");
-                using (SqlConnection connection = new SqlConnection(connectionString))
-                {
-                    string SQLText = @" UPDATE AspNetUsers" +
-                                     @" SET EmailConfirmed = @EmailConfirmed " +
-                                     @" WHERE Id = @UserID";
-
-                    SqlCommand cmd = new SqlCommand(SQLText, connection);
-
-                    cmd.Parameters.AddWithValue("EmailConfirmed", 1);
-                    cmd.Parameters.AddWithValue("UserID", userId);
-
-                    connection.Open();
-
-                    await cmd.ExecuteNonQueryAsync();
-
-                    connection.Close();
-                    connection.Dispose();
-                }
-
+                // Use Entity Framework instead of raw SQL
+                user.EmailConfirmed = true;
+                await _userManager.UpdateAsync(user);
                 StatusMessage = "Thank you for confirming your email.";
             }
             else

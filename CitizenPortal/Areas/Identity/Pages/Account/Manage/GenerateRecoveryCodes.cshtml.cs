@@ -23,11 +23,9 @@ namespace CitizenPortal.Areas.Identity.Pages.Account.Manage
             _logger = logger;
         }
 
-        [TempData]
-        public string[] RecoveryCodes { get; set; }
+        public required string[] RecoveryCodes { get; set; }
 
-        [TempData]
-        public string StatusMessage { get; set; }
+        public required string StatusMessage { get; set; }
 
         public async Task<IActionResult> OnGetAsync()
         {

@@ -1,0 +1,218 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model (replaces ASP.NET Identity)
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  firstName String
+  lastName  String
+  title     String?
+  initials  String?
+  
+  // Contact information
+  phoneNumber String?
+  mobileNumber String?
+  workNumber   String?
+  
+  // Address information
+  addressLine1    String?
+  addressLine2    String?
+  addressLine3    String?
+  deliverySuburb  String?
+  deliveryTown    String?
+  deliveryPostalCode String?
+  
+  // Postal address
+  poAddressLine1    String?
+  poAddressLine2    String?
+  poAddressLine3    String?
+  poDeliverySuburb  String?
+  poDeliveryTown    String?
+  poDeliveryPostalCode String?
+  
+  // Identification
+  identificationType String?
+  idPassportNumber   String?
+  
+  // Municipality
+  municipalityName String?
+  
+  // System fields
+  emailConfirmed Boolean @default(false)
+  phoneConfirmed Boolean @default(false)
+  isActive       Boolean @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  roles        UserRole[]
+  accounts     Account[]
+  queries      Query[]
+  complaints   Complaint[]
+  
+  @@map("users")
+}
+
+// Role model
+model Role {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  // Relations
+  users UserRole[]
+  
+  @@map("roles")
+}
+
+// User-Role junction table
+model UserRole {
+  id     String @id @default(cuid())
+  userId String
+  roleId String
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, roleId])
+  @@map("user_roles")
+}
+
+// Account model (for citizen accounts)
+model Account {
+  id              String   @id @default(cuid())
+  accountNumber   String   @unique
+  accountHolderId String
+  accountType     String
+  status          String   @default("active")
+  balance         Decimal  @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  // Relations
+  accountHolder User      @relation(fields: [accountHolderId], references: [id])
+  statements    Statement[]
+  meterReadings MeterReading[]
+  
+  @@map("accounts")
+}
+
+// Statement model
+model Statement {
+  id          String   @id @default(cuid())
+  accountId   String
+  statementDate DateTime
+  dueDate     DateTime?
+  amount      Decimal
+  balance     Decimal
+  status      String   @default("pending")
+  pdfPath     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  account Account @relation(fields: [accountId], references: [id])
+  
+  @@map("statements")
+}
+
+// Meter Reading model
+model MeterReading {
+  id          String   @id @default(cuid())
+  accountId   String
+  readingDate DateTime
+  readingValue Decimal
+  readingType String   // e.g., "electricity", "water", "gas"
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  account Account @relation(fields: [accountId], references: [id])
+  
+  @@map("meter_readings")
+}
+
+// Query model
+model Query {
+  id          String   @id @default(cuid())
+  userId      String
+  subject     String
+  description String
+  category    String
+  priority    String   @default("medium")
+  status      String   @default("open")
+  assignedTo  String?
+  response    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("queries")
+}
+
+// Complaint model
+model Complaint {
+  id          String   @id @default(cuid())
+  userId      String
+  subject     String
+  description String
+  category    String
+  priority    String   @default("medium")
+  status      String   @default("open")
+  assignedTo  String?
+  response    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("complaints")
+}
+
+// Department model
+model Department {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  adminUserId String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("departments")
+}
+
+// News model
+model News {
+  id          String   @id @default(cuid())
+  title       String
+  content     String
+  summary     String?
+  imagePath   String?
+  isPublished Boolean  @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("news")
+}
+
