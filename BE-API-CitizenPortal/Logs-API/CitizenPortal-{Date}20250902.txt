@@ -1,0 +1,6 @@
+2025-09-02 17:55:53.448 +02:00 [INF] User profile is available. Using 'C:\Users\InzaloAdmin\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2025-09-02 17:55:53.758 +02:00 [WRN] The ASP.NET Core developer certificate is not trusted. For information about trusting the ASP.NET Core developer certificate, see https://aka.ms/aspnet/https-trust-dev-cert.
+2025-09-02 17:55:53.814 +02:00 [INF] Now listening on: https://localhost:44350
+2025-09-02 17:55:53.816 +02:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-09-02 17:55:53.817 +02:00 [INF] Hosting environment: Development
+2025-09-02 17:55:53.817 +02:00 [INF] Content root path: C:\Users\InzaloAdmin\Citizens Portal\CitizensPortal2025\BE-API-CitizenPortal
