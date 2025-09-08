@@ -1,14 +1,90 @@
-/BE-API-CitizenPortal/bin
-/BE-API-CitizenPortal/Logs-API
-/BE-API-CitizenPortal/obj
-/CitizenPortal/bin
-/CitizenPortal/Logs-FrontEnd
-/CitizenPortal/obj
-/.vs
-/CitizenPortal/.config
-/CitizenPortal/Properties
-/CitizenPortal/wwwroot/NewsImages
-/CitizenPortal/CitizenPortal.csproj.user
-/BE-API-CitizenPortal/BE-API-CitizenPortal.csproj.user
-/BE-API-CitizenPortal/.config
-/BE-API-CitizenPortal/Properties
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.pdb
+*.exe
+*.log
+*.tmp
+*.temp
+.vs/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+.pnp
+.pnp.js
+
+# Angular
+dist/
+tmp/
+.angular/
+.sass-cache/
+connect.lock
+coverage/
+libpeerconnection.log
+testem.log
+/typings
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Build outputs
+build/
+dist/
+out/
+
+# Prisma
+prisma/migrations/
+.env
+
+# TypeScript
+*.tsbuildinfo
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
+*.tgz
+*.tar.gz
+.cache/
